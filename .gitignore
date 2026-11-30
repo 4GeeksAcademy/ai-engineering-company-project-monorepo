@@ -1,3 +1,6 @@
 node_modules/
 dist/
-.env*.local
+
+# Environment files — prevent accidental commits of local/prod secrets
+.env
+.env.*.local

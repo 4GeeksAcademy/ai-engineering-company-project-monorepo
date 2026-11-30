@@ -1,6 +1,6 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-11-27
+> **Last updated:** 2026-11-30
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -33,15 +33,52 @@
 
 ---
 
+## ✅ Completed
+
+### Milestone 5 — Backend (Talent Pipeline API)
+
+- [x] `services/architecture.md` — Full architecture proposal with HealthCore-specific assumptions, layered architecture justification, domain-based organization (candidates, notes, recruitment, users), API endpoint assumptions for candidates and notes, status/stage label mappings, error handling patterns, auditability considerations, and risk mitigations.
+- [x] Architecture decision: **Layered FastAPI** with API → Service → Repository layers, organized by recruiting domain rather than by technical feature or single position.
+- [x] `services/talent-pipeline-api/` — **Implemented backend** following the layered architecture:
+
+  **Recruitment domain** (`src/recruitment/`)
+  - `CandidateStatus` enum: `received`, `in_progress`, `selected`, `discarded`
+  - `CandidateStage` enum: `pending`, `review`, `personal_interview`, `technical_interview`, `offer_presented`
+  - Human-readable label maps (single source of truth)
+  - Validated status and stage transition rules (e.g. `discarded` is terminal, `pending` → `review` or `personal_interview` only)
+
+  **Candidates domain** (`src/candidates/`)
+  - API router: `GET/POST /candidates`, `GET/PUT/PATCH/DELETE /candidates/{id}`
+  - Service layer: business rules, transition validation, search/filter logic
+  - Repository layer: data access abstraction
+  - Pydantic schemas for create, update, partial-update, and response models
+
+  **Notes domain** (`src/notes/`)
+  - API router: `GET/POST /candidates/{id}/notes`, `DELETE /notes/{noteId}`
+  - Service layer: note lifecycle management
+  - Repository layer: candidate-scoped note access
+
+  **Cross-cutting** (`src/common/`)
+  - Thread-safe in-memory database (`InMemoryDB`) with auto-increment IDs and timestamps
+  - Domain-specific exceptions: `NotFoundError`, `StatusTransitionError`, `StageTransitionError`
+  - Global exception handlers with consistent JSON error responses (no silent failures)
+
+- [x] **Verified end-to-end**: health check, CRUD for candidates and notes, status/stage transitions with validation, search and filter, invalid transition rejection (400 with clear message), 404 handling for missing resources, concurrent-safety via threading.Lock
+- [x] `docs/ARCHITECTURE_PROPOSAL.md` — Copy of `services/architecture.md` at the expected submission path.
+- [x] **Initial Technical Decisions & Next Steps** section added to architecture document — covers FastAPI + Pydantic v2, layered architecture, in-memory store, domain-based modules, environment-based configuration, and concrete next steps (PostgreSQL, auth, users/positions domains, API versioning).
+- [x] **Environment configuration system** — `src/common/settings.py` centralises all config via env vars (with `.env` support via `python-dotenv`); `app.py` reads `title`, `description`, `version`, and `cors_origins` from settings instead of hardcoded values; `.env.example` documents all available variables.
+
+---
+
 ## 🚧 In Flight
 
-- (None currently — Milestone 4 is governance artifacts only)
+- (None currently — Milestone 5 backend is implemented and verified)
 
 ---
 
 ## 🔜 Next Steps
 
-- [ ] **Milestone 5 — Backend**: Build central API for HealthCore locations, menus, sales, etc.
+- [ ] **Milestone 5b — Backend Enhancements**: Add PostgreSQL persistence, authentication/authorization, position and user domains
 - [ ] **Milestone 6 — Telemetry**: Data pipeline and dashboards for operational metrics.
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
 - [ ] **Milestone 8 — Agents**: Support, onboarding, and training agents for HealthCore staff.
@@ -52,12 +89,16 @@
 
 ## Known Decisions Log
 
-| Date       | Decision                                                                                 | Rationale                                                                                                                                                                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-23 | Created `feature/agent-memory-bank` branch for Milestone 4                               | Milestone 4 builds governance artifacts; no app scaffolding needed                                                                                                                                                        |
-| 2026-11-23 | Memory bank reflects HealthCore Digital (HealthCore outpatient healthcare)               | Assigned company from CONTEXT.md                                                                                                                                                                                          |
-| 2026-11-23 | `.agents/rules/` uses `healthcore-conventions.md` as the first rule                      | Covers naming, import paths, status/stage label requirement — concrete and actionable                                                                                                                                     |
-| 2026-11-23 | Skill: `memory-bank-update` created                                                      | Common recurring task; criteria are fully verifiable without subjective judgment                                                                                                                                          |
-| 2026-11-23 | Created `BRIEFING.md` at repo root from HealthCore general context                       | Canonical company briefing from syllabus `00-general-contexts/` — identity, departments, problems, and why choose HealthCore                                                                                              |
-| 2026-11-23 | Repurposed `CONTEXT.md` for Milestone 4 (agent governance focus)                         | Moved Milestone 1 website specs to `CONTEXT-healthcore-milestone1.md`; CONTEXT.md now scoped to agent infrastructure, stack, and folder map                                                                               |
-| 2026-11-27 | Created `healthcore-BRIEFING.en.md` at repo root from pasted HealthCore briefing content | Full HealthCore company briefing with all departments, challenges, leadership, and "Why Choose HealthCore" — replaces dependency on generic template placeholder; memory bank updated to reference it as canonical source |
+| Date       | Decision                                                                                 | Rationale                                                                                                                                                                                                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-23 | Created `feature/agent-memory-bank` branch for Milestone 4                               | Milestone 4 builds governance artifacts; no app scaffolding needed                                                                                                                                                                                                                    |
+| 2026-11-23 | Memory bank reflects HealthCore Digital (HealthCore outpatient healthcare)               | Assigned company from CONTEXT.md                                                                                                                                                                                                                                                      |
+| 2026-11-23 | `.agents/rules/` uses `healthcore-conventions.md` as the first rule                      | Covers naming, import paths, status/stage label requirement — concrete and actionable                                                                                                                                                                                                 |
+| 2026-11-23 | Skill: `memory-bank-update` created                                                      | Common recurring task; criteria are fully verifiable without subjective judgment                                                                                                                                                                                                      |
+| 2026-11-23 | Created `BRIEFING.md` at repo root from HealthCore general context                       | Canonical company briefing from syllabus `00-general-contexts/` — identity, departments, problems, and why choose HealthCore                                                                                                                                                          |
+| 2026-11-23 | Repurposed `CONTEXT.md` for Milestone 4 (agent governance focus)                         | Moved Milestone 1 website specs to `CONTEXT-healthcore-milestone1.md`; CONTEXT.md now scoped to agent infrastructure, stack, and folder map                                                                                                                                           |
+| 2026-11-27 | Created `healthcore-BRIEFING.en.md` at repo root from pasted HealthCore briefing content | Full HealthCore company briefing with all departments, challenges, leadership, and "Why Choose HealthCore" — replaces dependency on generic template placeholder; memory bank updated to reference it as canonical source                                                             |
+| 2026-11-30 | Implemented `services/talent-pipeline-api/` as layered FastAPI backend                   | Architecture proposed in `services/architecture.md` validated and implemented. In-memory store with threading.Lock prevents spreadsheet-style data corruption. Domain-based organisation (candidates, notes, recruitment, users). Status/stage transitions are validated server-side. |
+| 2026-11-30 | Created `docs/ARCHITECTURE_PROPOSAL.md` at expected submission path                      | Copied from `services/architecture.md` to match the reference solution deliverable location (`docs/ARCHITECTURE_PROPOSAL.md`).                                                                                                                                                        |
+| 2026-11-30 | Added "Initial Technical Decisions and Next Steps" section to architecture document      | Fills the structural gap identified in the reference checklist — documents FastAPI conventions, environment-based config, and concrete next steps for PostgreSQL, auth, and API versioning.                                                                                           |
+| 2026-11-30 | Added environment configuration system (`src/common/settings.py`, `.env.example`)        | Centralises all configuration (API metadata, CORS origins, database URL, log level) via env vars with `.env` support. Replaces hardcoded values in `app.py`. Addresses the "environment drift" risk and CORS-per-environment gap from the checklist.                                  |
