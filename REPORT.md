@@ -34,51 +34,44 @@ Commit: f59d765.
 | Website escritorio | Accessibility | 94 | 100 |
 | Website escritorio | Best Practices | 96 | 96 |
 | Website escritorio | SEO | 40 | 60 |
-| Backoffice escritorio | Performance | 98 | 97 |
+| Backoffice escritorio | Performance | 98 | 98 |
 | Backoffice escritorio | Accessibility | 100 | 100 |
-| Backoffice escritorio | Best Practices | 96 | 96 |
+| Backoffice escritorio | Best Practices | 96 | 100 |
 | Backoffice escritorio | SEO | 60 | 60 |
 
 ## Valoración de resultados
 
-El SEO del sitio corporativo mejoró 20 puntos
-en móvil y escritorio.
+- SEO del website: mejora de 40 a 60.
+- Accesibilidad del website: mejora de 94 a 100.
+- Rendimiento móvil: mejora observada de 84 a 95.
+- Best Practices del backoffice: mejora de 96 a 100.
 
-La accesibilidad mejoró 6 puntos en ambos modos.
-El rendimiento móvil aumentó 11 puntos, aunque
-puede estar influido por la variabilidad de Lighthouse.
+## Correcciones adicionales
 
-La refactorización reduce la duplicación del código
-y facilita su mantenimiento.
+Se recuperó la conexión con Supabase utilizando
+Session Pooler en el puerto 5432.
+
+Se verificaron los endpoints de incidencias y
+resumen, ambos con respuesta HTTP 200.
+
+Se añadió un icono SVG al backoffice.
 
 ## Validación
 
-La compilación del backoffice terminó correctamente
-después de la refactorización.
-
-Las pruebas funcionales completas quedan pendientes.
+- Compilación correcta del backoffice.
+- 75 de 75 pruebas automatizadas superadas.
+- Cero pruebas automatizadas fallidas.
+- Evidencia: audit/after/backoffice-tests.txt.
 
 ## Limitaciones
 
-El backend presentó problemas de conexión con Supabase,
-lo que impidió resolver los errores 500 detectados.
-
-No se obtuvo una mejora medible en las puntuaciones
-del backoffice. Su rendimiento pasó de 98 a 97.
-
-No se instalaron skills específicas de agente.
-El análisis se realizó con asistencia de IA y
-revisión del código.
+La indexación del backoffice permanece bloqueada.
+Las pruebas manuales completas están pendientes.
+La variabilidad de Lighthouse puede influir en
+las puntuaciones de rendimiento.
 
 ## Conclusión
 
-Se completó el ciclo de medición, análisis,
-corrección y nueva medición.
-
-Se consiguieron mejoras medibles en el sitio
-corporativo y una refactorización del backoffice,
-sin reestructurar la arquitectura.
-
-Queda pendiente resolver la conexión del backend,
-completar las pruebas funcionales y verificar
-una mejora medible del backoffice.
+Se consiguieron mejoras medibles en ambos frontends
+y se redujo la duplicación del código mediante dos
+componentes reutilizables.

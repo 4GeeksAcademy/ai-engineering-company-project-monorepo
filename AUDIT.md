@@ -75,3 +75,19 @@ Se propone extraer el componente LocationOptions.
 
 Ambos componentes permiten centralizar la lógica
 sin modificar el comportamiento de los formularios.
+
+## Resolución de incidencias detectadas
+
+Se recuperó la conexión con Supabase mediante
+Session Pooler en el puerto 5432.
+
+Los endpoints de incidencias y resumen devolvieron
+HTTP 200 tras la corrección.
+
+Se añadió un icono SVG al backoffice.
+
+La auditoría final de Best Practices mejoró
+de 96 a 100 puntos.
+
+Las 75 pruebas automatizadas del backoffice
+se ejecutaron correctamente.
