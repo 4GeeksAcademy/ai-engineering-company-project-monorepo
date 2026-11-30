@@ -31,11 +31,26 @@ from sqlalchemy.types import JSON
 # Dedicated metadata for the reporting schema
 reporting_metadata = MetaData(schema="reporting")
 
+# Table to record pipeline failure notifications
+pipeline_failure_notifications_table = Table(
+    "pipeline_failure_notifications",
+    reporting_metadata,
+    Column("id", String(36), primary_key=True, default=lambda: str(uuid4()),
+           server_default=text("gen_random_uuid()")),
+    Column("run_id", String(36), nullable=False),
+    Column("flow_name", String(100), nullable=False),
+    Column("window_start", Date, nullable=False),
+    Column("error_details", Text, nullable=False),
+    Column("notified_at", DateTime(timezone=True), nullable=False,
+           server_default=text("clock_timestamp()")),
+    schema="reporting",
+)
+
 # 1. Weekly Office & Programme Performance Table
 weekly_office_program_performance_table = Table(
     "weekly_office_program_performance",
     reporting_metadata,
-    Column("id", Uuid, primary_key=True, default=uuid4, server_default=text("gen_random_uuid()")),
+    Column("id", String(36), primary_key=True, default=lambda: str(uuid4()), server_default=text("gen_random_uuid()")),
     Column("office", String(20), nullable=False),
     Column("programme_id", String(100), nullable=False),
     Column("week_start", Date, nullable=False),
@@ -64,7 +79,7 @@ weekly_office_program_performance_table = Table(
 pipeline_execution_logs_table = Table(
     "pipeline_execution_logs",
     reporting_metadata,
-    Column("run_id", Uuid, primary_key=True),
+    Column("run_id", String(36), primary_key=True, default=lambda: str(uuid4())),
     Column("flow_name", String(100), nullable=False),
     Column("trigger_mode", String(20), nullable=False),
     Column("window_start", Date, nullable=False),

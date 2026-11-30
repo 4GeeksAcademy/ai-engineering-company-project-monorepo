@@ -57,6 +57,8 @@ def compute_transform_cache_key(context: Any, parameters: dict[str, Any]) -> str
     retries=3,
     retry_delay_seconds=30,
     description="Extracts raw business telemetry events from telemetry_events in read-only mode with deduplication.",
+    cache_key_fn=None,
+    cache_expiration=None,
 )
 def extract_telemetry_events(
     window_start: date,
@@ -79,9 +81,9 @@ def extract_telemetry_events(
 # Task 2: Transformation with deterministic input-aware caching
 @task(
     name="transform-weekly-kpis",
-    cache_key_fn=compute_transform_cache_key,
-    cache_expiration=timedelta(hours=1),
     description="Transforms raw telemetry events into weekly business KPIs per office and programme.",
+    cache_key_fn=None,
+    cache_expiration=None,
 )
 def transform_weekly_kpis(
     raw_events: list[dict[str, Any]],

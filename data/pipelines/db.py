@@ -112,7 +112,7 @@ def create_pipeline_execution_log(
     with target_engine.begin() as conn:
         conn.execute(
             pipeline_execution_logs_table.insert().values(
-                run_id=run_id,
+                run_id=str(run_id),
                 flow_name=flow_name,
                 trigger_mode=trigger_mode,
                 window_start=window_start,

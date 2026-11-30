@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Weekly Business KPIs</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        body {font-family: Arial, sans-serif; margin: 20px;}
+        .error {color: red;}
+        .loading {font-style: italic;}
+        table {border-collapse: collapse; width: 100%; margin-top: 20px;}
+        th, td {border: 1px solid #ccc; padding: 8px; text-align: left;}
+        th {background-color: #f2f2f2;}
+    </style>
+</head>
+<body>
+    <h1>Weekly Business Performance KPIs</h1>
+    <form id="kpi-form">
+        <label>
+            Week start (YYYY‑MM‑DD):
+            <input type="date" id="week-start" name="week_start" />
+        </label>
+        <label style="margin-left:10px;">
+            Office:
+            <select id="office" name="office">
+                <option value="">All</option>
+                <option value="valencia">Valencia</option>
+                <option value="miami">Miami</option>
+            </select>
+        </label>
+        <label style="margin-left:10px;">
+            Programme ID:
+            <input type="text" id="programme-id" name="programme_id" placeholder="e.g. prog-1" />
+        </label>
+        <button type="submit" style="margin-left:10px;">Load KPI</button>
+    </form>
+    <div id="status" class="loading" hidden>Loading…</div>
+    <div id="error" class="error" hidden></div>
+    <table id="kpi-table" hidden>
+        <thead>
+            <tr>
+                <th>Office</th>
+                <th>Programme ID</th>
+                <th>Week Start</th>
+                <th>Material Cost</th>
+                <th>Kits Delivered</th>
+                <th>Shortage Events</th>
+                <th>Cost Variance Events</th>
+                <th>Currency</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <script src="reporting.js"></script>
+</body>
+</html>
