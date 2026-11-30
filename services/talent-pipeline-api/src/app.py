@@ -58,6 +58,19 @@ app.include_router(users_admin_router)
 # ── Health-check ────────────────────────────────────────────
 
 
+@app.get("/", tags=["system"])
+def root():
+    """Welcome landing page for the Talent Pipeline API."""
+    return {
+        "service": "HealthCore — Talent Pipeline Tracker API",
+        "version": settings.api_version,
+        "docs": "/docs",
+        "redoc": "/redoc",
+        "openapi": "/openapi.json",
+        "health": "/health",
+    }
+
+
 @app.get("/health", tags=["system"])
 def health_check():
     """Lightweight health-check endpoint for monitoring."""
