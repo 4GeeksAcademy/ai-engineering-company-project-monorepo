@@ -1,6 +1,8 @@
 # Progress — HealthCore Digital
 
 > **Last updated:** 2026-11-30
+
+> **This update:** Milestone 5b (PostgreSQL persistence, JWT auth, users/positions domains) completed
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -68,6 +70,38 @@
 - [x] **Initial Technical Decisions & Next Steps** section added to architecture document — covers FastAPI + Pydantic v2, layered architecture, in-memory store, domain-based modules, environment-based configuration, and concrete next steps (PostgreSQL, auth, users/positions domains, API versioning).
 - [x] **Environment configuration system** — `src/common/settings.py` centralises all config via env vars (with `.env` support via `python-dotenv`); `app.py` reads `title`, `description`, `version`, and `cors_origins` from settings instead of hardcoded values; `.env.example` documents all available variables.
 
+### Milestone 5b — Backend Enhancements
+
+- [x] **PostgreSQL persistence layer**
+  - `src/common/database.py` — Dual-mode database: existing `InMemoryDB` kept intact, added async PostgreSQL support via `get_async_engine()`, `get_async_session_factory()`, `get_async_session()`, `is_postgres_configured()`
+  - `src/common/models.py` — SQLAlchemy ORM models for `UserModel`, `PositionModel`, `CandidateModel`, `NoteModel` with proper foreign keys and cascade deletes
+  - `migrations/init.sql` — PostgreSQL schema with indexes and constraints
+  - `requirements.txt` — Added `sqlalchemy[asyncio]`, `asyncpg`, `passlib[bcrypt]`, `python-jose[cryptography]`, `bcrypt`
+
+- [x] **Authentication & Authorization**
+  - `src/common/auth.py` — JWT token creation/decode (HS256), password hashing with bcrypt, FastAPI dependencies: `get_current_user()` (Bearer token, 401 on missing/invalid), `get_optional_user()` (returns None if no token)
+  - Registration endpoint creates user + returns JWT; login verifies credentials + returns JWT
+  - Write endpoints (positions, users admin) require authentication; read endpoints optionally accept it
+
+- [x] **Users domain** (`src/users/`)
+  - Schemas: `UserCreate`, `UserLogin`, `UserResponse`, `TokenResponse`
+  - Repository: `UsersRepository` with `get_by_email()`, CRUD
+  - Service: `register()`, `login()`, `get_user()`, `list_users()`, `delete_user()`
+  - Router: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET/DELETE /users` (admin)
+
+- [x] **Positions domain** (`src/positions/`)
+  - Schemas: `PositionCreate`, `PositionUpdate`, `PositionPartialUpdate`, `PositionResponse`
+  - Repository: `PositionsRepository` with `get_by_title()`, CRUD
+  - Service: `create_position()` with duplicate-title detection (409), `list_positions(active_only)`, unique validation on update
+  - Router: `GET/POST /positions`, `GET/PUT/PATCH/DELETE /positions/{id}`
+
+- [x] **Candidates domain updated**
+  - `position_id: Optional[int]` replaces `position: str` in create/update/response schemas
+  - Search/filter supports `position_id` query parameter
+  - Service layer updated for `position_id` field
+
+- [x] **Verified end-to-end**: health check, user register/login, JWT auth (401 without token), users list (admin), positions CRUD (auth enforced), candidates with `position_id`, notes CRUD
+
 ---
 
 ## 🚧 In Flight
@@ -78,7 +112,6 @@
 
 ## 🔜 Next Steps
 
-- [ ] **Milestone 5b — Backend Enhancements**: Add PostgreSQL persistence, authentication/authorization, position and user domains
 - [ ] **Milestone 6 — Telemetry**: Data pipeline and dashboards for operational metrics.
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
 - [ ] **Milestone 8 — Agents**: Support, onboarding, and training agents for HealthCore staff.

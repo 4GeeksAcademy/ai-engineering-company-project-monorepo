@@ -38,12 +38,16 @@ def list_candidates(
         None, description="Filter by machine-readable status"),
     stage: Optional[str] = Query(
         None, description="Filter by machine-readable stage"),
+    position_id: Optional[int] = Query(
+        None, description="Filter by position ID"),
     search: Optional[str] = Query(
-        None, description="Search by name, email, or position"),
+        None, description="Search by name or email"),
     service: CandidatesService = Depends(_get_service),
 ):
     """Retrieve all candidates, with optional filters."""
-    items = service.list_candidates(status=status, stage=stage, search=search)
+    items = service.list_candidates(
+        status=status, stage=stage, position_id=position_id, search=search
+    )
     return CandidateListResponse(
         items=[CandidateResponse(**c) for c in items],
         total=len(items),

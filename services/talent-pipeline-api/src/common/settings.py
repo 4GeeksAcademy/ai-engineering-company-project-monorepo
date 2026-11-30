@@ -132,6 +132,19 @@ class Settings:
         default_factory=lambda: os.getenv("LOG_LEVEL", "info").lower()
     )
 
+    # ── Authentication ────────────────────────────────────────
+
+    jwt_secret: str = field(
+        default_factory=lambda: os.getenv(
+            "JWT_SECRET", "dev-secret-change-in-production")
+    )
+    jwt_algorithm: str = field(
+        default_factory=lambda: os.getenv("JWT_ALGORITHM", "HS256")
+    )
+    jwt_expiry_minutes: int = field(
+        default_factory=lambda: int(os.getenv("JWT_EXPIRY_MINUTES", "480"))
+    )
+
 
 # ── Singleton ───────────────────────────────────────────────
 # Import ``settings`` from anywhere in the application to get the

@@ -22,6 +22,9 @@ from src.candidates.router import router as candidates_router
 from src.common.exceptions import AppError, NotFoundError, ValidationError
 from src.common.settings import settings
 from src.notes.router import router as notes_router
+from src.positions.router import router as positions_router
+from src.users.router import admin_router as users_admin_router
+from src.users.router import router as auth_router
 
 # ── Application factory ─────────────────────────────────────
 
@@ -47,6 +50,9 @@ app.add_middleware(
 
 app.include_router(candidates_router)
 app.include_router(notes_router)
+app.include_router(positions_router)
+app.include_router(auth_router)
+app.include_router(users_admin_router)
 
 
 # ── Health-check ────────────────────────────────────────────

@@ -19,8 +19,8 @@ class CandidateCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255,
                       description="Full name of the candidate")
     email: EmailStr
-    position: str = Field(default="", max_length=255,
-                          description="Position applied for")
+    position_id: Optional[int] = Field(None,
+                                       description="ID of the position applied for")
     phone: str = Field(default="", max_length=50,
                        description="Contact phone number")
     referral_source: str = Field(
@@ -35,7 +35,7 @@ class CandidateUpdate(BaseModel):
 
     name: str = Field(..., min_length=1, max_length=255)
     email: EmailStr
-    position: str = Field(..., max_length=255)
+    position_id: Optional[int] = Field(None)
     phone: str = Field(default="", max_length=50)
     referral_source: str = Field(default="", max_length=255)
     status: str = Field(..., description="Machine-readable status value")
@@ -47,7 +47,7 @@ class CandidatePartialUpdate(BaseModel):
 
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     email: Optional[EmailStr] = None
-    position: Optional[str] = Field(None, max_length=255)
+    position_id: Optional[int] = None
     phone: Optional[str] = Field(None, max_length=50)
     referral_source: Optional[str] = Field(None, max_length=255)
     status: Optional[str] = None
@@ -62,7 +62,7 @@ class CandidateResponse(BaseModel):
     id: int
     name: str
     email: str
-    position: str
+    position_id: Optional[int] = None
     phone: str
     referral_source: str
     status: str

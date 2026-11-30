@@ -47,10 +47,11 @@ class CandidatesService:
         *,
         status: str | None = None,
         stage: str | None = None,
+        position_id: int | None = None,
         search: str | None = None,
     ) -> list[dict[str, Any]]:
         """
-        Return candidates, optionally filtered by status, stage, or
+        Return candidates, optionally filtered by status, stage, position, or
         a free-text search on name/email/position.
         """
         results = self._repo.list_all()
@@ -59,6 +60,9 @@ class CandidatesService:
             results = [c for c in results if c.get("status") == status]
         if stage:
             results = [c for c in results if c.get("stage") == stage]
+        if position_id is not None:
+            results = [c for c in results if c.get(
+                "position_id") == position_id]
         if search:
             q = search.lower()
             results = [
@@ -66,7 +70,6 @@ class CandidatesService:
                 for c in results
                 if q in c.get("name", "").lower()
                 or q in c.get("email", "").lower()
-                or q in c.get("position", "").lower()
             ]
 
         return results
@@ -78,7 +81,7 @@ class CandidatesService:
         record = {
             "name": data["name"],
             "email": data["email"],
-            "position": data.get("position", ""),
+            "position_id": data.get("position_id"),
             "phone": data.get("phone", ""),
             "referral_source": data.get("referral_source", ""),
             "status": CandidateStatus.RECEIVED.value,
@@ -98,7 +101,7 @@ class CandidatesService:
         record = {
             "name": data.get("name", existing["name"]),
             "email": data.get("email", existing["email"]),
-            "position": data.get("position", existing["position"]),
+            "position_id": data.get("position_id", existing.get("position_id")),
             "phone": data.get("phone", existing.get("phone", "")),
             "referral_source": data.get("referral_source", existing.get("referral_source", "")),
             "status": new_status,
