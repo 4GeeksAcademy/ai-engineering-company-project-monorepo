@@ -1,7 +1,8 @@
-"""Telemetry intake. STUB: validates the batch envelope, logs a summary and answers 200.
+"""Telemetry intake: validates each event on its own and stores the valid ones in one bulk insert.
 
-Nothing is stored. The real endpoint (property allowlists, persistence) replaces the body of
-`receive_events` in Phase 3; the path, the request model and the response stay as they are.
+Same path, envelope and status codes as the stub it replaces. Invalid events are counted in `rejected`
+and never cancel their batch: the envelope is parsed loosely (`events` is a list of raw dicts) and each
+item goes through `TelemetryEvent.model_validate`. Only a body that is not `{"events": [...]}` is a 422.
 
 No authentication on purpose: events such as `login_failed` happen before there is a token,
 and `navigator.sendBeacon` cannot send an Authorization header.
@@ -13,10 +14,12 @@ import logging
 from collections import Counter
 
 from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 
 from telemetry_schemas import TelemetryBatch, TelemetryReceipt
+from telemetry_service import store_batch
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +34,11 @@ async def receive_events(request: Request) -> TelemetryReceipt:
         batch = TelemetryBatch.model_validate_json(await request.body())
     except ValidationError as error:
         raise RequestValidationError(error.errors(include_url=False, include_context=False, include_input=False)) from error
-    # Only the count and the event_type of each event (a validated snake_case name): never properties.
-    by_type = Counter(event.event_type for event in batch.events)
-    logger.info("telemetry batch: %d events %s", len(batch.events), dict(by_type))
-    return TelemetryReceipt(received=len(batch.events))
+    # The database work is blocking: keep it off the event loop.
+    result = await run_in_threadpool(store_batch, batch.events)
+    # Counts only: never properties. `received - stored - rejected` = duplicates of an already stored eventId.
+    types = Counter(e.get("event_type") for e in batch.events if isinstance(e, dict) and isinstance(e.get("event_type"), str))
+    logger.info(
+        "telemetry batch: received=%d stored=%d rejected=%d %s", result.received, result.stored, result.rejected, dict(types)
+    )
+    return TelemetryReceipt(received=result.received, stored=result.stored, rejected=result.rejected)

@@ -2,8 +2,8 @@
 
 `TelemetryEvent` is the standard event envelope of docs/telemetry/telemetry-plan.md (section 2.0),
 unchanged: Phase 3 reuses it as is. It validates the *envelope* only. `properties` is an open
-object here; checking each event_type's property allowlist (docs/telemetry/event-schemas.json)
-and persisting the event is Phase 3 work.
+object here; the property allowlist of each event_type is applied when the event is stored
+(telemetry_service.py).
 """
 
 from __future__ import annotations
@@ -38,10 +38,17 @@ class TelemetryEvent(BaseModel):
 
 
 class TelemetryBatch(BaseModel):
+    """Lax envelope: `events` are raw dicts, each validated on its own as a `TelemetryEvent` by the handler.
+
+    Typing it as list[TelemetryEvent] would make one bad event a 422 for the whole batch.
+    """
+
     model_config = ConfigDict(extra="forbid")
 
-    events: Annotated[list[TelemetryEvent], Field(min_length=1, max_length=MAX_EVENTS_PER_BATCH)]
+    events: Annotated[list[Any], Field(min_length=1, max_length=MAX_EVENTS_PER_BATCH)]
 
 
 class TelemetryReceipt(BaseModel):
     received: int
+    stored: int
+    rejected: int

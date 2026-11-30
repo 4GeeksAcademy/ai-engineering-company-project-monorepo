@@ -428,7 +428,8 @@ def get_db() -> Iterator[Session]:
 
 
 def create_db_and_tables() -> None:
-    """Create the inventory tables (and their foreign keys) if they do not exist."""
+    """Create the inventory and telemetry tables (and their foreign keys) if they do not exist."""
     import inventory_models  # noqa: F401  (registers the tables on SQLModel.metadata)
+    import telemetry_models  # noqa: F401
 
     SQLModel.metadata.create_all(get_engine())

@@ -1,0 +1,214 @@
+{
+ "outbound_order_created": [
+  "order_id",
+  "product_id",
+  "product_category",
+  "programme_id",
+  "office",
+  "quantity",
+  "currency",
+  "product_sku",
+  "exit_type",
+  "stock_after",
+  "has_assignee",
+  "recipient_type"
+ ],
+ "direct_stock_edit_rejected": [
+  "product_id",
+  "product_category",
+  "programme_id",
+  "office",
+  "quantity",
+  "currency",
+  "attempt_kind",
+  "http_method",
+  "route_template",
+  "http_status",
+  "offending_field",
+  "suppressed_count"
+ ],
+ "stock_threshold_triggered": [
+  "triggering_order_id",
+  "product_id",
+  "product_category",
+  "programme_id",
+  "office",
+  "quantity",
+  "currency",
+  "product_sku",
+  "level",
+  "stock_before",
+  "stock_after",
+  "min_stock"
+ ],
+ "kit_cost_variance_detected": [
+  "order_id",
+  "product_id",
+  "product_category",
+  "programme_id",
+  "office",
+  "quantity",
+  "currency",
+  "product_sku",
+  "supplier_normalized",
+  "unit_cost",
+  "baseline_unit_cost",
+  "variance_pct",
+  "threshold_pct",
+  "direction",
+  "baseline_sample_size",
+  "suppressed_count"
+ ],
+ "inbound_order_created": [
+  "order_id",
+  "product_id",
+  "product_category",
+  "programme_id",
+  "office",
+  "quantity",
+  "currency",
+  "product_sku",
+  "supplier_normalized",
+  "unit_cost",
+  "total_cost",
+  "stock_after"
+ ],
+ "order_validation_failed": [
+  "order_type",
+  "product_id",
+  "product_sku",
+  "http_status",
+  "error_kind",
+  "failed_fields",
+  "requested_quantity",
+  "available_stock",
+  "product_category",
+  "programme_id",
+  "office"
+ ],
+ "login_failed": [
+  "email_hash",
+  "reason"
+ ],
+ "page_viewed": [
+  "route_template",
+  "previous_route",
+  "entry_type",
+  "ui_language"
+ ],
+ "flow_abandoned": [
+  "form_id",
+  "last_field_focused",
+  "fields_filled",
+  "seconds_since_start",
+  "exit_reason"
+ ],
+ "product_created": [
+  "product_id",
+  "product_sku",
+  "office",
+  "programme_id",
+  "min_stock",
+  "product_category"
+ ],
+ "product_creation_rejected": [
+  "http_status",
+  "error_kind",
+  "product_sku",
+  "failed_fields"
+ ],
+ "stock_warning_shown": [
+  "product_id",
+  "requested_quantity",
+  "displayed_stock",
+  "stock_age_seconds",
+  "office"
+ ],
+ "incident_created": [
+  "incident_id",
+  "incident_category",
+  "origin",
+  "branch"
+ ],
+ "incident_status_changed": [
+  "incident_id",
+  "from_status",
+  "to_status",
+  "seconds_in_previous_status"
+ ],
+ "user_registered": [
+  "role"
+ ],
+ "login_succeeded": [
+  "method"
+ ],
+ "session_expired": [
+  "route_template",
+  "session_age_seconds",
+  "had_unsaved_form"
+ ],
+ "logout_completed": [
+  "session_age_seconds"
+ ],
+ "password_reset_requested": [
+  "email_hash"
+ ],
+ "password_reset_completed": [
+  "outcome"
+ ],
+ "password_change_failed": [
+  "suppressed_count"
+ ],
+ "api_latency_recorded": [
+  "http_method",
+  "route_template",
+  "http_status",
+  "duration_ms",
+  "sample_rate"
+ ],
+ "page_load_measured": [
+  "route_template",
+  "metric",
+  "value",
+  "rating",
+  "device_class"
+ ],
+ "cache_lookup_recorded": [
+  "cache_name",
+  "result",
+  "sample_rate"
+ ],
+ "frontend_error_captured": [
+  "source",
+  "route_template",
+  "error_name",
+  "fingerprint",
+  "digest",
+  "app_version"
+ ],
+ "api_request_failed": [
+  "http_method",
+  "route_template",
+  "kind",
+  "http_status",
+  "duration_ms"
+ ],
+ "api_error_unhandled": [
+  "http_method",
+  "route_template",
+  "exception_class",
+  "suppressed_count"
+ ],
+ "email_delivery_failed": [
+  "template",
+  "reason"
+ ],
+ "form_started": [
+  "form_id"
+ ],
+ "list_load_more_clicked": [
+  "list_id",
+  "pages_shown",
+  "total_items"
+ ]
+}
