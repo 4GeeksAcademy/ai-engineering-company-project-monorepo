@@ -77,44 +77,29 @@ Incluye un comentario inicial explicando su propósito.
 
 ---
 
-### Paso 5: Crear archivo `package.json` con script para levantar servidor local
-- [ ] Crear `package.json` en `/website`
-- [ ] Definir script `start` que levante un servidor HTTP
+### Paso 5: Crear archivo `styles.css` (opcional, solo si Tailwind CDN no es suficiente)
+- [ ] Crear archivo `styles.css` en `/website`
+- [ ] Archivo vacío por ahora (Tailwind CDN será suficiente para esta tarea)
 
 **Prompt para construir este paso:**
 ```
-Crea un package.json en /website con:
-- name: "brasaland-website"
-- version: "1.0.0"
-- description: "Sitio web profesional de Brasaland"
-- script "start" que ejecute: npx http-server . -p 3000 -a 0.0.0.0
-- script "start" debe ser compatible con Codespaces
-Sin dependencias NPM por ahora (solo http-server vía npx).
+Crea un archivo styles.css vacío en /website.
+Este archivo se usará solo si Tailwind CDN no es suficiente para algún estilo personalizado.
+Por ahora estará vacío.
 ```
 
 ---
 
-### Paso 6: Instalar dependencias necesarias (si las hay)
-- [ ] Verificar si http-server está disponible o si necesita instalación
-
-**Prompt para construir este paso:**
-```
-Verifica que http-server está disponible en tu sistema.
-Si no, ejecuta: npm install -g http-server
-En Codespaces, npx http-server debería funcionar directamente.
-```
-
----
-
-### Paso 7: Verificar que el servidor levanta correctamente con `npm start` en Codespaces
-- [ ] Ejecutar `npm start` desde la carpeta `/website`
+### Paso 6: Verificar que el servidor levanta correctamente con `npx http-server`
+- [ ] Verificar que http-server está disponible
+- [ ] Ejecutar comando desde la carpeta `/website`
 - [ ] Verificar que el servidor levanta en puerto 3000
 - [ ] Acceder a `http://localhost:3000` y ver index.html
 
 **Prompt para construir este paso:**
 ```
 Desde la carpeta /website, ejecuta:
-npm start
+npx http-server . -p 3000 -a 0.0.0.0
 
 Verifica que:
 1. El servidor se inicia sin errores
@@ -123,7 +108,8 @@ Verifica que:
 4. Se muestra el contenido del index.html
 5. El servidor es accesible desde 0.0.0.0 (compatible con Codespaces)
 
-Si hay errores, revisa el archivo package.json y el comando de start.
+Este comando directo es el que usarás para levantar el servidor durante todo el desarrollo.
+Para detener el servidor: Ctrl+C
 ```
 
 ---
@@ -134,8 +120,8 @@ Si hay errores, revisa el archivo package.json y el comando de start.
 - [ ] `index.html` incluye meta tags esenciales
 - [ ] `application.html` existe con estructura base
 - [ ] `validation.js` existe (vacío pero presente)
-- [ ] `package.json` define script `start` correcto
-- [ ] `npm start` levanta servidor sin errores en Codespaces
+- [ ] `styles.css` existe (vacío por ahora)
+- [ ] `npx http-server . -p 3000 -a 0.0.0.0` levanta servidor sin errores en Codespaces
 - [ ] Se puede acceder a `http://localhost:3000` localmente
 
 ### Preguntas a validar para FASE 1
@@ -143,11 +129,11 @@ Si hay errores, revisa el archivo package.json y el comando de start.
 Cuando termines los pasos de FASE 1, hazte estas preguntas para verificar:
 
 - ¿Existe la carpeta `/website` en la raíz del proyecto?
-- ¿Contiene todos los archivos necesarios (index.html, application.html, validation.js, package.json)?
+- ¿Contiene todos los archivos necesarios (index.html, application.html, validation.js, styles.css)?
 - ¿El index.html tiene estructura HTML5 correcta con doctype, meta tags y body?
-- ¿El package.json tiene un script 'start' que levanta un servidor compatible con Codespaces?
-- ¿Se puede ejecutar `npm start` sin errores?
+- ¿Se puede ejecutar `npx http-server . -p 3000 -a 0.0.0.0` sin errores?
 - ¿Se puede acceder a `http://localhost:3000` y ver la página?
+- ¿El servidor es accesible desde 0.0.0.0 (compatible con Codespaces)?
 - ¿Los archivos están en la ubicación correcta?
 - ¿Falta algo por corregir o ajustar?
 
@@ -1258,21 +1244,21 @@ Crea archivo README.md en /website/:
 Sitio web profesional de Brasaland, una cadena de restaurantes de cocina a la brasa con 14 locales en Colombia y Estados Unidos.
 
 ## Requisitos
-- Node.js (versión 14+)
-- npm
+- Navegador web moderno
+- Editor de código (VS Code, etc.)
 
 ## Instalación
 No hay dependencias NPM. Solo necesitas:
 \`\`\`bash
-npm start
+npx http-server . -p 3000 -a 0.0.0.0
 \`\`\`
 
 ## Uso
-1. Desde la carpeta /website, ejecuta:
+1. Desde la carpeta /website, ejecuta en la terminal:
    \`\`\`bash
-   npm start
+   npx http-server . -p 3000 -a 0.0.0.0
    \`\`\`
-2. Abre http://localhost:3000 en tu navegador
+2. Abre http://localhost:3000 en tu navegador (o la URL de Codespaces si estás en un entorno de desarrollo remoto)
 3. Navega entre index.html (landing) y application.html (formulario)
 
 ## Estructura
@@ -1281,7 +1267,7 @@ npm start
 ├── index.html                 # Landing page principal
 ├── application.html           # Formulario de aplicación
 ├── validation.js              # Lógica de validación
-├── package.json               # Configuración del proyecto
+├── styles.css                 # Estilos CSS (solo si es necesario)
 └── README.md                  # Este archivo
 \`\`\`
 
@@ -1386,7 +1372,7 @@ Antes de dar por completado el Hito, verifica todos estos checkboxes:
 
 **Diseño Responsive y Tailwind:**
 - [ ] Sitio completamente responsive (móvil, tablet, escritorio)
-- [ ] Comando `npm start` funciona en Codespaces
+- [ ] Comando `npx http-server . -p 3000 -a 0.0.0.0` funciona en Codespaces
 - [ ] Mobile-first design
 - [ ] Todos los estilos usan Tailwind (sin CSS personalizado innecesario)
 - [ ] Breakpoints de Tailwind (sm:, md:, lg:) usados apropiadamente
@@ -1560,9 +1546,8 @@ SEMANA 2
 │   ├── index.html
 │   ├── application.html
 │   ├── validation.js
-│   ├── package.json
-│   ├── README.md
-│   └── styles.css (solo si es necesario)
+│   ├── styles.css (solo si es necesario)
+│   └── README.md
 │
 ├── milestones/
 │   ├── Hito1.md (original)
