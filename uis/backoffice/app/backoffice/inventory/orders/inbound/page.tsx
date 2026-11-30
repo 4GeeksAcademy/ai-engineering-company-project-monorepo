@@ -1,5 +1,7 @@
 "use client";
 
+import { IngredientOptions, LocationOptions } from "../OrderOptions";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -215,11 +217,7 @@ export default function InboundPage() {
             >
               <option value="">Selecciona un ingrediente</option>
 
-              {products.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} ({item.country})
-                </option>
-              ))}
+              <IngredientOptions products={products} />
             </select>
           </label>
 
@@ -269,11 +267,7 @@ export default function InboundPage() {
               onChange={(e) => setLocationId(e.target.value)}
               required
             >
-              {Array.from({ length: 14 }, (_, i) => (
-                <option key={i + 1} value={i + 1}>
-                  Local {i + 1}
-                </option>
-              ))}
+              <LocationOptions />
             </select>
           </label>
 

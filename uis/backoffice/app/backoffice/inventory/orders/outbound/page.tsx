@@ -1,5 +1,7 @@
 "use client";
 
+import { IngredientOptions, LocationOptions } from "../OrderOptions";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -224,11 +226,7 @@ export default function OutboundPage() {
               }}
             >
               <option value="">Selecciona un ingrediente</option>
-              {products.map(p => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.country})
-                </option>
-              ))}
+              <IngredientOptions products={products} />
             </select>
           </label>
 
@@ -332,11 +330,7 @@ export default function OutboundPage() {
                 setStockError("");
               }}
             >
-              {Array.from({ length: 14 }, (_, i) => (
-                <option key={i + 1} value={i + 1}>
-                  Local {i + 1}
-                </option>
-              ))}
+              <LocationOptions />
             </select>
           </label>
 
