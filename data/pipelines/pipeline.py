@@ -1,4 +1,3 @@
-from services.database import get_engine
 from sqlalchemy import text
 from prefect import flow, task, get_run_logger
 import argparse
@@ -15,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from services.database import get_engine
 
 
 EVENT_TYPES = (
