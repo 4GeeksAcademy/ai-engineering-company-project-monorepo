@@ -290,6 +290,28 @@ def create_outbound(
             f"Available: {available}, requested: {payload.quantity}.",
         )
 
+    waste_unit_cost = None
+
+    if payload.reason == "waste":
+        latest_price = db.exec(
+            select(IngredientPriceRecord)
+            .where(
+                IngredientPriceRecord.ingredient_id == payload.ingredient_id,
+                IngredientPriceRecord.location_id == payload.location_id,
+                IngredientPriceRecord.currency == (
+                    "COP" if ingredient.country == "CO" else "USD"
+                ),
+            )
+            .order_by(
+                IngredientPriceRecord.created_at.desc(),
+                IngredientPriceRecord.id.desc(),
+            )
+            .limit(1)
+        ).first()
+
+        if latest_price is not None:
+            waste_unit_cost = latest_price.unit_cost
+
     exit_record = IngredientExit(
         **payload.model_dump(),
         user_uuid=get_user_uuid(user),
@@ -299,6 +321,7 @@ def create_outbound(
     db.refresh(exit_record)
     return IngredientExitResponse(
         **exit_record.model_dump(),
+        unit_cost=waste_unit_cost,
         previous_stock=available,
         current_stock=available - payload.quantity,
     )

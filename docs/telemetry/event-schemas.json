@@ -562,6 +562,10 @@
                 "kitchen_error",
                 "theft_suspected"
               ]
+            },
+            "unit_cost": {
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [

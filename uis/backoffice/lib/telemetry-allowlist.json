@@ -31,7 +31,8 @@
     "unit",
     "currency",
     "outbound_order_id",
-    "reason"
+    "reason",
+    "unit_cost"
   ],
   "stock_threshold_triggered": [
     "location_id",

@@ -167,6 +167,7 @@ export function fetchLocalStock(
 }
 
 export type OutboundOrderResult = InventoryOrder & {
+  unit_cost?: number | string | null;
   previous_stock: number;
   current_stock: number;
 };
@@ -192,7 +193,13 @@ export function captureInboundOrder(
     quantity: created.quantity,
     inbound_order_id: created.id,
   };
-  track("inbound_order_created", properties);
+  const purchaseCost = created.unit_cost ?? data.unit_cost;
+  track("inbound_order_created", {
+    ...properties,
+    ...(purchaseCost != null && Number.isFinite(Number(purchaseCost))
+      ? { unit_cost: Number(purchaseCost) }
+      : {}),
+  });
 
   const variance = Number(created.variance_pct);
   const cost = Number(created.unit_cost);
@@ -218,7 +225,13 @@ export function captureOutboundOrder(
     outbound_order_id: created.id,
   };
   track(data.reason === "waste" ? "stock_waste_registered" : "outbound_order_created", {
-    ...properties, reason: data.reason === "waste" ? wasteReason : "consumption",
+    ...properties,
+    reason: data.reason === "waste" ? wasteReason : "consumption",
+    ...(data.reason === "waste" &&
+      created.unit_cost != null &&
+      Number.isFinite(Number(created.unit_cost))
+      ? { unit_cost: Number(created.unit_cost) }
+      : {}),
   });
   const minimum = (minimums as Record<string, number>)[`${data.location_id}:${product.id}`];
   if (Number.isFinite(minimum) && minimum > 0 &&

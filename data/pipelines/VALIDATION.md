@@ -55,3 +55,17 @@ La ejecución satisfactoria con datos reales queda pendiente.
 
 La prueba realizada utilizo Docker y una conexion
 SQLAlchemy independiente de Supabase.
+
+## Mejoras en la captura de costes
+
+- Las compras transmiten el coste unitario a telemetria.
+- Las mermas admiten el campo unit_cost.
+- La valoracion de merma utiliza como referencia el ultimo
+  precio registrado del ingrediente en el mismo local y moneda.
+- Si no existe un precio verificable, no se inventa un coste.
+- Compilacion Python y TypeScript correcta.
+- Esquema JSON validado.
+- Pruebas de telemetria: 22 superadas.
+
+La validacion funcional de los nuevos costes queda pendiente.
+Los costes historicos y el catalogo oficial siguen incompletos.

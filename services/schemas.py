@@ -52,6 +52,7 @@ class IngredientEntryResponse(IngredientEntryCreate):
 
 
 class IngredientExitResponse(IngredientExitCreate):
+    unit_cost: Decimal | None = None
     id: int
     created_at: datetime
     user_uuid: str
