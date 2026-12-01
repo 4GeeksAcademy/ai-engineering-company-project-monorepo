@@ -22,25 +22,25 @@ Este Hito se divide en **4 fases principales**, cada una con sus propios pasos, 
 ### Objetivo
 Crear la estructura de proyecto, el archivo index.html semántico y establecer un servidor local funcional en Codespaces.
 
-### Paso 1: Crear la carpeta `/website` en la raíz del proyecto
-- [ ] Crear carpeta `/website`
+### Paso 1: Usar la raíz del proyecto para los archivos del sitio
+- [ ] Confirmar que los archivos del sitio se encuentran en la raíz del proyecto
 
 **Prompt para construir este paso:**
 ```
-Crea una carpeta llamada "website" en la raíz del repositorio 
-/workspaces/ai-engineering-company-project-monorepo_ARM/website
+Usa la raíz del repositorio para los archivos del sitio. No crees una carpeta
+`website`.
 ```
 
 ---
 
 ### Paso 2: Crear archivo `index.html` con estructura HTML5 semántica básica
-- [ ] Crear archivo `index.html` en `/website`
+- [ ] Crear archivo `index.html` en la raíz del proyecto
 - [ ] Incluir doctype, html, head y body
 - [ ] Meta tags esenciales: charset, viewport, description
 
 **Prompt para construir este paso:**
 ```
-Crea el archivo index.html en /website con:
+Crea el archivo index.html en la raíz del proyecto con:
 - Declaración DOCTYPE HTML5
 - Meta tags: charset=UTF-8, viewport content="width=device-width, initial-scale=1.0", description
 - Tags semánticas: <html>, <head>, <body>
@@ -50,12 +50,12 @@ Crea el archivo index.html en /website con:
 ---
 
 ### Paso 3: Crear archivo `application.html` (vacío por ahora, solo estructura)
-- [ ] Crear archivo `application.html` en `/website`
+- [ ] Crear archivo `application.html` en la raíz del proyecto
 - [ ] Mismo template base que `index.html`
 
 **Prompt para construir este paso:**
 ```
-Crea el archivo application.html en /website con la misma estructura base que index.html:
+Crea el archivo application.html en la raíz del proyecto con la misma estructura base que index.html:
 - Declaración DOCTYPE HTML5
 - Meta tags: charset, viewport, description
 - Tags semánticas
@@ -66,11 +66,11 @@ Este archivo será la página del formulario más adelante.
 ---
 
 ### Paso 4: Crear archivo `validation.js` (vacío por ahora)
-- [ ] Crear archivo `validation.js` en `/website`
+- [ ] Crear archivo `validation.js` en la raíz del proyecto
 
 **Prompt para construir este paso:**
 ```
-Crea un archivo validation.js vacío en /website.
+Crea un archivo validation.js vacío en la raíz del proyecto.
 Este archivo contendrá la lógica de validación del formulario en las próximas fases.
 Incluye un comentario inicial explicando su propósito.
 ```
@@ -78,12 +78,12 @@ Incluye un comentario inicial explicando su propósito.
 ---
 
 ### Paso 5: Crear archivo `styles.css` (opcional, solo si Tailwind CDN no es suficiente)
-- [ ] Crear archivo `styles.css` en `/website`
+- [ ] Crear archivo `styles.css` en la raíz del proyecto
 - [ ] Archivo vacío por ahora (Tailwind CDN será suficiente para esta tarea)
 
 **Prompt para construir este paso:**
 ```
-Crea un archivo styles.css vacío en /website.
+Crea un archivo styles.css vacío en la raíz del proyecto.
 Este archivo se usará solo si Tailwind CDN no es suficiente para algún estilo personalizado.
 Por ahora estará vacío.
 ```
@@ -92,13 +92,13 @@ Por ahora estará vacío.
 
 ### Paso 6: Verificar que el servidor levanta correctamente con `npx http-server`
 - [ ] Verificar que http-server está disponible
-- [ ] Ejecutar comando desde la carpeta `/website`
+- [ ] Ejecutar comando desde la raíz del proyecto
 - [ ] Verificar que el servidor levanta en puerto 3000
 - [ ] Acceder a `http://localhost:3000` y ver index.html
 
 **Prompt para construir este paso:**
 ```
-Desde la carpeta /website, ejecuta:
+Desde la raíz del proyecto, ejecuta:
 npx http-server . -p 3000 -a 0.0.0.0
 
 Verifica que:
@@ -115,7 +115,7 @@ Para detener el servidor: Ctrl+C
 ---
 
 ### Criterios de Aceptación para FASE 1
-- [ ] Carpeta `/website` existe con estructura correcta
+- [ ] Los archivos del sitio están en la raíz del proyecto
 - [ ] `index.html` tiene estructura HTML5 completa y semántica
 - [ ] `index.html` incluye meta tags esenciales
 - [ ] `application.html` existe con estructura base
@@ -128,7 +128,7 @@ Para detener el servidor: Ctrl+C
 
 Cuando termines los pasos de FASE 1, hazte estas preguntas para verificar:
 
-- ¿Existe la carpeta `/website` en la raíz del proyecto?
+- ¿Están los archivos del sitio en la raíz del proyecto?
 - ¿Contiene todos los archivos necesarios (index.html, application.html, validation.js, styles.css)?
 - ¿El index.html tiene estructura HTML5 correcta con doctype, meta tags y body?
 - ¿Se puede ejecutar `npx http-server . -p 3000 -a 0.0.0.0` sin errores?
@@ -162,7 +162,7 @@ Añade a la sección <head> de index.html:
 
 #### Paso 2: Crear el Header
 - [ ] Implementar `<header>` con estructura semántica
-- [ ] Incluir logo/nombre de Brasaland
+- [ ] Incluir logo/nombre de Brasaland. Utiliza para el logo la imagen en /images/Logo Brasaland.png
 - [ ] Crear `<nav>` con links internos (Inicio, Características, Contacto, Formulario)
 - [ ] Hacer el header sticky o fixed con Tailwind
 - [ ] Asegurar que el header sea responsive (menú hamburguesa en móvil si lo prefieres)
@@ -173,7 +173,7 @@ Añade a la sección <head> de index.html:
 Crea un header profesional para Brasaland:
 1. Estructura HTML:
    <header> con <nav> adentro
-   Logo/nombre "Brasaland" a la izquierda
+   Logo/nombre "Brasaland" a la izquierda. Utiliza para el logo la imagen en /images/Logo Brasaland.png
    Links: Inicio, Características, Contacto, Formulario
    
 2. Estilos Tailwind:
@@ -204,7 +204,7 @@ Crea un header profesional para Brasaland:
 Crea una sección hero profesional para Brasaland:
 
 1. Contenido:
-   - Headline: "Brasaland - Cocina a la Brasa desde 1998" (o similar)
+   - Headline: "Brasaland - Cocina a la Brasa desde 2008" (o similar)
    - Subheadline: "Comida que sabe igual en Medellín y Miami. Servicio cálido. Cocina rápida."
    - CTA Principal: Botón "Únete a Nuestro Equipo" enlazando a application.html
    
@@ -472,6 +472,44 @@ Cuando termines los pasos de FASE 2, hazte estas preguntas para verificar:
 - ¿El Schema.org está presente y valida en Google's tool?
 - ¿El contraste de colores cumple estándares de accesibilidad (4.5:1)?
 - ¿Hay algo que falta o debe mejorarse?
+
+---
+
+### Paso adicional de FASE 2: Publicar y comprobar la landing en Codespaces
+
+Haz estos pasos cuando quieras obtener una URL pública de la landing, antes de empezar FASE 3.
+
+#### 1. Iniciar el servidor desde la raíz del repositorio
+
+En una terminal de Codespaces, desde la raíz del repositorio, ejecuta:
+
+```bash
+npx http-server . -p 3000 -a 0.0.0.0
+```
+
+Deja la terminal y el servidor en ejecución mientras pruebas la página. Codespaces normalmente detecta y reenvía el puerto cuando el servidor empieza a escuchar.
+
+> **Aviso de acceso público:** cualquier persona que tenga la URL de un puerto público puede acceder a la aplicación sin autenticarse. Además, `http-server .` sirve los archivos de la carpeta actual: en este proyecto, la raíz del monorepo. Antes de continuar, confirma que todo archivo servido desde esa raíz puede ser accesible públicamente. Si hay archivos que no deben exponerse, no cambies este puerto a Public con ese comando; primero configura una vista previa que solo sirva los archivos públicos del sitio.
+
+#### 2. Cambiar la visibilidad del puerto a Public
+
+1. En VS Code, abre la pestaña **Ports** del panel inferior.
+2. Busca el puerto `3000`. Si no aparece, usa **Forward a Port** e introduce `3000`.
+3. Abre el menú contextual del puerto y selecciona **Port Visibility** → **Public**.
+4. Si la opción Public no aparece, la organización puede tener restringido el acceso público; consulta su configuración antes de continuar.
+
+#### 3. Copiar y probar la URL pública
+
+1. Copia la dirección reenviada que muestra la pestaña **Ports**; usa la dirección generada por Codespaces, no la construyas manualmente. Suele tener un formato parecido a `https://<nombre-del-codespace>-3000.app.github.dev`.
+2. Abre la URL en una ventana privada o en un dispositivo fuera de la sesión de Codespaces.
+3. Comprueba que carga la landing, que el logo y los estilos aparecen correctamente y que los enlaces funcionan.
+4. Recuerda que la página solo estará disponible mientras el Codespace y el servidor sigan activos.
+
+#### 4. Registrar la URL
+
+Cuando la prueba externa funcione, pega la URL real en el elemento **“Especificar un enlace URL pública de Codespaces”** de `Hito1.md` y marca ese checkbox. No lo marques si solo funciona dentro de tu sesión.
+
+**Referencia oficial:** [Reenvío de puertos en Codespaces](https://docs.github.com/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace).
 
 ---
 
@@ -1339,7 +1377,7 @@ Despliega tu sitio en Codespaces públicamente:
 
 2. Obtener la URL Pública:
    - En la pestaña Ports, verás la URL pública
-   - Formato: https://[nombre]-[random].codespaces.app
+   - Formato habitual: https://<nombre-del-codespace>-3000.app.github.dev
    - Cópiala
 
 3. Testear la URL Pública:

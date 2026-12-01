@@ -51,21 +51,21 @@ Por ejemplo:    npx http-server . -p 3000 -a 0.0.0.0
 ## TAREAS del Reto
 
 **Landing Page**
-- [ ] Crear index.html con estructura HTML5 semántica.
-- [ ] El proyecto puede ejecutarse localmente con un comando npm compatible con Codespaces.
-- [ ] Implementar un <header> con logotipo/nombre de la empresa y navegación.
-- [ ] Crear una sección Hero que presente la empresa y su propuesta de valor.
-- [ ] Añadir al menos dos secciones adicionales (características, beneficios, cómo funciona, experiencia, etc.).
-- [ ] Implementar un <footer> con información de contacto.
-- [ ] Incluir un enlace/botón que dirija al formulario de aplicación.
-- [ ] Aplicar estilos con Tailwind CSS usando clases utilitarias.
-- [ ] Hacer el diseño responsive con breakpoints para móvil, tablet y escritorio.
-- [ ] Implementar diseño mobile-first.
-- [ ] Añadir etiquetas alt descriptivas a todas las imágenes.
-- [ ] Usar etiquetas HTML semánticas (<section>, <article>, <nav>, etc.).
-- [ ] Implementar atributos ARIA donde sea apropiado (aria-label, role).
-- [ ] Añadir marcado Schema.org para la información de la empresa (tipo Organization o LocalBusiness).
-- [ ] Especificar un enlace URL pública de Codespaces (port forwarding → Public) para que se pueda visitar desde fuera.
+- [x] Crear index.html con estructura HTML5 semántica.
+- [x] El proyecto puede ejecutarse localmente con un comando npm compatible con Codespaces.
+- [x] Implementar un <header> con logotipo/nombre de la empresa y navegación.
+- [x] Crear una sección Hero que presente la empresa y su propuesta de valor.
+- [x] Añadir al menos dos secciones adicionales (características, beneficios, cómo funciona, experiencia, etc.).
+- [x] Implementar un <footer> con información de contacto.
+- [x] Incluir un enlace/botón que dirija al formulario de aplicación.
+- [x] Aplicar estilos con Tailwind CSS usando clases utilitarias.
+- [x] Hacer el diseño responsive con breakpoints para móvil, tablet y escritorio. (Revisado por el usuario en DevTools y navegador.)
+- [x] Implementar diseño mobile-first.
+- [x] Añadir etiquetas alt descriptivas a todas las imágenes.
+- [x] Usar etiquetas HTML semánticas (<section>, <article>, <nav>, etc.).
+- [x] Implementar atributos ARIA donde sea apropiado (aria-label, role).
+- [x] Añadir marcado Schema.org para la información de la empresa (tipo Organization o LocalBusiness). (Validado por el usuario en validator.schema.org.)
+- [x] Especificar un enlace URL pública de Codespaces (port forwarding → Public) para que se pueda visitar desde fuera. Validada desde otro dispositivo: https://sturdy-space-enigma-r4x664w7j97xcx9vj-3000.app.github.dev/
 
 **Formulario de Aplicación/Registro**
 - [ ] Crear application.html con un formulario estructurado.
@@ -92,27 +92,27 @@ Por ejemplo:    npx http-server . -p 3000 -a 0.0.0.0
 Los siguietes checkbox deben de cumplirse para dar el reto por construido y valido.
 
 **Estructura y Semántica HTML**
-- [ ] El HTML usa etiquetas semánticas apropiadas en lugar de <div> genéricos.
-- [ ] Todas las imágenes tienen atributos alt descriptivos.
+- [x] El HTML usa etiquetas semánticas apropiadas en lugar de <div> genéricos.
+- [x] Todas las imágenes tienen atributos alt descriptivos.
 - [ ] Los formularios usan <label> correctamente asociados con inputs.
-- [ ] El marcado Schema.org está presente y correctamente implementado.
-- [ ] La estructura del documento es lógica y jerárquica.
+- [x] El marcado Schema.org está presente y correctamente implementado. (Validado por el usuario en validator.schema.org.)
+- [x] La estructura del documento es lógica y jerárquica.
 
 **Diseño Responsive y Tailwind**
-- [ ] El sitio es completamente responsive (se adapta a móvil, tablet y escritorio).
-- [ ] Existe un comando documentado y funcional, compatible con Codespaces, para ejecutar el proyecto localmente con npx.
-- [ ] Se usa diseño mobile-first.
-- [ ] Todos los estilos usan clases utilitarias de Tailwind.
-- [ ] Los breakpoints de Tailwind (sm:, md:, lg:) se usan apropiadamente.
-- [ ] No hay CSS personalizado innecesario (solo Tailwind).
-- [ ] El diseño es visualmente coherente y profesional.
+- [x] El sitio es completamente responsive (se adapta a móvil, tablet y escritorio). (Revisado por el usuario en DevTools y navegador.)
+- [x] Existe un comando documentado y funcional, compatible con Codespaces, para ejecutar el proyecto localmente con npx.
+- [x] Se usa diseño mobile-first.
+- [x] Todos los estilos usan clases utilitarias de Tailwind.
+- [x] Los breakpoints de Tailwind (sm:, md:, lg:) se usan apropiadamente.
+- [x] No hay CSS personalizado innecesario (solo Tailwind).
+- [x] El diseño es visualmente coherente y profesional. (Revisado por el usuario.)
 - [ ] El rendimiento se verifica con una puntuación mínima de 80 (ideal: por encima de 90) usando PageSpeed Insights en una URL pública de Codespaces (expón el puerto como Public). Si PageSpeed no puede alcanzar Codespaces, ejecuta Lighthouse desde las DevTools de Chrome (panel Lighthouse o extensión Lighthouse) contra la misma vista previa local de Codespaces e incluye esa captura.
 
 **Accesibilidad**
-- [ ] Todos los elementos interactivos son accesibles por teclado.
-- [ ] Los atributos ARIA se usan donde mejoran la accesibilidad.
-- [ ] El contraste de colores cumple con estándares mínimos.
-- [ ] La navegación es lógica y predecible.
+- [x] Todos los elementos interactivos son accesibles por teclado.
+- [x] Los atributos ARIA se usan donde mejoran la accesibilidad.
+- [x] El contraste de colores cumple con estándares mínimos. (Revisado por el usuario.)
+- [x] La navegación es lógica y predecible.
 - [ ] Los mensajes de error son anunciados apropiadamente.
 
 **Formulario y Validación**
@@ -125,8 +125,8 @@ Los siguietes checkbox deben de cumplirse para dar el reto por construido y vali
 - [ ] El botón de limpiar formulario funciona correctamente.
 
 **Adherencia al Contexto**
-- [ ] La landing page refleja fielmente el tipo de empresa y sector especificado en BRIEFING.md.
-- [ ] El contenido es concreto, coherente y atractivo para el tipo de empresa.
+- [x] La landing page refleja fielmente el tipo de empresa y sector especificado en BRIEFING.md.
+- [x] El contenido es concreto, coherente y atractivo para el tipo de empresa.
 - [ ] Los campos del formulario coinciden exactamente con los requeridos en BRIEFING.md.
 - [ ] Cualquier regla de validación específica del dominio está implementada.
-- [ ] El tono y contenido son coherentes con una empresa establecida que se digitaliza.
+- [x] El tono y contenido son coherentes con una empresa establecida que se digitaliza.
