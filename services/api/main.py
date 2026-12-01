@@ -1,3 +1,5 @@
+from services.reporting.routes import router as reporting_router
+from services.routers.inventory import router as inventory_router
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -111,9 +113,11 @@ def root():
         "docs": "/docs",
     }
 
+
 # Inventario Brasaland - Hito 5
-from services.routers.inventory import router as inventory_router
 
 app.include_router(inventory_router)
 
 app.include_router(telemetry_router)
+
+app.include_router(reporting_router)
