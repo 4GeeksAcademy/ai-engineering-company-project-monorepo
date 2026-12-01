@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident Analysis | TrackFlow</title>
+  <link rel="icon" href="data:,">
+
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to analysis</a>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">TF</span> TrackFlow</div>
+    <nav aria-label="Backoffice menu">
+      <a href="./" aria-current="page">Incident Analysis</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="page-header">
+      <h1>Incident Analysis</h1>
+      <p>Upload a TrackFlow incidents CSV to review case volume, data quality, and customer satisfaction.</p>
+    </header>
+
+    <form id="upload" class="panel upload-panel">
+      <div class="file-field">
+        <label for="file">Incident CSV</label>
+        <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+      </div>
+      <button id="analyze" type="submit">Analyze CSV</button>
+    </form>
+    <p id="status" class="message" role="status"></p>
+    <p id="error" class="message error" role="alert"></p>
+
+    <section id="results" aria-labelledby="results-heading" hidden>
+      <div class="results-heading">
+        <h2 id="results-heading">Analysis results</h2>
+        <button id="download" class="secondary" type="button">Download results CSV</button>
+      </div>
+      <dl class="metric-grid">
+        <div class="panel metric"><dt>Total records</dt><dd id="total"></dd></div>
+        <div class="panel metric"><dt>Valid records</dt><dd id="valid"></dd></div>
+        <div class="panel metric"><dt>Invalid records</dt><dd id="invalid"></dd></div>
+        <div class="panel metric">
+          <dt>Average satisfaction</dt><dd id="average"></dd>
+          <span id="scored" class="muted"></span>
+        </div>
+      </dl>
+
+      <div class="breakdown-grid">
+        <section class="panel breakdown" aria-labelledby="category-heading">
+          <h3 id="category-heading">By category</h3><ul id="categories"></ul>
+        </section>
+        <section class="panel breakdown" aria-labelledby="status-heading">
+          <h3 id="status-heading">By status</h3><ul id="statuses"></ul>
+        </section>
+        <section class="panel breakdown" aria-labelledby="country-heading">
+          <h3 id="country-heading">By country</h3><ul id="countries"></ul>
+        </section>
+        <section class="panel breakdown" aria-labelledby="score-heading">
+          <h3 id="score-heading">Satisfaction scores</h3><ul id="scores"></ul>
+        </section>
+        <section class="panel breakdown invalid-panel" aria-labelledby="invalid-heading">
+          <h3 id="invalid-heading">Invalid record reasons</h3>
+          <p id="issue-note" class="muted"></p>
+          <ul id="invalid-reasons"></ul>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
