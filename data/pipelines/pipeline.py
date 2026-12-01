@@ -46,7 +46,7 @@ def source_hash(data):
 
 def transformation_cache_key(context, parameters):
     return source_hash({
-        "version": "1.0",
+        "version": "1.1",
         "parameters": parameters,
     })
 
@@ -118,7 +118,7 @@ def transform_weekly_location_performance(
     events, locations, week_start
 ):
     rows = {}
-    seen = set()
+    seen = {}
     errors = []
     duplicates = 0
 
@@ -189,11 +189,18 @@ def transform_weekly_location_performance(
             else None,
         )
 
+        fingerprint = source_hash(props)
+
         if key in seen:
-            duplicates += 1
+            if seen[key] == fingerprint:
+                duplicates += 1
+            else:
+                errors.append(
+                    f"Conflicto entre eventos de la orden {order_id}"
+                )
             continue
 
-        seen.add(key)
+        seen[key] = fingerprint
 
         if event_type in (
             "inbound_order_created",

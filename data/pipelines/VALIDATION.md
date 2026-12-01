@@ -69,3 +69,20 @@ SQLAlchemy independiente de Supabase.
 
 La validacion funcional de los nuevos costes queda pendiente.
 Los costes historicos y el catalogo oficial siguen incompletos.
+
+## Pruebas automaticas del pipeline
+
+Comando de ejecucion:
+
+uv run python -m pytest data/pipelines/test_pipeline.py -q --no-cov
+
+Resultado: 5 pruebas superadas.
+
+- Eliminacion de duplicados identicos.
+- Deteccion de eventos contradictorios.
+- Calculo del coste de compra.
+- Validacion de los cinco KPIs con datos sinteticos.
+- Deteccion de costes ausentes.
+
+Las pruebas no modifican Supabase.
+La cobertura global no se evalua en esta ejecucion aislada.
