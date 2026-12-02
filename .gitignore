@@ -12,3 +12,7 @@ __pycache__/
 .venv/
 *.egg-info/
 .pytest_cache/
+
+# Next.js / Backoffice build output
+uis/backoffice/out/
+uis/backoffice/.next/
