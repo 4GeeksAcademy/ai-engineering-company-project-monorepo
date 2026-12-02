@@ -1,0 +1,357 @@
+"use client";
+
+import { useCallback, useState } from "react";
+
+// ── Types ──────────────────────────────────────────────────
+
+interface AnalysisResult {
+  total_processed: number;
+  valid_count: number;
+  invalid_count: number;
+  invalid_breakdown: Record<string, number>;
+  category_breakdown: Record<string, number>;
+  status_breakdown: Record<string, number>;
+  country_breakdown: Record<string, number>;
+  satisfaction: {
+    scored_count: number;
+    total_closed: number;
+    average_score: number;
+    score_distribution: Record<string, number>;
+  } | null;
+}
+
+type PageState = "idle" | "loading" | "done" | "error";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
+
+const CATEGORY_ORDER = [
+  "APPOINTMENT",
+  "BILLING",
+  "CLINICAL_CARE",
+  "ACCESSIBILITY",
+  "ADMINISTRATIVE",
+];
+const STATUS_ORDER = ["OPEN", "CLOSED", "DISCARDED"];
+const COUNTRY_ORDER = ["US", "UK"];
+const SCORE_LABELS: Record<number, string> = {
+  1: "Very dissatisfied",
+  2: "Dissatisfied",
+  3: "Neutral",
+  4: "Satisfied",
+  5: "Very satisfied",
+};
+
+// ── Helpers ────────────────────────────────────────────────
+
+function pct(part: number, total: number): string {
+  if (!total) return "0.0%";
+  return ((part / total) * 100).toFixed(1) + "%";
+}
+
+// ── Component ──────────────────────────────────────────────
+
+export default function HomePage() {
+  const [state, setState] = useState<PageState>("idle");
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [fileName, setFileName] = useState("");
+
+  const handleUpload = useCallback(async (file: File) => {
+    if (!file.name.endsWith(".csv")) {
+      setErrorMsg("Please select a CSV file.");
+      setState("error");
+      return;
+    }
+
+    setState("loading");
+    setFileName(file.name);
+    setErrorMsg("");
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch(`${API_BASE}/api/incidents/analyze`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(
+          body?.detail ?? `Server responded with ${res.status}`
+        );
+      }
+
+      const data: AnalysisResult = await res.json();
+      setResult(data);
+      setState("done");
+    } catch (err: any) {
+      setErrorMsg(err.message || "An unexpected error occurred.");
+      setState("error");
+    }
+  }, []);
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (file) handleUpload(file);
+    },
+    [handleUpload]
+  );
+
+  const handleInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) handleUpload(file);
+    },
+    [handleUpload]
+  );
+
+  const handleDownload = useCallback(async () => {
+    try {
+      const res = await fetch(
+        `${API_BASE}/api/incidents/results/export`
+      );
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "incident-analysis-results.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      // silently fail
+    }
+  }, []);
+
+  // ── Render ──
+
+  return (
+    <div className="space-y-8">
+      {/* Upload Zone */}
+      <section
+        className="border-2 border-dashed border-[var(--color-border)] rounded-xl p-10 text-center cursor-pointer transition hover:border-[var(--color-primary)] bg-[var(--color-card)]"
+        onDrop={handleDrop}
+        onDragOver={(e) => e.preventDefault()}
+        onClick={() => document.getElementById("file-input")?.click()}
+      >
+        <div className="text-4xl mb-2">📄</div>
+        <p className="font-medium text-lg">
+          Drop your CSV file here, or click to browse
+        </p>
+        <p className="text-sm text-[var(--color-text-muted)] mt-1">
+          Must be a CSV with columns: incident_id, patient_id, clinic_id,
+          country, category, status, description, created_at, satisfaction_score
+        </p>
+        <input
+          id="file-input"
+          type="file"
+          accept=".csv"
+          className="hidden"
+          onChange={handleInputChange}
+        />
+      </section>
+
+      {/* Loading */}
+      {state === "loading" && (
+        <div className="text-center py-8 text-[var(--color-text-muted)]">
+          <div className="animate-spin w-8 h-8 border-4 border-[var(--color-primary)] border-t-transparent rounded-full mx-auto mb-3" />
+          <p>Analyzing {fileName}…</p>
+        </div>
+      )}
+
+      {/* Error */}
+      {state === "error" && (
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 text-red-700 dark:text-red-300">
+          <strong>Error:</strong> {errorMsg}
+        </div>
+      )}
+
+      {/* Results */}
+      {state === "done" && result && (
+        <>
+          {/* Totals */}
+          <section className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl p-6">
+            <h2 className="text-lg font-semibold mb-4">Summary</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <StatCard
+                label="Total Records"
+                value={result.total_processed}
+                color="text-sky-600 dark:text-sky-400"
+              />
+              <StatCard
+                label="Valid"
+                value={result.valid_count}
+                color="text-emerald-600 dark:text-emerald-400"
+              />
+              <StatCard
+                label="Invalid"
+                value={result.invalid_count}
+                color="text-rose-600 dark:text-rose-400"
+              />
+            </div>
+          </section>
+
+          {/* Invalid breakdown */}
+          {result.invalid_count > 0 && (
+            <section className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl p-6">
+              <h2 className="text-lg font-semibold mb-3">
+                Invalid Records Breakdown
+              </h2>
+              <ul className="space-y-1 text-sm">
+                {Object.entries(result.invalid_breakdown).map(
+                  ([rule, count]) => (
+                    <li key={rule} className="flex justify-between">
+                      <span>{rule}</span>
+                      <span className="font-mono">{count}</span>
+                    </li>
+                  )
+                )}
+              </ul>
+            </section>
+          )}
+
+          {/* Category breakdown */}
+          <BreakdownSection
+            title="Breakdown by Category"
+            data={result.category_breakdown}
+            order={CATEGORY_ORDER}
+            total={result.valid_count}
+          />
+
+          {/* Status breakdown */}
+          <BreakdownSection
+            title="Breakdown by Status"
+            data={result.status_breakdown}
+            order={STATUS_ORDER}
+            total={result.valid_count}
+          />
+
+          {/* Country breakdown */}
+          <BreakdownSection
+            title="Breakdown by Country"
+            data={result.country_breakdown}
+            order={COUNTRY_ORDER}
+            total={result.valid_count}
+          />
+
+          {/* Satisfaction */}
+          {result.satisfaction && (
+            <section className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl p-6">
+              <h2 className="text-lg font-semibold mb-3">
+                Satisfaction Index (closed cases)
+              </h2>
+              <p className="text-sm text-[var(--color-text-muted)] mb-3">
+                Scored cases: {result.satisfaction.scored_count} of{" "}
+                {result.satisfaction.total_closed} &middot; Average score:{" "}
+                {result.satisfaction.average_score.toFixed(2)} / 5.00
+              </p>
+              <div className="space-y-1 text-sm">
+                {[1, 2, 3, 4, 5].map((score) => {
+                  const count =
+                    result.satisfaction!.score_distribution[String(score)] ?? 0;
+                  const maxCount = Math.max(
+                    ...Object.values(result.satisfaction!.score_distribution)
+                  );
+                  const barWidth =
+                    maxCount > 0 ? (count / maxCount) * 100 : 0;
+
+                  return (
+                    <div key={score} className="flex items-center gap-2">
+                      <span className="w-32 shrink-0 text-right text-[var(--color-text-muted)]">
+                        {SCORE_LABELS[score]}
+                      </span>
+                      <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded h-5 overflow-hidden">
+                        <div
+                          className="bg-[var(--color-primary)] h-full rounded transition-all"
+                          style={{ width: `${barWidth}%` }}
+                        />
+                      </div>
+                      <span className="font-mono w-8 text-right">{count}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Download */}
+          <div className="text-center">
+            <button
+              onClick={handleDownload}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-primary)] text-white rounded-lg font-medium hover:brightness-110 transition"
+            >
+              ⬇ Download Results CSV
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ── Sub-components ─────────────────────────────────────────
+
+function StatCard({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: number;
+  color: string;
+}) {
+  return (
+    <div className="border border-[var(--color-border)] rounded-lg p-4 text-center">
+      <p className="text-sm text-[var(--color-text-muted)]">{label}</p>
+      <p className={`text-3xl font-bold ${color}`}>{value}</p>
+    </div>
+  );
+}
+
+function BreakdownSection({
+  title,
+  data,
+  order,
+  total,
+}: {
+  title: string;
+  data: Record<string, number>;
+  order: string[];
+  total: number;
+}) {
+  const maxCount = Math.max(...order.map((k) => data[k] ?? 0), 1);
+
+  return (
+    <section className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl p-6">
+      <h2 className="text-lg font-semibold mb-3">{title}</h2>
+      <div className="space-y-2">
+        {order.map((key) => {
+          const count = data[key] ?? 0;
+          const barWidth = maxCount > 0 ? (count / maxCount) * 100 : 0;
+          return (
+            <div key={key} className="flex items-center gap-3">
+              <span className="w-32 shrink-0 text-sm font-medium">{key}</span>
+              <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded h-6 overflow-hidden">
+                <div
+                  className="bg-[var(--color-primary-light)] h-full rounded transition-all"
+                  style={{ width: `${barWidth}%` }}
+                />
+              </div>
+              <span className="font-mono text-sm w-16 text-right">
+                {count}
+                <span className="text-[var(--color-text-muted)]">
+                  {" "}
+                  ({pct(count, total)})
+                </span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

@@ -70,6 +70,14 @@
 - [x] **Initial Technical Decisions & Next Steps** section added to architecture document — covers FastAPI + Pydantic v2, layered architecture, in-memory store, domain-based modules, environment-based configuration, and concrete next steps (PostgreSQL, auth, users/positions domains, API versioning).
 - [x] **Environment configuration system** — `src/common/settings.py` centralises all config via env vars (with `.env` support via `python-dotenv`); `app.py` reads `title`, `description`, `version`, and `cors_origins` from settings instead of hardcoded values; `.env.example` documents all available variables.
 
+### Milestone 6 — HealthCore Incident File Analyzer (Incident API + Frontend)
+
+- [x] **Incident Analysis API** (`services/incident-api/`) — FastAPI service for CSV upload, row-by-row validation, summary stats, satisfaction scoring, CSV download
+- [x] **Backoffice UI** (`uis/backoffice/`) — Next.js-based internal dashboard for incident analytics, file upload, results visualization
+- [x] **Shared types** (`packages/shared/types/index.ts`) — `BaseEntity`, `Id` type for cross-project use
+- [x] **TypeScript compilation** — Clean pass (`tsc --noEmit` exit 0)
+- [x] **Full-stack verification** — Incident API (port 8001) responding, CSV analysis workflow validated
+
 ### Milestone 5b — Backend Enhancements
 
 - [x] **PostgreSQL persistence layer**
@@ -104,15 +112,21 @@
 
 ---
 
-## 🚧 In Flight
+### Milestone 6b — Incident API Hardening & Improvements
 
-- (None currently — Milestone 5 backend is implemented and verified)
+- [x] **33 Incident API tests** (`services/incident-api/tests/test_incidents.py`) — covers health check, file validation (empty, no file, non-CSV), valid CSV, invalid records, satisfaction scoring, export before/during/after analysis, plus 18 unit test cases for `ValidateRecord`, 4 for `ComputeMetrics`/`percent_str`/`LoadRecords`
+- [x] **File upload hardening** — 50MB max file size limit, empty file rejection with clear error message
+- [x] **Fixed fragile `sys.path.insert`** — Imports now come AFTER path setup; path deduplication (checks `sys.path` before inserting); cleaner path resolution using `parents[4]`
+- [x] **CORS config normalised** — Both APIs now use `List[str]` for `cors_origins` instead of comma-separated string hack
+- [x] **`log_level` setting** — Added to Incident API settings for consistent logging configuration
+- [x] **`.env.example`** — Created documenting all `HC_INCIDENT_*` env vars
+- [x] **Fixed `packages/shared/package.json`** — Corrected name, version, removed incorrect `main`/`types` fields pointing to non-existent TypeScript file
+- [x] **Unused import cleanup** — Removed unused `SCORE_LABELS` import from incidents router
 
 ---
 
 ## 🔜 Next Steps
 
-- [ ] **Milestone 6 — Telemetry**: Data pipeline and dashboards for operational metrics.
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
 - [ ] **Milestone 8 — Agents**: Support, onboarding, and training agents for HealthCore staff.
 - [ ] **Milestone 9 — Workflows**: n8n automations for recruitment and clinic operations.
