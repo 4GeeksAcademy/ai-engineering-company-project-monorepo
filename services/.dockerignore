@@ -1,0 +1,12 @@
+__pycache__
+**/__pycache__
+*.pyc
+**/*.pyc
+.env*
+**/.env*
+.venv
+**/.venv
+tests
+**/tests
+*.log
+**/*.log

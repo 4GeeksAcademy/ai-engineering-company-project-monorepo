@@ -29,3 +29,6 @@ Example:
 - 2026-09-11 | uis/website/js | Vanilla JavaScript | introduced | Language switching and real-time client-side form validation without a build step.
 - 2026-09-11 | infra | Python http.server | introduced | Lightweight static host on port 8080 for Codespaces preview and external audit.
 - 2026-09-16 | packages/shared | TypeScript domain model and utility layer | introduced | Exact HealthCore Milestone Two entities, collection operations, operational reports, and business validations.
+- 2026-12-02 | infra/containerization | Docker Engine and Docker Compose v2 | existing | Containerization project source defines Docker Compose as the local orchestration layer; daemon availability verified in the development workspace.
+- 2026-12-02 | services/api and uis | Docker container images | introduced | UI and FastAPI development containers use bind mounts and isolated dependency volumes for hot reload.
+- 2026-12-02 | docker-compose.yml | Docker named network and volumes | introduced | Local UI/API orchestration uses healthcore-network and persists only container dependency environments.
