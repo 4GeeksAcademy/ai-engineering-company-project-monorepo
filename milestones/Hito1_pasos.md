@@ -684,7 +684,7 @@ Estiliza el formulario con Tailwind CSS:
 - [ ] Implementar validación para cada tipo de campo
 
 **Prompt para construir este paso:**
-```
+````
 Crea validation.js con funciones de validación:
 
 Estructura base:
@@ -758,7 +758,7 @@ document.getElementById('applicationForm').addEventListener('submit', (e) => {
 });
 ```
 Implementa las reglas especificadas en el prompt anterior.
-```
+````
 
 ---
 
@@ -769,7 +769,7 @@ Implementa las reglas especificadas en el prompt anterior.
 - [ ] Cambiar estilos de inputs según estado
 
 **Prompt para construir este paso:**
-```
+````
 Implementa validación en tiempo real:
 
 1. Debounce helper (evita validar en cada keystroke):
@@ -806,7 +806,7 @@ Implementa validación en tiempo real:
    - Si result.valid: quitar clase de error, mostrar check verde
    - Si !result.valid: añadir clase de error, mostrar mensaje
    - Cambiar estilos del input (border-color, background)
-```
+````
 
 ---
 
@@ -861,7 +861,7 @@ Implementa mensajes de error específicos:
 - [ ] Si es válido, mostrar mensaje de éxito
 
 **Prompt para construir este paso:**
-```
+````
 Implementa la lógica de envío del formulario:
 
 ```javascript
@@ -907,7 +907,7 @@ document.getElementById('applicationForm').addEventListener('submit', (e) => {
 ```
 
 La función showSuccessMessage debe mostrar un modal o alert destacado.
-```
+````
 
 ---
 

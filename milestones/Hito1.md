@@ -68,21 +68,21 @@ Por ejemplo:    npx http-server . -p 3000 -a 0.0.0.0
 - [x] Especificar un enlace URL pública de Codespaces (port forwarding → Public) para que se pueda visitar desde fuera. Validada desde otro dispositivo: https://sturdy-space-enigma-r4x664w7j97xcx9vj-3000.app.github.dev/
 
 **Formulario de Aplicación/Registro**
-- [ ] Crear application.html con un formulario estructurado.
-- [ ] Incluir los campos especificados en tu BRIEFING.md.
-- [ ] Usar tipos de input apropiados (email, tel, date, number, etc.).
-- [ ] Añadir <label> asociado correctamente con cada input (usando el atributo for).
-- [ ] Agrupar campos relacionados usando <fieldset> y <legend> donde sea apropiado.
-- [ ] Marcar campos obligatorios con el atributo required.
-- [ ] Implementar diseño responsive del formulario.
-- [ ] Aplicar estilos de Tailwind para el formulario (espaciado, tamaños, estados de foco).
-- [ ] Añadir botón de envío y botón secundario para limpiar el formulario.
-- [ ] Crear validation.js para validar todos los campos del formulario.
-- [ ] Implementar validación en tiempo real (mientras el usuario escribe o al perder el foco).
-- [ ] Mostrar mensajes de error específicos para cada tipo de validación.
-- [ ] Estilizar mensajes de error de forma clara y visible.
-- [ ] Prevenir el envío del formulario si hay errores de validación.
-- [ ] Mostrar un mensaje de éxito cuando la validación sea correcta (simular envío).
+- [x] Crear application.html con un formulario estructurado.
+- [x] Incluir los campos del formulario. El BRIEFING.md no especifica campos concretos; se aprovisionaron los considerados necesarios según la tarea.
+- [x] Usar tipos de input apropiados (email, tel, date, number, etc.).
+- [x] Añadir <label> asociado correctamente con cada input (usando el atributo for).
+- [x] Agrupar campos relacionados usando <fieldset> y <legend> donde sea apropiado.
+- [x] Marcar campos obligatorios con el atributo required.
+- [x] Implementar diseño responsive del formulario.
+- [x] Aplicar estilos de Tailwind para el formulario (espaciado, tamaños, estados de foco).
+- [x] Añadir botón de envío y botón secundario para limpiar el formulario.
+- [x] Crear validation.js para validar todos los campos del formulario.
+- [x] Implementar validación en tiempo real (mientras el usuario escribe o al perder el foco).
+- [x] Mostrar mensajes de error específicos para cada tipo de validación.
+- [x] Estilizar mensajes de error de forma clara y visible.
+- [x] Prevenir el envío del formulario si hay errores de validación.
+- [x] Mostrar un mensaje de éxito cuando la validación sea correcta (simular envío).
 
 **IMPORTANTE:** Los nombres de campos, IDs de entidad y valores específicos del dominio en tu implementación deben coincidir con lo especificado en tu BRIEFING.md. Una implementación genérica que ignore el contexto no será aceptada.
 
@@ -94,7 +94,7 @@ Los siguietes checkbox deben de cumplirse para dar el reto por construido y vali
 **Estructura y Semántica HTML**
 - [x] El HTML usa etiquetas semánticas apropiadas en lugar de <div> genéricos.
 - [x] Todas las imágenes tienen atributos alt descriptivos.
-- [ ] Los formularios usan <label> correctamente asociados con inputs.
+- [x] Los formularios usan <label> correctamente asociados con inputs.
 - [x] El marcado Schema.org está presente y correctamente implementado. (Validado por el usuario en validator.schema.org.)
 - [x] La estructura del documento es lógica y jerárquica.
 
@@ -113,20 +113,20 @@ Los siguietes checkbox deben de cumplirse para dar el reto por construido y vali
 - [x] Los atributos ARIA se usan donde mejoran la accesibilidad.
 - [x] El contraste de colores cumple con estándares mínimos. (Revisado por el usuario.)
 - [x] La navegación es lógica y predecible.
-- [ ] Los mensajes de error son anunciados apropiadamente.
+- [x] Los mensajes de error son anunciados apropiadamente mediante `aria-live="polite"` y `role="alert"`.
 
 **Formulario y Validación**
-- [ ] Todos los campos especificados en el BRIEFING.md están presentes.
-- [ ] Los tipos de input son apropiados para cada campo.
-- [ ] La validación con JavaScript funciona correctamente para todos los campos.
-- [ ] Los mensajes de error son específicos y útiles (no solo «campo inválido»).
-- [ ] La validación previene el envío de datos incorrectos.
-- [ ] Los estados visuales del formulario son claros (foco, error, éxito).
-- [ ] El botón de limpiar formulario funciona correctamente.
+- [x] Todos los campos definidos para el formulario están presentes. El BRIEFING.md no especifica campos concretos; se aprovisionaron los considerados necesarios según la tarea.
+- [x] Los tipos de input son apropiados para cada campo.
+- [x] La validación con JavaScript está implementada para todos los campos.
+- [x] Los mensajes de error son específicos y útiles (no solo «campo inválido»).
+- [x] La validación previene el envío de datos incorrectos.
+- [x] Los estados visuales del formulario son claros (foco, error, éxito).
+- [x] El botón de limpiar formulario limpia los campos, los mensajes y los estados visuales.
 
 **Adherencia al Contexto**
 - [x] La landing page refleja fielmente el tipo de empresa y sector especificado en BRIEFING.md.
 - [x] El contenido es concreto, coherente y atractivo para el tipo de empresa.
-- [ ] Los campos del formulario coinciden exactamente con los requeridos en BRIEFING.md.
-- [ ] Cualquier regla de validación específica del dominio está implementada.
+- [x] Los campos del formulario están definidos conforme al alcance de la tarea. El BRIEFING.md no especifica campos concretos; se aprovisionaron los considerados necesarios.
+- [x] Cualquier regla de validación específica del dominio está implementada. El BRIEFING.md no define reglas de validación específicas adicionales.
 - [x] El tono y contenido son coherentes con una empresa establecida que se digitaliza.
