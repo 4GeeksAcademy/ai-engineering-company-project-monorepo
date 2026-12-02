@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-02
 
-> **This update:** Milestone 5b (PostgreSQL persistence, JWT auth, users/positions domains) completed
+> **This update:** Milestone 6c verification completed; incident dashboard screenshots and root pytest configuration added
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -155,3 +155,4 @@
 | 2026-11-30 | Created `docs/ARCHITECTURE_PROPOSAL.md` at expected submission path                      | Copied from `services/architecture.md` to match the reference solution deliverable location (`docs/ARCHITECTURE_PROPOSAL.md`).                                                                                                                                                        |
 | 2026-11-30 | Added "Initial Technical Decisions and Next Steps" section to architecture document      | Fills the structural gap identified in the reference checklist — documents FastAPI conventions, environment-based config, and concrete next steps for PostgreSQL, auth, and API versioning.                                                                                           |
 | 2026-11-30 | Added environment configuration system (`src/common/settings.py`, `.env.example`)        | Centralises all configuration (API metadata, CORS origins, database URL, log level) via env vars with `.env` support. Replaces hardcoded values in `app.py`. Addresses the "environment drift" risk and CORS-per-environment gap from the checklist.                                  |
+| 2026-12-02 | Added root pytest configuration and committed dashboard screenshot assets               | `pytest.ini` makes shared `packages` imports reliable when tests run from the monorepo root. Screenshot assets document the Incident File Analyzer dashboard under `screenshots/company_screenshots/`.                                                                              |
