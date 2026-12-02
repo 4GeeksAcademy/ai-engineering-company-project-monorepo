@@ -13,10 +13,10 @@ logged, or exported.
 """
 
 from __future__ import annotations
-from packages.shared.validator import validate_record
-from packages.shared.models import SCORE_LABELS
-from packages.shared.metrics import compute_metrics, percent_str
 from packages.shared.loader import load_records_from_file
+from packages.shared.metrics import compute_metrics, percent_str
+from packages.shared.validator import validate_record
+from packages.shared.models import SCORE_LABELS, ValidationError
 
 import argparse
 import csv
@@ -220,12 +220,10 @@ def main(argv: list[str] | None = None) -> int:
             errors_map[rec.incident_id] = errs
 
     # Build validation error list (first error per invalid record)
-    validation_errors = []
+    validation_errors: list[ValidationError] = []
     for rec in records:
         errs = errors_map.get(rec.incident_id, [])
         if errs:
-            from packages.shared.models import ValidationError
-
             validation_errors.append(ValidationError(
                 incident_id=rec.incident_id, reason=errs[0]))
 

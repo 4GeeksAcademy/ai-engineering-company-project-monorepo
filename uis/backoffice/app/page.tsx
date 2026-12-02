@@ -1,8 +1,19 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 // ── Types ──────────────────────────────────────────────────
+
+interface RecordRow {
+  incident_id: string;
+  date: string;
+  clinic_id: string;
+  country: string;
+  category: string;
+  description: string;
+  status: string;
+  satisfaction_score: string | null;
+}
 
 interface AnalysisResult {
   total_processed: number;
@@ -18,11 +29,12 @@ interface AnalysisResult {
     average_score: number;
     score_distribution: Record<string, number>;
   } | null;
+  records: RecordRow[];
 }
 
 type PageState = "idle" | "loading" | "done" | "error";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || '';
 
 const CATEGORY_ORDER = [
   "APPOINTMENT",
@@ -55,6 +67,25 @@ export default function HomePage() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [fileName, setFileName] = useState("");
+
+  // ── Auto-load sample CSV on mount ──
+  useEffect(() => {
+    const loadSample = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/incidents/sample`);
+        if (res.ok) {
+          const data: AnalysisResult = await res.json();
+          setResult(data);
+          setFileName("incidents-healthcore.csv");
+          setState("done");
+        }
+      } catch {
+        // Sample not available — stay idle, user can upload manually
+      }
+    };
+
+    loadSample();
+  }, []);
 
   const handleUpload = useCallback(async (file: File) => {
     if (!file.name.endsWith(".csv")) {
@@ -143,8 +174,8 @@ export default function HomePage() {
           Drop your CSV file here, or click to browse
         </p>
         <p className="text-sm text-[var(--color-text-muted)] mt-1">
-          Must be a CSV with columns: incident_id, patient_id, clinic_id,
-          country, category, status, description, created_at, satisfaction_score
+          Must be a CSV with columns: incident_id, date, clinic_id,
+          country, category, description, status, patient_id, satisfaction_score
         </p>
         <input
           id="file-input"
@@ -277,6 +308,54 @@ export default function HomePage() {
               </div>
             </section>
           )}
+
+          {/* Records Data Table */}
+          <section className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl p-6">
+            <h2 className="text-lg font-semibold mb-3">
+              All Records ({result.records.length} rows)
+            </h2>
+            <p className="text-sm text-[var(--color-text-muted)] mb-3">
+              Patient IDs omitted for PHI compliance. Scroll horizontally to
+              see all columns.
+            </p>
+            <div className="overflow-x-auto max-h-96 overflow-y-auto border border-[var(--color-border)] rounded-lg">
+              <table className="min-w-full text-xs border-collapse">
+                <thead className="sticky top-0 bg-[var(--color-card)]">
+                  <tr>
+                    <th className="px-2 py-1 text-left font-medium border-b border-[var(--color-border)]">ID</th>
+                    <th className="px-2 py-1 text-left font-medium border-b border-[var(--color-border)]">Date</th>
+                    <th className="px-2 py-1 text-left font-medium border-b border-[var(--color-border)]">Clinic</th>
+                    <th className="px-2 py-1 text-left font-medium border-b border-[var(--color-border)]">Country</th>
+                    <th className="px-2 py-1 text-left font-medium border-b border-[var(--color-border)]">Category</th>
+                    <th className="px-2 py-1 text-left font-medium border-b border-[var(--color-border)]">Description</th>
+                    <th className="px-2 py-1 text-left font-medium border-b border-[var(--color-border)]">Status</th>
+                    <th className="px-2 py-1 text-left font-medium border-b border-[var(--color-border)]">Score</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.records.map((row) => (
+                    <tr
+                      key={row.incident_id}
+                      className="border-b border-[var(--color-border)] hover:bg-[var(--color-primary-light)]/10"
+                    >
+                      <td className="px-2 py-1 font-mono">{row.incident_id}</td>
+                      <td className="px-2 py-1 font-mono">{row.date}</td>
+                      <td className="px-2 py-1 font-mono">{row.clinic_id}</td>
+                      <td className="px-2 py-1">{row.country}</td>
+                      <td className="px-2 py-1">{row.category}</td>
+                      <td className="px-2 py-1 max-w-64 truncate" title={row.description}>
+                        {row.description}
+                      </td>
+                      <td className="px-2 py-1">{row.status}</td>
+                      <td className="px-2 py-1 font-mono text-center">
+                        {row.satisfaction_score ?? "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
           {/* Download */}
           <div className="text-center">

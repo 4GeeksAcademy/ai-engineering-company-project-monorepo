@@ -1,6 +1,6 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-11-30
+> **Last updated:** 2026-12-02
 
 > **This update:** Milestone 5b (PostgreSQL persistence, JWT auth, users/positions domains) completed
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
@@ -122,6 +122,12 @@
 - [x] **`.env.example`** — Created documenting all `HC_INCIDENT_*` env vars
 - [x] **Fixed `packages/shared/package.json`** — Corrected name, version, removed incorrect `main`/`types` fields pointing to non-existent TypeScript file
 - [x] **Unused import cleanup** — Removed unused `SCORE_LABELS` import from incidents router
+
+### Milestone 6c — Repository Verification and Screenshot Assets
+
+- [x] **Monorepo pytest configuration** — Added root `pytest.ini` with `pythonpath = .` so shared `packages` imports work from the repository root.
+- [x] **Dashboard screenshots** — Added three Incident File Analyzer review screenshots under `screenshots/company_screenshots/`.
+- [x] **Verification** — Confirmed Incident API tests pass (33 tests), backoffice TypeScript passes, and Next.js production build completes successfully.
 
 ---
 
