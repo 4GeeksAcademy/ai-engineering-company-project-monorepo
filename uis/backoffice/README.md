@@ -30,6 +30,10 @@ This is a Next.js 16 (App Router) application built with React 19 and TypeScript
 
 The nested `talent-pipeline-tracker/` is a separate Next.js app with its own dependencies; it is excluded from this app's TypeScript and ESLint scope.
 
+## Telemetry configuration
+
+Set `NEXT_PUBLIC_TELEMETRY_ENDPOINT` in `uis/backoffice/.env.local` to the same-origin or public URL of `POST /telemetry/events`. The value must not contain PII or credentials. Set `TELEMETRY_ENDPOINT` in the API environment for the backend configuration pattern.
+
 ## Run locally
 
 ```bash

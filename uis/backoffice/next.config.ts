@@ -44,6 +44,10 @@ const nextConfig: NextConfig = {
         destination: `${apiServerUrl}/inventory/:path*`,
       },
       {
+        source: "/api/telemetry/:path*",
+        destination: `${apiServerUrl}/telemetry/:path*`,
+      },
+      {
         source: "/api/:path*",
         destination: `${apiServerUrl}/api/:path*`,
       },

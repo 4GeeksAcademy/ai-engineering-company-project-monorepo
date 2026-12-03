@@ -1,4 +1,5 @@
 import { authFetch, readApiResponse } from "@/lib/auth";
+import { track } from "@/lib/telemetry";
 
 export type InventoryProduct = {
   id: number;
@@ -41,13 +42,35 @@ export type InventoryOutboundCreate = {
 const inventoryLoadError = "Unable to load inventory. Check your connection and try again.";
 const historyLoadError = "Unable to load inventory history. Check your connection and try again.";
 
+function telemetryProductCategory(category: InventoryProduct["category"]): "medication" | "ppe" | "consumable" | "equipment" {
+  if (category === "ppe") return "ppe";
+  if (category === "medications") return "medication";
+  if (category === "diagnostics") return "equipment";
+  return "consumable";
+}
+
 async function inventoryRequest<T>(path: string, fallback: string, options?: RequestInit): Promise<T> {
   const response = await authFetch(path, options);
   return readApiResponse<T>(response, fallback);
 }
 
-export function getInventoryProducts(): Promise<InventoryProduct[]> {
-  return inventoryRequest("/inventory/products", inventoryLoadError);
+export async function getInventoryProducts(): Promise<InventoryProduct[]> {
+  const products = await inventoryRequest<InventoryProduct[]>("/inventory/products", inventoryLoadError);
+  const threshold = lowStockThreshold(products);
+  for (const product of products) {
+    if (threshold > 0 && product.current_stock <= threshold) {
+      track("stock_threshold_triggered", {
+        clinic_id: "clinic-unassigned",
+        country: product.country,
+        product_id: String(product.id),
+        product_category: telemetryProductCategory(product.category),
+        quantity: product.current_stock,
+        threshold,
+        department: "general_consultation",
+      });
+    }
+  }
+  return products;
 }
 
 export function getInventoryProduct(supplyId: number): Promise<InventoryProduct> {
@@ -68,18 +91,56 @@ export function createInventoryProduct(payload: InventoryProductCreate): Promise
   });
 }
 
-export function createInventoryInboundOrder(payload: InventoryInboundCreate): Promise<unknown> {
-  return inventoryRequest("/inventory/orders/inbound", "Unable to record the delivery. Check the details and try again.", {
+export async function createInventoryInboundOrder(payload: InventoryInboundCreate): Promise<unknown> {
+  const order = await inventoryRequest<{ id: number }>("/inventory/orders/inbound", "Unable to record the delivery. Check the details and try again.", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  try {
+    const product = await getInventoryProduct(payload.supply_id);
+    track("inbound_order_created", {
+      clinic_id: String(payload.clinic_id),
+      country: product.country,
+      product_id: String(payload.supply_id),
+      product_category: telemetryProductCategory(product.category),
+      quantity: payload.quantity,
+      order_id: String(order.id),
+      vendor_id: "vendor-unidentified",
+    });
+  } catch {
+    track("api_request_failed", {
+      route_category: "inventory",
+      status_code: 500,
+      error_code: "server_error",
+    });
+  }
+  return order;
 }
 
-export function createInventoryOutboundOrder(payload: InventoryOutboundCreate): Promise<unknown> {
-  return inventoryRequest("/inventory/orders/outbound", "Unable to record the consumption. Check the details and try again.", {
+export async function createInventoryOutboundOrder(payload: InventoryOutboundCreate): Promise<unknown> {
+  const order = await inventoryRequest<{ id: number }>("/inventory/orders/outbound", "Unable to record the consumption. Check the details and try again.", {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  try {
+    const product = await getInventoryProduct(payload.supply_id);
+    track("outbound_order_created", {
+      clinic_id: String(payload.clinic_id),
+      country: product.country,
+      product_id: String(payload.supply_id),
+      product_category: telemetryProductCategory(product.category),
+      quantity: payload.quantity,
+      department: "general_consultation",
+      order_id: String(order.id),
+    });
+  } catch {
+    track("api_request_failed", {
+      route_category: "inventory",
+      status_code: 500,
+      error_code: "server_error",
+    });
+  }
+  return order;
 }
 
 export function lowStockThreshold(products: InventoryProduct[]): number {
