@@ -1,12 +1,13 @@
 """Request and response schemas for medical-supply inventory."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
-SupplyCategory = Literal["ppe", "wound_care", "diagnostics", "medications", "consumables"]
+SupplyCategory = Literal["ppe", "wound_care",
+                         "diagnostics", "medications", "consumables"]
 SupplyCountry = Literal["US", "UK"]
 SupplyUnit = Literal["box", "unit", "pack", "vial"]
 ConsumptionType = Literal["clinical_use", "expiry_waste"]
@@ -20,6 +21,7 @@ class MedicalSupplyCreate(BaseModel):
     category: SupplyCategory
     unit: SupplyUnit
     country: SupplyCountry
+    expiry_date: date | None = None
 
 
 class MedicalSupplyResponse(MedicalSupplyCreate):
@@ -43,6 +45,14 @@ class OutboundOrderCreate(BaseModel):
     quantity: int = Field(gt=0)
     consumption_type: ConsumptionType
     clinic_id: int = Field(ge=1, le=12)
+
+
+class DirectStockEditRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    attempted_quantity: int = Field(ge=0)
+    clinic_id: int = Field(ge=1, le=12)
+    reason: Literal["direct_edit_forbidden", "insufficient_permission", "missing_order_reference"]
 
 
 class SupplyDeliveryResponse(BaseModel):

@@ -14,7 +14,7 @@ import database
 from conftest import auth_headers, login, register
 from main import app
 from routes.seed_inventory import seed_inventory
-from models import MedicalSupply, SupplyConsumption, SupplyDelivery
+from models import MedicalSupply, SupplyConsumption, SupplyDelivery, TelemetryRecord
 
 
 @pytest.fixture
@@ -158,6 +158,56 @@ def test_duplicate_sku_is_rejected(inventory_client: TestClient, inventory_heade
     assert inventory_client.post("/inventory/products", headers=inventory_headers, json=payload).status_code == 201
     duplicate = inventory_client.post("/inventory/products", headers=inventory_headers, json=payload)
     assert duplicate.status_code == 409
+
+
+def test_direct_stock_edit_is_rejected_and_recorded(
+    inventory_client: TestClient, inventory_headers: dict[str, str], inventory_engine
+) -> None:
+    product = inventory_client.post(
+        "/inventory/products",
+        headers=inventory_headers,
+        json={"name": "Direct edit test", "sku": "TEST-DIRECT", "category": "ppe", "unit": "box", "country": "US"},
+    ).json()
+    response = inventory_client.post(
+        f"/inventory/products/{product['id']}/direct-stock-edit",
+        headers=inventory_headers,
+        json={"attempted_quantity": 99, "clinic_id": 1, "reason": "direct_edit_forbidden"},
+    )
+    assert response.status_code == 400
+    assert "inbound or outbound" in response.json()["detail"]
+    with Session(inventory_engine) as session:
+        rows = session.exec(select(TelemetryRecord).where(TelemetryRecord.event_type == "direct_stock_edit_rejected")).all()
+    assert len(rows) == 1
+
+
+def test_expiry_alert_scan_is_filtered_and_recorded(
+    inventory_client: TestClient, inventory_headers: dict[str, str], inventory_engine
+) -> None:
+    product = inventory_client.post(
+        "/inventory/products",
+        headers=inventory_headers,
+        json={
+            "name": "Expiry test",
+            "sku": "TEST-EXPIRY",
+            "category": "medications",
+            "unit": "vial",
+            "country": "US",
+            "expiry_date": "2026-12-20",
+        },
+    ).json()
+    inventory_client.post(
+        "/inventory/orders/inbound",
+        headers=inventory_headers,
+        json={"supply_id": product["id"], "quantity": 4, "vendor_name": "Test Vendor", "clinic_id": 1},
+    )
+    response = inventory_client.get("/inventory/expiry-alerts", headers=inventory_headers)
+    assert response.status_code == 200
+    alerts = response.json()
+    assert len(alerts) == 1
+    assert alerts[0]["expiry_date"] == "2026-12-20"
+    with Session(inventory_engine) as session:
+        rows = session.exec(select(TelemetryRecord).where(TelemetryRecord.event_type == "supply_expiry_flagged")).all()
+    assert len(rows) == 1
 
 
 def test_inventory_foreign_keys_are_enforced(inventory_engine) -> None:

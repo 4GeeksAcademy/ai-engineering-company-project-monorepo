@@ -1,9 +1,12 @@
-"""Pydantic supplier models and SQLModel inventory tables."""
+"""Pydantic supplier models and SQLModel persistence tables."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Literal
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import Column, Index, JSON, Numeric, Text, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field as SQLField
 from sqlmodel import Relationship, SQLModel
 
@@ -48,7 +51,8 @@ class SupplierFields(BaseModel):
     currency: Literal["USD", "GBP"]
     status: SupplierStatus
     compliance_agreement: ComplianceAgreement = None
-    contract_renewal_date: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    contract_renewal_date: str | None = Field(
+        default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     contact_email: str | None = None
     notes: str | None = None
 
@@ -56,7 +60,8 @@ class SupplierFields(BaseModel):
     def currency_matches_country(self) -> "SupplierFields":
         expected = "USD" if self.country == "USA" else "GBP"
         if self.currency != expected:
-            raise ValueError(f"currency must be {expected} for country {self.country}")
+            raise ValueError(
+                f"currency must be {expected} for country {self.country}")
         return self
 
 
@@ -92,8 +97,10 @@ class MedicalSupply(SQLModel, table=True):
     category: str
     unit: str
     country: str
+    expiry_date: date | None = None
     deliveries: list["SupplyDelivery"] = Relationship(back_populates="supply")
-    consumptions: list["SupplyConsumption"] = Relationship(back_populates="supply")
+    consumptions: list["SupplyConsumption"] = Relationship(
+        back_populates="supply")
 
 
 class SupplyDelivery(SQLModel, table=True):
@@ -106,7 +113,8 @@ class SupplyDelivery(SQLModel, table=True):
     quantity: int
     vendor_name: str
     clinic_id: int
-    created_at: datetime = SQLField(default_factory=lambda: datetime.now(timezone.utc), index=True)
+    created_at: datetime = SQLField(
+        default_factory=lambda: datetime.now(timezone.utc), index=True)
     user_uuid: str
     supply: "MedicalSupply" = Relationship(back_populates="deliveries")
 
@@ -121,7 +129,8 @@ class SupplyConsumption(SQLModel, table=True):
     quantity: int
     consumption_type: str
     clinic_id: int
-    created_at: datetime = SQLField(default_factory=lambda: datetime.now(timezone.utc), index=True)
+    created_at: datetime = SQLField(
+        default_factory=lambda: datetime.now(timezone.utc), index=True)
     user_uuid: str
     supply: "MedicalSupply" = Relationship(back_populates="consumptions")
 
@@ -140,8 +149,10 @@ class ManagedIncident(SQLModel, table=True):
     origin: str = SQLField(index=True)
     is_critical: bool = SQLField(default=False, index=True)
     corrective_action: str | None = None
-    created_at: datetime = SQLField(default_factory=lambda: datetime.now(timezone.utc), index=True)
-    updated_at: datetime = SQLField(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = SQLField(
+        default_factory=lambda: datetime.now(timezone.utc), index=True)
+    updated_at: datetime = SQLField(
+        default_factory=lambda: datetime.now(timezone.utc))
     created_by_uuid: str | None = None
     updated_by_uuid: str | None = None
     source_key: str | None = SQLField(default=None, unique=True, index=True)
@@ -158,7 +169,39 @@ class IncidentAuditEvent(SQLModel, table=True):
     from_status: str | None = None
     to_status: str
     actor_uuid: str | None = None
-    created_at: datetime = SQLField(default_factory=lambda: datetime.now(timezone.utc), index=True)
+    created_at: datetime = SQLField(
+        default_factory=lambda: datetime.now(timezone.utc), index=True)
+
+
+class TelemetryRecord(SQLModel, table=True):
+    """Append-only operational telemetry with allowlisted properties in tags."""
+
+    __tablename__ = "telemetry_events"
+    __table_args__ = (
+        Index("ix_telemetry_events_event_type", "event_type"),
+        Index("ix_telemetry_events_tags", "tags", postgresql_using="gin"),
+    )
+
+    id: UUID = SQLField(default_factory=uuid4, primary_key=True)
+    timestamp: datetime = SQLField(index=True)
+    service: str = SQLField(sa_column=Column(
+        Text, nullable=False))
+    event_type: str = SQLField(sa_column=Column(
+        Text, nullable=False))
+    level: str = SQLField(default="info", sa_column=Column(
+        Text, nullable=False, server_default="info"))
+    value: float | None = SQLField(
+        default=None, sa_column=Column(Numeric, nullable=True))
+    message: str | None = SQLField(
+        default=None, sa_column=Column(Text, nullable=True))
+    tags: dict[str, object] = SQLField(
+        default_factory=dict,
+        sa_column=Column(
+            JSON().with_variant(JSONB, "postgresql"),
+            nullable=False,
+            server_default=text("'{}'"),
+        ),
+    )
 
 
 def utc_now() -> datetime:
