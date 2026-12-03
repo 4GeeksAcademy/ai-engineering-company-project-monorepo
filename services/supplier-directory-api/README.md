@@ -10,7 +10,10 @@ Centralised registry of external suppliers, requested jointly by **Diane Foster*
 
 ```bash
 # Install dependencies
-pip install -r requirements.txt
+uv sync
+
+# Seed the local in-memory directory (prints inserted suppliers)
+uv run seed
 
 # Run the API (port 8002)
 uvicorn src.app:app --reload --port 8002
@@ -23,7 +26,7 @@ open http://localhost:8002/docs
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/` | Welcome + service metadata |
+| `GET` | `/` | Supplier directory web interface |
 | `GET` | `/health` | Health check |
 | `GET` | `/suppliers` | List suppliers (filters: `?country=`, `?category=`, `?status=`) |
 | `POST` | `/suppliers` | Register a new supplier |
@@ -37,7 +40,7 @@ open http://localhost:8002/docs
 - **Currency by country:** USA → USD, UK → GBP. Inconsistent combinations are rejected.
 - **Rate traceability:** Every `monthly_rate` update records a new `updated_at` timestamp for audit trail (Claire's compliance requirement).
 - **Suspension, not deletion:** Suppliers are never hard-deleted — only suspended. This preserves audit history.
-- **Auto-seeding:** The first `GET /suppliers` loads 15 initial suppliers (Diane and Claire's combined directory state).
+- **Auto-seeding:** The first `GET /suppliers` loads 15 initial suppliers (Diane and Claire's combined directory state). `uv run seed` also seeds and lists them in a fresh local process.
 
 ## Seed Data
 

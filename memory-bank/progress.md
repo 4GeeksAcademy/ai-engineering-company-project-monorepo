@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-02
 
-> **This update:** Milestone 6c verification completed; incident dashboard screenshots and root pytest configuration added
+> **This update:** Milestone 9 — Supplier Directory API implemented, tested (46 tests), PR #5 merged into `main`.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -112,6 +112,22 @@
 
 ---
 
+### Milestone 9 — Supplier Directory API
+
+- [x] **New service** (`services/supplier-directory-api/`) — Lightweight FastAPI service for managing HealthCore's clinical and technology suppliers across the US and UK.
+- [x] **7 REST endpoints** — Create, list (with `?country=`, `?category=`, `?status=` filters), get, update, activate, suspend.
+- [x] **Business rules enforced**:
+  - Currency must match country (USA → USD, UK → GBP) — inconsistent combinations rejected (422).
+  - Rate changes automatically record `updated_at` for audit traceability (Claire's compliance requirement).
+  - Suspension, not deletion — suppliers are never hard-deleted, preserving audit history.
+- [x] **15 seed suppliers** — Auto-loaded on first request from Diane & Claire's combined directory state (McKesson, NHS Supply Chain, Quest Diagnostics, Synnovis UK, Epic Systems, EMIS Health, Availity, Twilio, AWS Healthcare, Microsoft Azure UK, Workday, Sage Payroll UK, ServiceMaster Clean, Healthstream LMS, Nuffield Health Supplies).
+- [x] **46 comprehensive tests** — All passing (CRUD, filtering, validation, activate/suspend lifecycle, seed data integrity, edge cases).
+- [x] **Environment configuration** — `.env.example` with `API_TITLE`, `CORS_ORIGINS`, `SEED_ON_STARTUP`, etc.
+- [x] **Supplier directory dashboard** — The API root serves a searchable, filterable HTML listing backed by `GET /suppliers`, so opening port 8002 displays supplier records rather than API metadata.
+- [x] **PR #5 merged** — Squashed and merged into `main`, branch deleted.
+
+---
+
 ### Milestone 6b — Incident API Hardening & Improvements
 
 - [x] **33 Incident API tests** (`services/incident-api/tests/test_incidents.py`) — covers health check, file validation (empty, no file, non-CSV), valid CSV, invalid records, satisfaction scoring, export before/during/after analysis, plus 18 unit test cases for `ValidateRecord`, 4 for `ComputeMetrics`/`percent_str`/`LoadRecords`
@@ -135,7 +151,6 @@
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
 - [ ] **Milestone 8 — Agents**: Support, onboarding, and training agents for HealthCore staff.
-- [ ] **Milestone 9 — Workflows**: n8n automations for recruitment and clinic operations.
 - [ ] **Milestone 10 — Real-time**: Live dashboards, alerts, streaming for clinic monitoring.
 
 ---
@@ -155,4 +170,5 @@
 | 2026-11-30 | Created `docs/ARCHITECTURE_PROPOSAL.md` at expected submission path                      | Copied from `services/architecture.md` to match the reference solution deliverable location (`docs/ARCHITECTURE_PROPOSAL.md`).                                                                                                                                                        |
 | 2026-11-30 | Added "Initial Technical Decisions and Next Steps" section to architecture document      | Fills the structural gap identified in the reference checklist — documents FastAPI conventions, environment-based config, and concrete next steps for PostgreSQL, auth, and API versioning.                                                                                           |
 | 2026-11-30 | Added environment configuration system (`src/common/settings.py`, `.env.example`)        | Centralises all configuration (API metadata, CORS origins, database URL, log level) via env vars with `.env` support. Replaces hardcoded values in `app.py`. Addresses the "environment drift" risk and CORS-per-environment gap from the checklist.                                  |
-| 2026-12-02 | Added root pytest configuration and committed dashboard screenshot assets               | `pytest.ini` makes shared `packages` imports reliable when tests run from the monorepo root. Screenshot assets document the Incident File Analyzer dashboard under `screenshots/company_screenshots/`.                                                                              |
+| 2026-12-02 | Added root pytest configuration and committed dashboard screenshot assets                | `pytest.ini` makes shared `packages` imports reliable when tests run from the monorepo root. Screenshot assets document the Incident File Analyzer dashboard under `screenshots/company_screenshots/`.                                                                                |
+| 2026-12-02 | Implemented `services/supplier-directory-api/` — Supplier Directory API                  | Lightweight FastAPI service for centralised supplier registry. 7 endpoints, 15 seed suppliers, 46 tests. Business rules: currency/country validation, rate audit trail, suspension over deletion. PR #5 squashed and merged into `main`.                                              |
