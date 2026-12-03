@@ -92,7 +92,8 @@ class Settings:
     # ── Seed data ───────────────────────────────────────────
 
     seed_on_startup: bool = field(
-        default_factory=lambda: os.getenv("SEED_ON_STARTUP", "true").strip().lower()
+        default_factory=lambda: os.getenv(
+            "SEED_ON_STARTUP", "true").strip().lower()
         in ("1", "true", "yes", "on")
     )
 

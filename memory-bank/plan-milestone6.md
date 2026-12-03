@@ -42,7 +42,6 @@ services/
       common/
         __init__.py
         settings.py                   # Environment config
-  talent-pipeline-api/                # Existing — unchanged
 uis/
   backoffice/                         # New Next.js app
     app/
@@ -50,7 +49,6 @@ uis/
       results.tsx                     # Summary display
       layout.tsx
     ...
-  talent-pipeline-tracker/            # Existing — unchanged
 ```
 
 ---
@@ -130,7 +128,7 @@ packages/shared/
 
 ### Backend (`services/api/`)
 
-A new FastAPI service (separate from `talent-pipeline-api/`).
+A dedicated FastAPI service for incident analysis.
 
 | Method | Path                            | Input                          | Output                             |
 | ------ | ------------------------------- | ------------------------------ | ---------------------------------- |
@@ -260,7 +258,7 @@ The official sample CSV (`incidents-healthcore.csv`) must match the BRIEFING exp
 ## Open Questions
 
 1. **CSV file** — Need the actual `incidents-healthcore.csv` from the 4Geeks syllabus. The column names and allowed category/status values depend on it.
-2. **Backoffice UI** — Should this be a standalone Next.js app under `uis/backoffice/` or integrated into the existing `uis/talent-pipeline-tracker/`? Spec says `uis/backoffice/`.
+2. **Backoffice UI** — The incident analyzer is a standalone Next.js app under `uis/backoffice/`.
 3. **Design system** — Does the backoffice need a shared component library, or is standalone CSS sufficient?
 
 ---

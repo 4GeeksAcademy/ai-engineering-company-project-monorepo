@@ -2,23 +2,12 @@
 
 > **Last updated:** 2026-12-02
 
-> **This update:** Milestone 9 — Supplier Directory API implemented, tested (46 tests), PR #5 merged into `main`.
+> **This update:** Milestone 9 — Supplier Directory API improvements: persistent TinyDB storage, isolated tests, dashboard management controls, and input-validation hardening.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
 
 ## ✅ Completed
-
-### Milestone 3 — Talent Pipeline Tracker (UI)
-
-- [x] Candidate list view with name, position, status, and stage columns
-- [x] Filter by status and stage; search by name/email (client-side, no reload)
-- [x] Candidate detail view at `[id]` route
-- [x] Status and stage update from detail view
-- [x] Add and remove internal notes per candidate
-- [x] Registration form for new candidates (referrals, corrections)
-- [x] Human-readable labels for all status and stage values (raw API values never shown)
-- [x] Mock API integration via shared backend endpoint
 
 ### Milestone 4 — AI-driven Engineering (agent infrastructure)
 
@@ -37,39 +26,6 @@
 
 ## ✅ Completed
 
-### Milestone 5 — Backend (Talent Pipeline API)
-
-- [x] `services/architecture.md` — Full architecture proposal with HealthCore-specific assumptions, layered architecture justification, domain-based organization (candidates, notes, recruitment, users), API endpoint assumptions for candidates and notes, status/stage label mappings, error handling patterns, auditability considerations, and risk mitigations.
-- [x] Architecture decision: **Layered FastAPI** with API → Service → Repository layers, organized by recruiting domain rather than by technical feature or single position.
-- [x] `services/talent-pipeline-api/` — **Implemented backend** following the layered architecture:
-
-  **Recruitment domain** (`src/recruitment/`)
-  - `CandidateStatus` enum: `received`, `in_progress`, `selected`, `discarded`
-  - `CandidateStage` enum: `pending`, `review`, `personal_interview`, `technical_interview`, `offer_presented`
-  - Human-readable label maps (single source of truth)
-  - Validated status and stage transition rules (e.g. `discarded` is terminal, `pending` → `review` or `personal_interview` only)
-
-  **Candidates domain** (`src/candidates/`)
-  - API router: `GET/POST /candidates`, `GET/PUT/PATCH/DELETE /candidates/{id}`
-  - Service layer: business rules, transition validation, search/filter logic
-  - Repository layer: data access abstraction
-  - Pydantic schemas for create, update, partial-update, and response models
-
-  **Notes domain** (`src/notes/`)
-  - API router: `GET/POST /candidates/{id}/notes`, `DELETE /notes/{noteId}`
-  - Service layer: note lifecycle management
-  - Repository layer: candidate-scoped note access
-
-  **Cross-cutting** (`src/common/`)
-  - Thread-safe in-memory database (`InMemoryDB`) with auto-increment IDs and timestamps
-  - Domain-specific exceptions: `NotFoundError`, `StatusTransitionError`, `StageTransitionError`
-  - Global exception handlers with consistent JSON error responses (no silent failures)
-
-- [x] **Verified end-to-end**: health check, CRUD for candidates and notes, status/stage transitions with validation, search and filter, invalid transition rejection (400 with clear message), 404 handling for missing resources, concurrent-safety via threading.Lock
-- [x] `docs/ARCHITECTURE_PROPOSAL.md` — Copy of `services/architecture.md` at the expected submission path.
-- [x] **Initial Technical Decisions & Next Steps** section added to architecture document — covers FastAPI + Pydantic v2, layered architecture, in-memory store, domain-based modules, environment-based configuration, and concrete next steps (PostgreSQL, auth, users/positions domains, API versioning).
-- [x] **Environment configuration system** — `src/common/settings.py` centralises all config via env vars (with `.env` support via `python-dotenv`); `app.py` reads `title`, `description`, `version`, and `cors_origins` from settings instead of hardcoded values; `.env.example` documents all available variables.
-
 ### Milestone 6 — HealthCore Incident File Analyzer (Incident API + Frontend)
 
 - [x] **Incident Analysis API** (`services/incident-api/`) — FastAPI service for CSV upload, row-by-row validation, summary stats, satisfaction scoring, CSV download
@@ -77,38 +33,6 @@
 - [x] **Shared types** (`packages/shared/types/index.ts`) — `BaseEntity`, `Id` type for cross-project use
 - [x] **TypeScript compilation** — Clean pass (`tsc --noEmit` exit 0)
 - [x] **Full-stack verification** — Incident API (port 8001) responding, CSV analysis workflow validated
-
-### Milestone 5b — Backend Enhancements
-
-- [x] **PostgreSQL persistence layer**
-  - `src/common/database.py` — Dual-mode database: existing `InMemoryDB` kept intact, added async PostgreSQL support via `get_async_engine()`, `get_async_session_factory()`, `get_async_session()`, `is_postgres_configured()`
-  - `src/common/models.py` — SQLAlchemy ORM models for `UserModel`, `PositionModel`, `CandidateModel`, `NoteModel` with proper foreign keys and cascade deletes
-  - `migrations/init.sql` — PostgreSQL schema with indexes and constraints
-  - `requirements.txt` — Added `sqlalchemy[asyncio]`, `asyncpg`, `passlib[bcrypt]`, `python-jose[cryptography]`, `bcrypt`
-
-- [x] **Authentication & Authorization**
-  - `src/common/auth.py` — JWT token creation/decode (HS256), password hashing with bcrypt, FastAPI dependencies: `get_current_user()` (Bearer token, 401 on missing/invalid), `get_optional_user()` (returns None if no token)
-  - Registration endpoint creates user + returns JWT; login verifies credentials + returns JWT
-  - Write endpoints (positions, users admin) require authentication; read endpoints optionally accept it
-
-- [x] **Users domain** (`src/users/`)
-  - Schemas: `UserCreate`, `UserLogin`, `UserResponse`, `TokenResponse`
-  - Repository: `UsersRepository` with `get_by_email()`, CRUD
-  - Service: `register()`, `login()`, `get_user()`, `list_users()`, `delete_user()`
-  - Router: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `GET/DELETE /users` (admin)
-
-- [x] **Positions domain** (`src/positions/`)
-  - Schemas: `PositionCreate`, `PositionUpdate`, `PositionPartialUpdate`, `PositionResponse`
-  - Repository: `PositionsRepository` with `get_by_title()`, CRUD
-  - Service: `create_position()` with duplicate-title detection (409), `list_positions(active_only)`, unique validation on update
-  - Router: `GET/POST /positions`, `GET/PUT/PATCH/DELETE /positions/{id}`
-
-- [x] **Candidates domain updated**
-  - `position_id: Optional[int]` replaces `position: str` in create/update/response schemas
-  - Search/filter supports `position_id` query parameter
-  - Service layer updated for `position_id` field
-
-- [x] **Verified end-to-end**: health check, user register/login, JWT auth (401 without token), users list (admin), positions CRUD (auth enforced), candidates with `position_id`, notes CRUD
 
 ---
 
@@ -124,6 +48,10 @@
 - [x] **46 comprehensive tests** — All passing (CRUD, filtering, validation, activate/suspend lifecycle, seed data integrity, edge cases).
 - [x] **Environment configuration** — `.env.example` with `API_TITLE`, `CORS_ORIGINS`, `SEED_ON_STARTUP`, etc.
 - [x] **Supplier directory dashboard** — The API root serves a searchable, filterable HTML listing backed by `GET /suppliers`, so opening port 8002 displays supplier records rather than API metadata.
+- [x] **TinyDB persistence and configuration** — JSON file storage survives restarts, supports `SUPPLIER_DB_PATH`, and can be disabled for seeding with `SEED_ON_STARTUP=false`.
+- [x] **Dashboard management controls** — Create suppliers, filter by category, edit monthly rates, and activate/suspend records; supports an optional API base URL for cross-origin hosting.
+- [x] **Test isolation and validation hardening** — Tests use temporary TinyDB storage without changing the developer database; impossible dates, empty categories, and blank update names are rejected.
+- [x] **Verification** — Supplier API test suite passes (51 tests); dashboard JavaScript parses; monorepo tests pass (31 tests) and root TypeScript typecheck passes. Existing supplier database checksum is unchanged.
 - [x] **PR #5 merged** — Squashed and merged into `main`, branch deleted.
 
 ---
@@ -157,18 +85,14 @@
 
 ## Known Decisions Log
 
-| Date       | Decision                                                                                 | Rationale                                                                                                                                                                                                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-23 | Created `feature/agent-memory-bank` branch for Milestone 4                               | Milestone 4 builds governance artifacts; no app scaffolding needed                                                                                                                                                                                                                    |
-| 2026-11-23 | Memory bank reflects HealthCore Digital (HealthCore outpatient healthcare)               | Assigned company from CONTEXT.md                                                                                                                                                                                                                                                      |
-| 2026-11-23 | `.agents/rules/` uses `healthcore-conventions.md` as the first rule                      | Covers naming, import paths, status/stage label requirement — concrete and actionable                                                                                                                                                                                                 |
-| 2026-11-23 | Skill: `memory-bank-update` created                                                      | Common recurring task; criteria are fully verifiable without subjective judgment                                                                                                                                                                                                      |
-| 2026-11-23 | Created `BRIEFING.md` at repo root from HealthCore general context                       | Canonical company briefing from syllabus `00-general-contexts/` — identity, departments, problems, and why choose HealthCore                                                                                                                                                          |
-| 2026-11-23 | Repurposed `CONTEXT.md` for Milestone 4 (agent governance focus)                         | Moved Milestone 1 website specs to `CONTEXT-healthcore-milestone1.md`; CONTEXT.md now scoped to agent infrastructure, stack, and folder map                                                                                                                                           |
-| 2026-11-27 | Created `healthcore-BRIEFING.en.md` at repo root from pasted HealthCore briefing content | Full HealthCore company briefing with all departments, challenges, leadership, and "Why Choose HealthCore" — replaces dependency on generic template placeholder; memory bank updated to reference it as canonical source                                                             |
-| 2026-11-30 | Implemented `services/talent-pipeline-api/` as layered FastAPI backend                   | Architecture proposed in `services/architecture.md` validated and implemented. In-memory store with threading.Lock prevents spreadsheet-style data corruption. Domain-based organisation (candidates, notes, recruitment, users). Status/stage transitions are validated server-side. |
-| 2026-11-30 | Created `docs/ARCHITECTURE_PROPOSAL.md` at expected submission path                      | Copied from `services/architecture.md` to match the reference solution deliverable location (`docs/ARCHITECTURE_PROPOSAL.md`).                                                                                                                                                        |
-| 2026-11-30 | Added "Initial Technical Decisions and Next Steps" section to architecture document      | Fills the structural gap identified in the reference checklist — documents FastAPI conventions, environment-based config, and concrete next steps for PostgreSQL, auth, and API versioning.                                                                                           |
-| 2026-11-30 | Added environment configuration system (`src/common/settings.py`, `.env.example`)        | Centralises all configuration (API metadata, CORS origins, database URL, log level) via env vars with `.env` support. Replaces hardcoded values in `app.py`. Addresses the "environment drift" risk and CORS-per-environment gap from the checklist.                                  |
-| 2026-12-02 | Added root pytest configuration and committed dashboard screenshot assets                | `pytest.ini` makes shared `packages` imports reliable when tests run from the monorepo root. Screenshot assets document the Incident File Analyzer dashboard under `screenshots/company_screenshots/`.                                                                                |
-| 2026-12-02 | Implemented `services/supplier-directory-api/` — Supplier Directory API                  | Lightweight FastAPI service for centralised supplier registry. 7 endpoints, 15 seed suppliers, 46 tests. Business rules: currency/country validation, rate audit trail, suspension over deletion. PR #5 squashed and merged into `main`.                                              |
+| Date       | Decision                                                                                 | Rationale                                                                                                                                                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-23 | Created `feature/agent-memory-bank` branch for Milestone 4                               | Milestone 4 builds governance artifacts; no app scaffolding needed                                                                                                                                                                       |
+| 2026-11-23 | Memory bank reflects HealthCore Digital (HealthCore outpatient healthcare)               | Assigned company from CONTEXT.md                                                                                                                                                                                                         |
+| 2026-11-23 | `.agents/rules/` uses `healthcore-conventions.md` as the first rule                      | Covers naming, import paths, status/stage label requirement — concrete and actionable                                                                                                                                                    |
+| 2026-11-23 | Skill: `memory-bank-update` created                                                      | Common recurring task; criteria are fully verifiable without subjective judgment                                                                                                                                                         |
+| 2026-11-23 | Created `BRIEFING.md` at repo root from HealthCore general context                       | Canonical company briefing from syllabus `00-general-contexts/` — identity, departments, problems, and why choose HealthCore                                                                                                             |
+| 2026-11-23 | Repurposed `CONTEXT.md` for Milestone 4 (agent governance focus)                         | Moved Milestone 1 website specs to `CONTEXT-healthcore-milestone1.md`; CONTEXT.md now scoped to agent infrastructure, stack, and folder map                                                                                              |
+| 2026-11-27 | Created `healthcore-BRIEFING.en.md` at repo root from pasted HealthCore briefing content | Full HealthCore company briefing with all departments, challenges, leadership, and "Why Choose HealthCore" — replaces dependency on generic template placeholder; memory bank updated to reference it as canonical source                |
+| 2026-12-02 | Added root pytest configuration and committed dashboard screenshot assets                | `pytest.ini` makes shared `packages` imports reliable when tests run from the monorepo root. Screenshot assets document the Incident File Analyzer dashboard under `screenshots/company_screenshots/`.                                   |
+| 2026-12-02 | Implemented `services/supplier-directory-api/` — Supplier Directory API                  | Lightweight FastAPI service for centralised supplier registry. 7 endpoints, 15 seed suppliers, 46 tests. Business rules: currency/country validation, rate audit trail, suspension over deletion. PR #5 squashed and merged into `main`. |

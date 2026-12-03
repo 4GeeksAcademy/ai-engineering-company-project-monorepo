@@ -2,8 +2,8 @@
 Repository layer for suppliers.
 
 Abstracts data access behind a simple interface. Currently backed by
-``InMemoryDB`` — swapping to PostgreSQL requires no changes to the
-service or API layers.
+TinyDB file persistence — swapping to another database requires no
+changes to the service or API layers.
 """
 
 from __future__ import annotations

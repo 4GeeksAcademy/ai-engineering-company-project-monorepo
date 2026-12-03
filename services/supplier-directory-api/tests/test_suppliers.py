@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from tinydb import TinyDB
 
 # ── Ensure imports work from the monorepo root ──────────────
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -26,7 +27,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from src.app import app
-from src.common.database import db
+from src.common.database import TinyDBWrapper, db
 from src.suppliers.schemas import SupplierCreate, SupplierUpdate
 from src.suppliers.service import SuppliersService
 from src.suppliers.seeder import SUPPLIERS_SEED, seed_if_empty
@@ -36,12 +37,28 @@ from src.suppliers.seeder import SUPPLIERS_SEED, seed_if_empty
 
 
 @pytest.fixture(autouse=True)
-def _reset_db():
-    """Reset the in-memory database before each test."""
-    # Clear the suppliers table
-    for record in db.list_("suppliers"):
-        db.delete("suppliers", record["id"])
+def _reset_db(tmp_path):
+    """Reset test storage without modifying the developer's persistent database."""
+    original_db = db._db
+    test_db = TinyDB(str(tmp_path / "suppliers.json"))
+    db._db = test_db
     yield
+    test_db.close()
+    db._db = original_db
+
+
+def test_tinydb_persists_records_across_reopen(tmp_path):
+    """A record remains available after closing and reopening the file store."""
+    path = tmp_path / "suppliers.json"
+    first = TinyDBWrapper(path)
+    created = first.insert("suppliers", {"name": "Persistence check"})
+    first.close()
+
+    reopened = TinyDBWrapper(path)
+    try:
+        assert reopened.get("suppliers", created["id"])["name"] == "Persistence check"
+    finally:
+        reopened.close()
 
 
 client = TestClient(app)
@@ -81,7 +98,7 @@ class TestHealthCheck:
         assert response.status_code == 200
         assert "text/html" in response.headers["content-type"]
         assert "Supplier Directory" in response.text
-        assert 'fetch("/suppliers")' in response.text
+        assert 'request("/suppliers")' in response.text
 
     def test_health(self):
         response = client.get("/health")
@@ -542,6 +559,29 @@ class TestEdgeCases:
         """Invalid contract_renewal_date format is rejected."""
         payload = _valid_supplier(contract_renewal_date="06-30-2025")
         response = client.post("/suppliers", json=payload)
+        assert response.status_code == 422
+
+    def test_impossible_date_rejected(self):
+        payload = _valid_supplier(contract_renewal_date="2025-02-30")
+        response = client.post("/suppliers", json=payload)
+        assert response.status_code == 422
+
+    def test_patch_empty_categories_rejected(self):
+        created = client.post("/suppliers", json=_valid_supplier()).json()
+        response = client.patch(f"/suppliers/{created['id']}", json={"categories": []})
+        assert response.status_code == 422
+
+    def test_patch_impossible_date_rejected(self):
+        created = client.post("/suppliers", json=_valid_supplier()).json()
+        response = client.patch(
+            f"/suppliers/{created['id']}",
+            json={"contract_renewal_date": "2025-02-30"},
+        )
+        assert response.status_code == 422
+
+    def test_patch_blank_name_rejected(self):
+        created = client.post("/suppliers", json=_valid_supplier()).json()
+        response = client.patch(f"/suppliers/{created['id']}", json={"name": "   "})
         assert response.status_code == 422
 
     def test_supplier_with_multiple_categories(self):

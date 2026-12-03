@@ -26,7 +26,7 @@ If any file is missing or empty, the agent must flag it to the human before proc
 Before staging and committing any change, the agent **must** execute the following steps **in order**:
 
 1. **Run formatter** — Ensure all changed `.ts`, `.tsx`, `.py`, `.json`, and `.md` files are properly formatted. If no formatter is configured, flag it to the human (do not add one without confirmation).
-2. **Run type-check and lint** — Execute `tsc --noEmit` in the relevant app directory (e.g., `uis/talent-pipeline-tracker/`) to catch type errors. If a linter config exists, run it. Address any errors.
+2. **Run type-check and lint** — Execute the configured type-check and lint commands in the relevant app directory (for example, `uis/backoffice/`) to catch errors. If a linter config exists, run it. Address any errors.
 3. **Update `memory-bank/progress.md`** — If the change introduces a new feature, modifies behavior, or fixes a bug, update the progress log under the appropriate section. Otherwise skip with a note.
 4. **Self-review diff scope** — Review all changed files with `git diff --stat` and verify:
    - [ ] No protected paths are modified (see §3 below).
@@ -40,16 +40,16 @@ Before staging and committing any change, the agent **must** execute the followi
 
 The following paths **must not** be modified without **explicit human confirmation**:
 
-| Path                                         | Reason                                                                    |
-| -------------------------------------------- | ------------------------------------------------------------------------- |
-| `.gitignore`                                 | Generated lockfile patterns; changing could commit unwanted files         |
-| `.vscode/tasks.json`                         | Task runner config — only the human or a scaffold script should update it |
-| `uis/talent-pipeline-tracker/package.json`   | Dependencies — installing, updating, or removing packages                 |
-| `uis/talent-pipeline-tracker/next.config.js` | Build configuration — changing could break the build                      |
-| `packages/shared-types/index.ts`             | Shared types — changes cascade to all apps and services                   |
-| `healthcore-BRIEFING.en.md`                  | Full company briefing — only the human should update company context      |
-| `CONTEXT.md`                                 | Milestone context — only the human should update domain context           |
-| Any `node_modules/` or lockfiles             | Never committed to the repository                                         |
+| Path                             | Reason                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `.gitignore`                     | Generated lockfile patterns; changing could commit unwanted files         |
+| `.vscode/tasks.json`             | Task runner config — only the human or a scaffold script should update it |
+| `uis/backoffice/package.json`    | Dependencies — installing, updating, or removing packages                 |
+| `uis/backoffice/next.config.js`  | Build configuration — changing could break the build                      |
+| `packages/shared-types/index.ts` | Shared types — changes cascade to all apps and services                   |
+| `healthcore-BRIEFING.en.md`      | Full company briefing — only the human should update company context      |
+| `CONTEXT.md`                     | Milestone context — only the human should update domain context           |
+| Any `node_modules/` or lockfiles | Never committed to the repository                                         |
 
 > **Exception**: If a task explicitly instructs the agent to modify one of these paths, the agent may proceed after re-confirming with the human.
 

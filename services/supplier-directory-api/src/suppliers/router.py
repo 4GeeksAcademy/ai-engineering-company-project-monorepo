@@ -16,6 +16,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query
 
 from src.common.exceptions import NotFoundError, ValidationError
+from src.common.settings import settings
 from src.suppliers.schemas import (
     SupplierCreate,
     SupplierListResponse,
@@ -34,7 +35,8 @@ router = APIRouter(prefix="/suppliers", tags=["suppliers"])
 def get_service() -> SuppliersService:
     """Dependency that yields a fresh service instance."""
     service = SuppliersService()
-    service.seed_if_empty()
+    if settings.seed_on_startup:
+        service.seed_if_empty()
     return service
 
 

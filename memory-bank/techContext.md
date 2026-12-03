@@ -2,21 +2,19 @@
 
 ## Stack
 
-| Layer    | Technology               | Notes                                                                      |
-| -------- | ------------------------ | -------------------------------------------------------------------------- |
-| Frontend | Next.js (App Router)     | `/uis/talent-pipeline-tracker/`                                            |
-| Styling  | CSS Modules / globals    | `/uis/talent-pipeline-tracker/app/globals.css`                             |
-| Backend  | FastAPI (Python)         | `services/talent-pipeline-api/` — Layered API (API → Service → Repository) |
-| Language | TypeScript               | Strict mode (via `tsconfig.json`)                                          |
-| Types    | `packages/shared-types/` | Shared TypeScript interfaces used across apps                              |
+| Layer    | Technology               | Notes                                           |
+| -------- | ------------------------ | ----------------------------------------------- |
+| Frontend | Next.js (App Router)     | `/uis/backoffice/`                              |
+| Styling  | Tailwind CSS             | `/uis/backoffice/app/globals.css`               |
+| Backend  | FastAPI (Python)         | `/services/` — independent service applications |
+| Language | TypeScript               | Strict mode (via `tsconfig.json`)               |
+| Types    | `packages/shared-types/` | Shared TypeScript interfaces used across apps   |
 
 ## Architectural Decisions
 
 1. **Monorepo structure** — Apps live under `/uis` (frontends), services under `/services` (when created), shared code under `/packages/`, and data pipelines under `/pipelines/`.
-2. **No server-rendered state** — The candidate tool uses client-side filtering and search via the `useRecordsFilters` hook.
-3. **API abstraction** — All fetches go through `/uis/talent-pipeline-tracker/lib/api.ts`; components do not call `fetch` directly.
-4. **Human-readable labels** — Raw API enums (`in_progress`, `personal_interview`) are never rendered; components use label mapping tables from `projectbrief.md`.
-5. **Backend architecture** — Layered FastAPI (API → Service → Repository) with domain-based organisation (`candidates/`, `notes/`, `recruitment/`, `users/`). Implemented in `services/talent-pipeline-api/`. See `services/architecture.md` for full proposal and rationale.
+2. **API boundaries** — Frontend requests are made through the relevant app's API utilities; avoid duplicating request logic across components.
+3. **Service boundaries** — FastAPI services remain independently configured and tested under `/services/`.
 
 ## Repository Layout
 
@@ -35,9 +33,10 @@ ai-engineering-company-project-monorepo/
 ├── uis/                     # Frontend projects
 │   ├── website/             # Public corporate website (future)
 │   ├── backoffice/          # Internal admin app (future)
-│   └── talent-pipeline-tracker/  # Current active frontend
 ├── services/                # Backend APIs and services
-│   └── talent-pipeline-api/ # Milestone 5 — Candidate management API (FastAPI)
+│   ├── api/                 # Incident analysis API
+│   ├── incident-api/        # Incident API service package
+│   └── supplier-directory-api/ # Supplier directory API
 ├── packages/
 │   └── shared-types/        # Shared TypeScript/JSON types
 ├── pipelines/
@@ -57,10 +56,8 @@ ai-engineering-company-project-monorepo/
 
 ## Folder Conventions
 
-| Path              | Purpose                                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/uis/website`    | Public corporate website (home `/`, brand/copy from BRIEFING)                                                 |
-| `/uis/backoffice` | Internal app with own layout (entry view on `/`)                                                              |
-| `/services`       | Backend APIs and services — see `services/architecture.md`; implementation at `services/talent-pipeline-api/` |
-
-> Services architecture is documented in `services/architecture.md` (layered FastAPI with domain-based organization). The Talent Pipeline Tracker API is implemented in `services/talent-pipeline-api/` following that architecture.
+| Path              | Purpose                                                       |
+| ----------------- | ------------------------------------------------------------- |
+| `/uis/website`    | Public corporate website (home `/`, brand/copy from BRIEFING) |
+| `/uis/backoffice` | Internal app with own layout (entry view on `/`)              |
+| `/services`       | Independent backend APIs and services                         |
