@@ -32,7 +32,10 @@ def _settings() -> tuple[str, str, str]:
     _load_dotenv()
     api_key = os.getenv("RESEND_API_KEY")
     sender = os.getenv("RESEND_FROM_EMAIL")
-    backoffice_url = os.getenv("BACKOFFICE_URL", "http://localhost:3002").rstrip("/")
+    backoffice_url = os.getenv("BACKOFFICE_URL", "").strip().rstrip("/")
+    if not backoffice_url:
+        raise RuntimeError(
+            "BACKOFFICE_URL must be configured before sending password recovery messages")
     if not api_key or not sender:
         raise RuntimeError("Password recovery email is not configured")
     return api_key, sender, backoffice_url
@@ -55,12 +58,15 @@ def send_reset_email(email: str, token: str) -> None:
     request = urllib.request.Request(
         "https://api.resend.com/emails",
         data=json.dumps(body).encode("utf-8"),
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        headers={"Authorization": f"Bearer {api_key}",
+                 "Content-Type": "application/json"},
         method="POST",
     )
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
             if not 200 <= response.status < 300:
-                raise RuntimeError("Email provider rejected the recovery message")
+                raise RuntimeError(
+                    "Email provider rejected the recovery message")
     except (urllib.error.URLError, TimeoutError) as exc:
-        raise RuntimeError("Email provider could not send the recovery message") from exc
+        raise RuntimeError(
+            "Email provider could not send the recovery message") from exc
