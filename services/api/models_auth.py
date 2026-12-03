@@ -44,7 +44,8 @@ class UserUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     email: EmailStr | None = Field(default=None, validate_default=False)
-    password: str | None = Field(default=None, min_length=8, max_length=72, validate_default=False)
+    password: str | None = Field(
+        default=None, min_length=8, max_length=72, validate_default=False)
     role: Role | None = Field(default=None, validate_default=False)
     is_active: bool | None = Field(default=None, validate_default=False)
 

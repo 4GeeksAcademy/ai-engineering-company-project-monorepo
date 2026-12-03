@@ -56,7 +56,9 @@ def test_auth_required_for_business_routes_and_invalid_tokens(client):
 
 def test_token_configuration_is_required_and_validated(client, monkeypatch):
     from auth.security import create_access_token
+    import auth.settings
 
+    monkeypatch.setattr(auth.settings, "_load_dotenv", lambda: None)
     monkeypatch.delenv("SECRET_KEY")
     try:
         create_access_token(1)

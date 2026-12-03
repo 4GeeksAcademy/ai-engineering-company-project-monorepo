@@ -16,6 +16,7 @@ services:
     environment:
       API_SERVER_URL: http://api:8000
       WATCHPACK_POLLING: "true"
+      NEXT_PUBLIC_TELEMETRY_ENDPOINT: ${NEXT_PUBLIC_TELEMETRY_ENDPOINT:-}
     depends_on:
       api:
         condition: service_started
@@ -30,6 +31,7 @@ services:
       - "8000:8000"
     volumes:
       - ./services/api:/app/services/api
+      - ./services/telemetry:/app/services/telemetry:ro
       - ./packages/incidents-analysis:/app/packages/incidents-analysis:ro
       - api-virtualenv:/app/services/api/.venv
       - tinydb-data:/app/services/api/data
@@ -41,6 +43,7 @@ services:
       BACKOFFICE_URL: ${BACKOFFICE_URL:-http://localhost:3001}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      TELEMETRY_ENDPOINT: ${TELEMETRY_ENDPOINT:-}
     networks:
       - healthcore
 

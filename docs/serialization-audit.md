@@ -6,39 +6,39 @@ This audit covers the FastAPI routes in `services/api/`. User and profile record
 
 ## Endpoint inventory
 
-| Method | Path | Purpose | Before | After |
-| --- | --- | --- | --- | --- |
-| POST | `/users` | Register user | ⚠️ | ✅ |
-| GET | `/users` | List users | ❌ | ✅ |
-| GET | `/users/{user_id}` | Read user | ❌ | ✅ |
-| PUT | `/users/{user_id}` | Update user | ❌ | ✅ |
-| DELETE | `/users/{user_id}` | Delete user | ⚠️ | ✅ |
-| POST | `/auth/login` | Issue bearer token | ✅ | ✅ |
-| GET | `/auth/me` | Current identity and profile | ⚠️ | ✅ |
-| POST | `/auth/forgot-password` | Request reset | ✅ | ✅ |
-| POST | `/auth/reset-password` | Reset password | ✅ | ✅ |
-| POST | `/auth/change-password` | Change password | ✅ | ✅ |
-| GET | `/profiles/me` | Read profile | ✅ | ✅ |
-| PUT | `/profiles/me` | Update profile | ✅ | ✅ |
-| POST | `/suppliers` | Create supplier | ✅ | ✅ |
-| GET | `/suppliers` | List suppliers | ✅ | ✅ |
-| GET | `/suppliers/{supplier_id}` | Read supplier | ✅ | ✅ |
-| PATCH | `/suppliers/{supplier_id}/rate` | Update supplier rate | ✅ | ✅ |
-| PATCH | `/suppliers/{supplier_id}/status` | Update supplier status | ✅ | ✅ |
-| DELETE | `/suppliers/{supplier_id}` | Delete supplier | ⚠️ | ✅ |
-| GET | `/inventory/products` | List inventory products | ✅ | ✅ |
-| POST | `/inventory/products` | Create inventory product | ✅ | ✅ |
-| GET | `/inventory/products/{supply_id}` | Read inventory product | ✅ | ✅ |
-| POST | `/inventory/orders/inbound` | Create inbound order | ✅ | ✅ |
-| POST | `/inventory/orders/outbound` | Create outbound order | ✅ | ✅ |
-| GET | `/inventory/orders` | List inventory orders | ✅ | ✅ |
-| POST | `/api/incidents/analyze` | Analyze aggregate incident CSV | ❌ | ✅ |
-| GET | `/api/incidents/results/export` | Export aggregate CSV | ⚠️ | ✅ |
-| POST | `/api/incident-manager/incidents` | Create managed incident | ✅ | ✅ |
-| GET | `/api/incident-manager/incidents` | List managed incidents | ✅ | ✅ |
-| GET | `/api/incident-manager/incidents/{incident_id}` | Read managed incident | ✅ | ✅ |
-| PATCH | `/api/incident-manager/incidents/{incident_id}/status` | Change incident status | ✅ | ✅ |
-| GET | `/api/incident-manager/summary` | Incident summary | ✅ | ✅ |
+| Method | Path                                                   | Purpose                        | Before | After |
+| ------ | ------------------------------------------------------ | ------------------------------ | ------ | ----- |
+| POST   | `/users`                                               | Register user                  | ⚠️     | ✅    |
+| GET    | `/users`                                               | List users                     | ❌     | ✅    |
+| GET    | `/users/{user_id}`                                     | Read user                      | ❌     | ✅    |
+| PUT    | `/users/{user_id}`                                     | Update user                    | ❌     | ✅    |
+| DELETE | `/users/{user_id}`                                     | Delete user                    | ⚠️     | ✅    |
+| POST   | `/auth/login`                                          | Issue bearer token             | ✅     | ✅    |
+| GET    | `/auth/me`                                             | Current identity and profile   | ⚠️     | ✅    |
+| POST   | `/auth/forgot-password`                                | Request reset                  | ✅     | ✅    |
+| POST   | `/auth/reset-password`                                 | Reset password                 | ✅     | ✅    |
+| POST   | `/auth/change-password`                                | Change password                | ✅     | ✅    |
+| GET    | `/profiles/me`                                         | Read profile                   | ✅     | ✅    |
+| PUT    | `/profiles/me`                                         | Update profile                 | ✅     | ✅    |
+| POST   | `/suppliers`                                           | Create supplier                | ✅     | ✅    |
+| GET    | `/suppliers`                                           | List suppliers                 | ✅     | ✅    |
+| GET    | `/suppliers/{supplier_id}`                             | Read supplier                  | ✅     | ✅    |
+| PATCH  | `/suppliers/{supplier_id}/rate`                        | Update supplier rate           | ✅     | ✅    |
+| PATCH  | `/suppliers/{supplier_id}/status`                      | Update supplier status         | ✅     | ✅    |
+| DELETE | `/suppliers/{supplier_id}`                             | Delete supplier                | ⚠️     | ✅    |
+| GET    | `/inventory/products`                                  | List inventory products        | ✅     | ✅    |
+| POST   | `/inventory/products`                                  | Create inventory product       | ✅     | ✅    |
+| GET    | `/inventory/products/{supply_id}`                      | Read inventory product         | ✅     | ✅    |
+| POST   | `/inventory/orders/inbound`                            | Create inbound order           | ✅     | ✅    |
+| POST   | `/inventory/orders/outbound`                           | Create outbound order          | ✅     | ✅    |
+| GET    | `/inventory/orders`                                    | List inventory orders          | ✅     | ✅    |
+| POST   | `/api/incidents/analyze`                               | Analyze aggregate incident CSV | ❌     | ✅    |
+| GET    | `/api/incidents/results/export`                        | Export aggregate CSV           | ⚠️     | ✅    |
+| POST   | `/api/incident-manager/incidents`                      | Create managed incident        | ✅     | ✅    |
+| GET    | `/api/incident-manager/incidents`                      | List managed incidents         | ✅     | ✅    |
+| GET    | `/api/incident-manager/incidents/{incident_id}`        | Read managed incident          | ✅     | ✅    |
+| PATCH  | `/api/incident-manager/incidents/{incident_id}/status` | Change incident status         | ✅     | ✅    |
+| GET    | `/api/incident-manager/summary`                        | Incident summary               | ✅     | ✅    |
 
 Legend: ✅ explicit serialized contract · ⚠️ partial or special-purpose response · ❌ raw/untyped response.
 
