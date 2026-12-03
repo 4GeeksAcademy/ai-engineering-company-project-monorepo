@@ -166,3 +166,43 @@ class IncidentSummaryResponse(BaseModel):
     by_category: dict[IncidentCategory, int]
     by_branch: dict[IncidentBranch, int]
     critical_open_by_country: dict[Literal["US", "UK"], int]
+
+
+class IncidentAnalysisTotals(BaseModel):
+    total_records: int
+    valid_records: int
+    invalid_records: int
+
+
+class IncidentInvalidRule(BaseModel):
+    key: str
+    label: str
+    count: int
+
+
+class IncidentAggregateItem(BaseModel):
+    key: str
+    count: int
+    percentage: float
+
+
+class IncidentSatisfactionDistribution(BaseModel):
+    score: int
+    count: int
+
+
+class IncidentSatisfaction(BaseModel):
+    closed_records: int
+    scored_closed_records: int
+    average_score: float | None
+    distribution: list[IncidentSatisfactionDistribution]
+
+
+class IncidentAnalysisResponse(BaseModel):
+    source_name: str
+    totals: IncidentAnalysisTotals
+    invalid_by_rule: list[IncidentInvalidRule]
+    by_category: list[IncidentAggregateItem]
+    by_status: list[IncidentAggregateItem]
+    by_country: list[IncidentAggregateItem]
+    satisfaction: IncidentSatisfaction

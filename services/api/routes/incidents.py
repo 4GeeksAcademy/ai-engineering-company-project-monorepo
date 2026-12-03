@@ -24,6 +24,7 @@ from incidents_analysis import (  # noqa: E402
     analyze_bytes,
 )
 from incidents_analysis.report import results_csv  # noqa: E402
+from schemas import IncidentAnalysisResponse
 
 router = APIRouter(prefix="/api/incidents", tags=["incidents"], dependencies=[Depends(get_current_user)])
 logger = logging.getLogger(__name__)
@@ -31,9 +32,9 @@ _last_result = None
 _result_lock = Lock()
 
 
-@router.post("/analyze")
-@router.post("/anaylze", include_in_schema=False)
-async def analyze_incidents(file: UploadFile = File(...)) -> dict:
+@router.post("/analyze", response_model=IncidentAnalysisResponse)
+@router.post("/anaylze", include_in_schema=False, response_model=IncidentAnalysisResponse)
+async def analyze_incidents(file: UploadFile = File(...)) -> IncidentAnalysisResponse:
     """Analyze an uploaded incident CSV and return PHI-free aggregate metrics."""
     filename = Path(file.filename or "incidents.csv").name
     if Path(filename).suffix.lower() != ".csv":
@@ -55,10 +56,10 @@ async def analyze_incidents(file: UploadFile = File(...)) -> dict:
     global _last_result
     with _result_lock:
         _last_result = result
-    return result.to_dict()
+    return IncidentAnalysisResponse.model_validate(result.to_dict())
 
 
-@router.get("/results/export")
+@router.get("/results/export", response_model=None, responses={200: {"content": {"text/csv": {"schema": {"type": "string"}}}}})
 def export_last_results() -> StreamingResponse:
     """Download the aggregate CSV for the latest successful analysis."""
     with _result_lock:

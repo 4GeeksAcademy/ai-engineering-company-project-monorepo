@@ -62,7 +62,7 @@ def update_status(supplier_id: int, payload: SupplierStatusUpdate) -> SupplierRe
     return serialize(updated)
 
 
-@router.delete("/{supplier_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{supplier_id}", response_model=None, status_code=status.HTTP_204_NO_CONTENT)
 def remove_supplier(supplier_id: int) -> Response:
     if not database.delete_supplier(supplier_id):
         raise HTTPException(status_code=404, detail="Supplier not found")
