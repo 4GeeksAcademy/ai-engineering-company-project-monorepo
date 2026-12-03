@@ -90,6 +90,7 @@ describe("inventory page", () => {
     await user.selectOptions(within(deliveryForm).getByLabelText("Supply"), "7");
     await user.type(within(deliveryForm).getByLabelText("Quantity"), "12");
     await user.type(within(deliveryForm).getByLabelText("Vendor"), "New Vendor");
+    await user.type(within(deliveryForm).getByLabelText("Total cost"), "240.50");
     await user.click(within(deliveryForm).getByRole("button", { name: /Record delivery/ }));
     await waitFor(() => expect(mockedAuthFetch).toHaveBeenCalledTimes(6));
     expect(mockedAuthFetch.mock.calls[2][0]).toBe("/inventory/orders/inbound");

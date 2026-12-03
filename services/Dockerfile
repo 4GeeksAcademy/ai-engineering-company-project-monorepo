@@ -8,6 +8,9 @@ COPY services/api/pyproject.toml services/api/uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY services/api/ ./
+COPY services/reporting/ /app/services/reporting/
+COPY data/pipelines/ /app/data/pipelines/
+COPY data/eval/ /app/data/eval/
 COPY packages/incidents-analysis/ /app/packages/incidents-analysis/
 
 ENV PYTHONUNBUFFERED=1

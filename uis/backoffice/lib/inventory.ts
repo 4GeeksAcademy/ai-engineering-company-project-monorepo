@@ -31,6 +31,7 @@ export type InventoryInboundCreate = {
   quantity: number;
   vendor_name: string;
   clinic_id: number;
+  total_cost: number;
 };
 
 export type InventoryOutboundCreate = {
@@ -108,9 +109,15 @@ export function createInventoryProduct(payload: InventoryProductCreate): Promise
 }
 
 export async function createInventoryInboundOrder(payload: InventoryInboundCreate): Promise<unknown> {
+  const inventoryPayload = {
+    supply_id: payload.supply_id,
+    quantity: payload.quantity,
+    vendor_name: payload.vendor_name,
+    clinic_id: payload.clinic_id,
+  };
   const order = await inventoryRequest<{ id: number }>("/inventory/orders/inbound", "Unable to record the delivery. Check the details and try again.", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify(inventoryPayload),
   });
   try {
     const product = await getInventoryProduct(payload.supply_id);
@@ -122,6 +129,7 @@ export async function createInventoryInboundOrder(payload: InventoryInboundCreat
       quantity: payload.quantity,
       order_id: String(order.id),
       vendor_id: "vendor-unidentified",
+      total_cost: payload.total_cost,
     });
   } catch {
     track("api_request_failed", {

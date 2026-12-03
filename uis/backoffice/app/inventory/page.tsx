@@ -22,7 +22,7 @@ import "../operations.css";
 const productCategories = ["ppe", "wound_care", "diagnostics", "medications", "consumables"] as const;
 const units = ["box", "unit", "pack", "vial"] as const;
 const emptyProductForm: InventoryProductCreate = { name: "", sku: "", category: "ppe", unit: "box", country: "US", expiry_date: null };
-const emptyInboundForm = { supply_id: "", quantity: "", vendor_name: "", clinic_id: "1" };
+const emptyInboundForm = { supply_id: "", quantity: "", vendor_name: "", clinic_id: "1", total_cost: "" };
 const emptyOutboundForm: { supply_id: string; quantity: string; consumption_type: "clinical_use" | "expiry_waste"; clinic_id: string } = { supply_id: "", quantity: "", consumption_type: "clinical_use", clinic_id: "1" };
 
 function pluralUnit(unit: InventoryProduct["unit"], quantity: number): string {
@@ -135,6 +135,7 @@ export default function InventoryPage() {
       await createInventoryInboundOrder({
         supply_id: Number(inboundForm.supply_id), quantity: Number(inboundForm.quantity),
         vendor_name: inboundForm.vendor_name.trim(), clinic_id: Number(inboundForm.clinic_id),
+        total_cost: Number(inboundForm.total_cost),
       });
       setInboundForm(emptyInboundForm);
     }, "Unable to record the delivery. Check the details and try again.");
@@ -188,6 +189,7 @@ export default function InventoryPage() {
               <label>Supply<select required value={inboundForm.supply_id} onChange={(event) => setInboundForm({ ...inboundForm, supply_id: event.target.value })}><option value="">Choose supply</option>{products.map((product) => <option key={product.id} value={product.id}>{product.name} · {product.sku}</option>)}</select></label>
               <label>Quantity<input required type="number" min="1" step="1" value={inboundForm.quantity} onChange={(event) => setInboundForm({ ...inboundForm, quantity: event.target.value })} /></label>
               <label>Vendor<input required minLength={1} value={inboundForm.vendor_name} onChange={(event) => setInboundForm({ ...inboundForm, vendor_name: event.target.value })} /></label>
+              <label>Total cost<input required type="number" min="0" step="0.01" value={inboundForm.total_cost} onChange={(event) => setInboundForm({ ...inboundForm, total_cost: event.target.value })} /></label>
               <label>Clinic ID<select value={inboundForm.clinic_id} onChange={(event) => setInboundForm({ ...inboundForm, clinic_id: event.target.value })}>{Array.from({ length: 12 }, (_, index) => index + 1).map((id) => <option key={id} value={id}>{id}</option>)}</select></label>
               <button className="button supplier-submit" type="submit" disabled={saving || products.length === 0}>Record delivery <span aria-hidden="true">→</span></button>
             </form>

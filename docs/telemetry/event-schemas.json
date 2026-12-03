@@ -26,7 +26,7 @@
       "pii": false,
       "properties": {
         "type": "object",
-        "required": ["clinic_id", "country", "product_id", "product_category", "quantity", "order_id", "vendor_id"],
+        "required": ["clinic_id", "country", "product_id", "product_category", "quantity", "order_id", "vendor_id", "total_cost"],
         "additionalProperties": false,
         "properties": {
           "clinic_id": { "type": "string", "minLength": 1 },
@@ -35,7 +35,8 @@
           "product_category": { "type": "string", "enum": ["medication", "ppe", "consumable", "equipment"] },
           "quantity": { "type": "integer", "minimum": 1 },
           "order_id": { "type": "string", "minLength": 1 },
-          "vendor_id": { "type": "string", "minLength": 1 }
+          "vendor_id": { "type": "string", "minLength": 1 },
+          "total_cost": { "type": "number", "minimum": 0 }
         }
       }
     },

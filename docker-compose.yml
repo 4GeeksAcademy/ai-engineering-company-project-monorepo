@@ -30,6 +30,9 @@ services:
       - "8000:8000"
     volumes:
       - ./services/api:/app/services/api
+      - ./services/reporting:/app/services/reporting:ro
+      - ./data/pipelines:/app/data/pipelines:ro
+      - ./data/eval:/app/data/eval
       - ./packages/incidents-analysis:/app/packages/incidents-analysis:ro
       - api-virtualenv:/app/services/api/.venv
       - tinydb-data:/app/services/api/data
