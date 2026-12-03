@@ -7,6 +7,7 @@ from sqlalchemy import func
 from sqlmodel import Session, select
 
 import database
+from cache import cache_get, cache_invalidate_prefix, cache_set
 from auth.dependencies import get_current_user
 from models import IncidentAuditEvent, ManagedIncident, utc_now
 from schemas import (
@@ -58,8 +59,10 @@ CATEGORIES: tuple[IncidentCategory, ...] = (
     "referral_issue",
     "other",
 )
-STATUSES: tuple[IncidentStatus, ...] = ("open", "in_progress", "resolved", "discarded")
+STATUSES: tuple[IncidentStatus, ...] = (
+    "open", "in_progress", "resolved", "discarded")
 BRANCHES: tuple[IncidentBranch, ...] = tuple(BRANCH_COUNTRIES)
+INCIDENT_SUMMARY_TTL_SECONDS = 30
 
 
 def _event_response(event: IncidentAuditEvent) -> IncidentAuditResponse:
@@ -81,12 +84,14 @@ def _date_filters(
     date_to: date | None,
 ):
     if date_from is not None and date_to is not None and date_from > date_to:
-        raise HTTPException(status_code=422, detail="date_from must not be after date_to")
+        raise HTTPException(
+            status_code=422, detail="date_from must not be after date_to")
     if date_from is not None:
         start = datetime.combine(date_from, time.min, tzinfo=timezone.utc)
         statement = statement.where(ManagedIncident.created_at >= start)
     if date_to is not None:
-        end = datetime.combine(date_to + timedelta(days=1), time.min, tzinfo=timezone.utc)
+        end = datetime.combine(date_to + timedelta(days=1),
+                               time.min, tzinfo=timezone.utc)
         statement = statement.where(ManagedIncident.created_at < end)
     return statement
 
@@ -121,6 +126,7 @@ def create_incident(
         session.flush()
     session.refresh(incident)
     session.refresh(event)
+    cache_invalidate_prefix("incidents:")
     return _incident_response(incident, [event])
 
 
@@ -128,7 +134,8 @@ def create_incident(
 def list_incidents(
     category: IncidentCategory | None = None,
     branch: IncidentBranch | None = None,
-    incident_status: IncidentStatus | None = Query(default=None, alias="status"),
+    incident_status: IncidentStatus | None = Query(
+        default=None, alias="status"),
     date_from: date | None = None,
     date_to: date | None = None,
     limit: int = Query(default=50, ge=1, le=100),
@@ -145,7 +152,8 @@ def list_incidents(
         statement = statement.where(ManagedIncident.status == incident_status)
     statement = _date_filters(statement, date_from, date_to)
     incidents = session.exec(
-        statement.order_by(ManagedIncident.created_at.desc(), ManagedIncident.id.desc())
+        statement.order_by(ManagedIncident.created_at.desc(),
+                           ManagedIncident.id.desc())
         .offset(offset)
         .limit(limit)
     ).all()
@@ -157,7 +165,8 @@ def list_incidents(
         .where(IncidentAuditEvent.incident_id.in_(incident_ids))
         .order_by(IncidentAuditEvent.created_at, IncidentAuditEvent.id)
     ).all()
-    events_by_incident: dict[int, list[IncidentAuditEvent]] = {incident_id: [] for incident_id in incident_ids}
+    events_by_incident: dict[int, list[IncidentAuditEvent]] = {
+        incident_id: [] for incident_id in incident_ids}
     for event in events:
         events_by_incident[event.incident_id].append(event)
     return [
@@ -197,11 +206,14 @@ def update_incident_status(
         if incident is None:
             raise HTTPException(status_code=404, detail="Incident not found")
         if payload.status not in VALID_TRANSITIONS.get(incident.status, set()):
-            raise HTTPException(status_code=409, detail="The requested incident status transition is not allowed")
+            raise HTTPException(
+                status_code=409, detail="The requested incident status transition is not allowed")
         if payload.status == "resolved" and not (payload.corrective_action or "").strip():
-            raise HTTPException(status_code=422, detail="Corrective action is required to resolve an incident")
+            raise HTTPException(
+                status_code=422, detail="Corrective action is required to resolve an incident")
         if payload.corrective_action is not None and payload.status != "resolved":
-            raise HTTPException(status_code=422, detail="Corrective action can only be recorded when resolving")
+            raise HTTPException(
+                status_code=422, detail="Corrective action can only be recorded when resolving")
         previous_status = incident.status
         incident.status = payload.status
         incident.updated_at = now
@@ -220,6 +232,7 @@ def update_incident_status(
         session.add(event)
         session.flush()
     session.refresh(incident)
+    cache_invalidate_prefix("incidents:")
     events = session.exec(
         select(IncidentAuditEvent)
         .where(IncidentAuditEvent.incident_id == incident_id)
@@ -235,6 +248,11 @@ def incident_summary(
     session: Session = Depends(database.get_db),
     _current_user: dict = Depends(get_current_user),
 ) -> IncidentSummaryResponse:
+    cache_key = f"incidents:summary:{date_from.isoformat() if date_from else '*'}:{date_to.isoformat() if date_to else '*'}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return cached
+
     base = _date_filters(select(ManagedIncident), date_from, date_to)
     count_statement = select(func.count()).select_from(ManagedIncident)
     count_statement = _date_filters(count_statement, date_from, date_to)
@@ -242,7 +260,8 @@ def incident_summary(
 
     by_status = {key: 0 for key in STATUSES}
     for key, count in session.exec(
-        select(ManagedIncident.status, func.count()).select_from(ManagedIncident)
+        select(ManagedIncident.status, func.count()
+               ).select_from(ManagedIncident)
         .where(ManagedIncident.id.in_(base.with_only_columns(ManagedIncident.id)))
         .group_by(ManagedIncident.status)
     ).all():
@@ -250,7 +269,8 @@ def incident_summary(
 
     by_category = {key: 0 for key in CATEGORIES}
     for key, count in session.exec(
-        select(ManagedIncident.category, func.count()).select_from(ManagedIncident)
+        select(ManagedIncident.category, func.count()
+               ).select_from(ManagedIncident)
         .where(ManagedIncident.id.in_(base.with_only_columns(ManagedIncident.id)))
         .group_by(ManagedIncident.category)
     ).all():
@@ -258,7 +278,8 @@ def incident_summary(
 
     by_branch = {key: 0 for key in BRANCHES}
     for key, count in session.exec(
-        select(ManagedIncident.branch, func.count()).select_from(ManagedIncident)
+        select(ManagedIncident.branch, func.count()
+               ).select_from(ManagedIncident)
         .where(ManagedIncident.id.in_(base.with_only_columns(ManagedIncident.id)))
         .group_by(ManagedIncident.branch)
     ).all():

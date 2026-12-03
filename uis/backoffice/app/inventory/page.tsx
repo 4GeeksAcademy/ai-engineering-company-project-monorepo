@@ -45,6 +45,10 @@ export default function InventoryPage() {
   const [stockError, setStockError] = useState("");
   const stockRequestId = useRef(0);
   const threshold = useMemo(() => lowStockThreshold(products), [products]);
+  const lowStockIds = useMemo(
+    () => new Set(products.filter((product) => product.current_stock <= threshold).map((product) => product.id)),
+    [products, threshold],
+  );
   const requestedQuantity = Number(outboundForm.quantity);
   const exceedsAvailableStock = Boolean(
     selectedOutboundProduct && Number.isInteger(requestedQuantity) && requestedQuantity > selectedOutboundProduct.current_stock,
@@ -160,7 +164,7 @@ export default function InventoryPage() {
           {error && <div className="inventory-error" role="alert">{error}{!loading && <button className="supplier-small-button" type="button" onClick={() => void loadInventory()}>Try again</button>}</div>}
           {loading ? <p className="supplier-empty" role="status">Loading live inventory…</p> : products.length === 0 ? <p className="supplier-empty">No supplies are registered yet. Use the form below to add the first catalogue item.</p> : (
             <div className="supplier-table-wrap"><table className="supplier-table inventory-table"><thead><tr><th>Medical supply</th><th>SKU</th><th>Category</th><th>Jurisdiction</th><th>Unit</th><th>Available stock</th></tr></thead><tbody>
-              {products.map((product) => { const low = product.current_stock <= threshold; return <tr key={product.id} className={low ? "inventory-low-stock" : ""}><td><strong>{product.name}</strong>{low && <small className="inventory-low-label">Low-stock advisory</small>}</td><td>{product.sku}</td><td>{product.category.replaceAll("_", " ")}</td><td>{product.country}</td><td>{product.unit}</td><td><strong>{product.current_stock}</strong> <span>{pluralUnit(product.unit, product.current_stock)}</span></td></tr>; })}
+              {products.map((product) => { const low = lowStockIds.has(product.id); return <tr key={product.id} className={low ? "inventory-low-stock" : ""}><td><strong>{product.name}</strong>{low && <small className="inventory-low-label">Low-stock advisory</small>}</td><td>{product.sku}</td><td>{product.category.replaceAll("_", " ")}</td><td>{product.country}</td><td>{product.unit}</td><td><strong>{product.current_stock}</strong> <span>{pluralUnit(product.unit, product.current_stock)}</span></td></tr>; })}
             </tbody></table></div>
           )}
         </section>

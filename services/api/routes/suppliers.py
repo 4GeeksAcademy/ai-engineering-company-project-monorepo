@@ -9,9 +9,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from auth.dependencies import get_current_user
 import database
+from cache import cache_get, cache_invalidate_prefix, cache_set
 from models import SupplierCreate, SupplierRateUpdate, SupplierResponse, SupplierStatusUpdate, utc_now
 
-router = APIRouter(prefix="/suppliers", tags=["suppliers"], dependencies=[Depends(get_current_user)])
+router = APIRouter(prefix="/suppliers",
+                   tags=["suppliers"], dependencies=[Depends(get_current_user)])
+SUPPLIERS_TTL_SECONDS = 30
 
 
 def serialize(record: dict[str, Any]) -> SupplierResponse:
@@ -27,7 +30,9 @@ def require_supplier(supplier_id: int) -> dict[str, Any]:
 
 @router.post("", response_model=SupplierResponse, status_code=status.HTTP_201_CREATED)
 def create_supplier(payload: SupplierCreate) -> SupplierResponse:
-    record = database.insert_supplier({**payload.model_dump(), "updated_at": utc_now().isoformat()})
+    record = database.insert_supplier(
+        {**payload.model_dump(), "updated_at": utc_now().isoformat()})
+    cache_invalidate_prefix("suppliers:")
     return serialize(record)
 
 
@@ -36,7 +41,14 @@ def get_suppliers(
     country: str | None = Query(default=None),
     category: str | None = Query(default=None),
 ) -> list[SupplierResponse]:
-    return [serialize(record) for record in database.list_suppliers(country=country, category=category)]
+    cache_key = f"suppliers:list:{country or '*'}:{category or '*'}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return cached
+    result = [serialize(record) for record in database.list_suppliers(
+        country=country, category=category)]
+    cache_set(cache_key, result, SUPPLIERS_TTL_SECONDS)
+    return result
 
 
 @router.get("/{supplier_id}", response_model=SupplierResponse)
@@ -49,8 +61,10 @@ def update_rate(supplier_id: int, payload: SupplierRateUpdate) -> SupplierRespon
     require_supplier(supplier_id)
     updated = database.update_supplier(
         supplier_id,
-        {"monthly_rate": payload.monthly_rate, "updated_at": utc_now().isoformat()},
+        {"monthly_rate": payload.monthly_rate,
+            "updated_at": utc_now().isoformat()},
     )
+    cache_invalidate_prefix("suppliers:")
     return serialize(updated)  # type: ignore[arg-type]
 
 
@@ -59,6 +73,7 @@ def update_status(supplier_id: int, payload: SupplierStatusUpdate) -> SupplierRe
     updated = database.update_supplier(supplier_id, {"status": payload.status})
     if updated is None:
         raise HTTPException(status_code=404, detail="Supplier not found")
+    cache_invalidate_prefix("suppliers:")
     return serialize(updated)
 
 
@@ -66,4 +81,5 @@ def update_status(supplier_id: int, payload: SupplierStatusUpdate) -> SupplierRe
 def remove_supplier(supplier_id: int) -> Response:
     if not database.delete_supplier(supplier_id):
         raise HTTPException(status_code=404, detail="Supplier not found")
+    cache_invalidate_prefix("suppliers:")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
