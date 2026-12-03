@@ -10,6 +10,8 @@ from sqlmodel import Session, SQLModel, select
 from main import app
 import pytest
 
+from cache import cache_clear
+
 
 @pytest.fixture
 def telemetry_client(client):
@@ -155,6 +157,78 @@ def test_telemetry_rejects_sensitive_property_keys(telemetry_client):
                            json={"events": [event]})
     assert response.status_code == 200
     assert response.json() == {"received": 1, "stored": 0, "rejected": 1}
+
+
+def test_telemetry_report_returns_operational_metrics_and_period(telemetry_client):
+    client, _engine = telemetry_client
+    cache_clear()
+    latency = telemetry_event()
+    latency["eventId"] = "550e8400-e29b-41d4-a716-446655440010"
+    latency["event_type"] = "api_latency_recorded"
+    latency["properties"] = {
+        "route_category": "inventory",
+        "duration_ms": 125,
+        "status_code": 200,
+    }
+    failed = telemetry_event()
+    failed["eventId"] = "550e8400-e29b-41d4-a716-446655440011"
+    failed["event_type"] = "login_failed"
+    failed["properties"] = {"reason": "invalid_credentials"}
+    assert client.post("/telemetry/events", json={"events": [latency, failed]}).status_code == 200
+
+    response = client.get(
+        "/telemetry/report",
+        params={
+            "start_date": "2026-12-03T00:00:00Z",
+            "end_date": "2026-12-04T00:00:00Z",
+        },
+    )
+    assert response.status_code == 200
+    report = response.json()
+    assert report["period"] == {
+        "from": "2026-12-03T00:00:00Z",
+        "to": "2026-12-04T00:00:00Z",
+    }
+    assert set(report["metrics"]) == {
+        "events_per_day",
+        "error_rate_by_type",
+        "latency_by_day",
+    }
+
+
+def test_telemetry_report_caches_identical_period(monkeypatch, telemetry_client):
+    client, _engine = telemetry_client
+    cache_clear()
+    calls = {"count": 0}
+
+    import routes.telemetry as telemetry_routes
+
+    original = telemetry_routes._build_telemetry_report
+
+    def counted(session, start_date, end_date):
+        calls["count"] += 1
+        return original(session, start_date, end_date)
+
+    monkeypatch.setattr(telemetry_routes, "_build_telemetry_report", counted)
+    params = {
+        "start_date": "2026-12-03T00:00:00Z",
+        "end_date": "2026-12-04T00:00:00Z",
+    }
+    assert client.get("/telemetry/report", params=params).status_code == 200
+    assert client.get("/telemetry/report", params=params).status_code == 200
+    assert calls["count"] == 1
+
+
+def test_telemetry_report_rejects_invalid_period(telemetry_client):
+    client, _engine = telemetry_client
+    response = client.get(
+        "/telemetry/report",
+        params={
+            "start_date": "2026-12-04T00:00:00Z",
+            "end_date": "2026-12-03T00:00:00Z",
+        },
+    )
+    assert response.status_code == 422
 
 
 def test_telemetry_rejects_empty_or_oversized_batch(telemetry_client):

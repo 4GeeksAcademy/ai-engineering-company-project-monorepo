@@ -49,6 +49,26 @@ Supply records include an optional ISO-8601 expiry date. `GET /inventory/expiry-
 
 `POST /inventory/products/{supply_id}/direct-stock-edit` rejects direct stock mutation and emits `direct_stock_edit_rejected`. It does not change stock or create an inventory movement.
 
+## Report Pipeline
+
+`services/telemetry/analysis.py` contains three independent Pandas metric functions:
+
+- `event_volume_by_day` answers where event volume concentrates by UTC day and event type.
+- `error_rate_by_type` answers which event types contribute failed or rejected activity by UTC day.
+- `latency_by_day` answers how average and p95 API latency change by UTC day.
+
+Each function applies SQL timestamp and event-type filters, converts timestamps with `pd.to_datetime(..., utc=True)`, performs Pandas grouping/aggregation, and returns JSON-ready records.
+
+`GET /telemetry/report` resolves an inclusive-start/exclusive-end UTC period once. It defaults to the preceding seven days, validates explicit ranges, and caches identical reports for 60 seconds in-process. The backoffice view at `/telemetry` displays the period and all three metric tables.
+
+## Report Validation
+
+- Live Supabase telemetry table: 27 rows across operational and technical event types.
+- Live mixed batch: `received: 20`, `stored: 20`, `rejected: 0` for the report milestone seed.
+- Live `GET /telemetry/report`: returned period metadata and all three metric groups.
+- API suite: 77 passed, 1 opt-in PostgreSQL test skipped in the non-PostgreSQL run.
+- Backoffice lint and production build: passed.
+
 ## Submission Verification
 
 Run:
