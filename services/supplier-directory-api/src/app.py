@@ -10,9 +10,11 @@ Usage:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from src.common.exceptions import AppError, NotFoundError, ValidationError
 from src.common.settings import settings
@@ -48,15 +50,9 @@ app.include_router(suppliers_router)
 
 @app.get("/", tags=["system"])
 def root():
-    """Welcome landing page for the Supplier Directory API."""
-    return {
-        "service": "HealthCore — Supplier Directory API",
-        "version": settings.api_version,
-        "docs": "/docs",
-        "redoc": "/redoc",
-        "openapi": "/openapi.json",
-        "health": "/health",
-    }
+    """Serve the supplier directory UI at the service root."""
+    dashboard = Path(__file__).parent / "suppliers" / "dashboard.html"
+    return FileResponse(dashboard, media_type="text/html")
 
 
 @app.get("/health", tags=["system"])

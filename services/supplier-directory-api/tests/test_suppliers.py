@@ -79,9 +79,9 @@ class TestHealthCheck:
     def test_root(self):
         response = client.get("/")
         assert response.status_code == 200
-        data = response.json()
-        assert "Supplier Directory" in data["service"]
-        assert "version" in data
+        assert "text/html" in response.headers["content-type"]
+        assert "Supplier Directory" in response.text
+        assert 'fetch("/suppliers")' in response.text
 
     def test_health(self):
         response = client.get("/health")
