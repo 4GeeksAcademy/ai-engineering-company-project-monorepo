@@ -22,6 +22,18 @@ uv run uvicorn src.app:app --reload --port 8002
 open http://localhost:8002/docs
 ```
 
+## Backoffice integration
+
+The Next.js backoffice serves the management dashboard at
+`/supplier-directory.html` and proxies `/suppliers/*` to this API. Start the
+supplier service on port 8002 and the Incident API on port 8001, then run the
+backoffice from `uis/backoffice` with `npm run dev`. Override the API targets
+with `SUPPLIER_API_PROXY_TARGET` and `INCIDENT_API_PROXY_TARGET` when the
+services run elsewhere. The older `API_PROXY_TARGET` remains supported for the
+Incident API. With both APIs and the backoffice running, execute
+`node scripts/e2e-smoke.mjs` from the repository root to verify dashboard
+loading and incident/supplier API flows through the backoffice proxy.
+
 To use pip rather than uv, install with `pip install -r requirements.txt`.
 
 Run these commands from `services/supplier-directory-api`. Supplier records are
@@ -32,16 +44,16 @@ should not be committed as application source or treated as production backup.
 
 ## Endpoints
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/` | Supplier directory web interface |
-| `GET` | `/health` | Health check |
-| `GET` | `/suppliers` | List suppliers (filters: `?country=`, `?category=`, `?status=`) |
-| `POST` | `/suppliers` | Register a new supplier |
-| `GET` | `/suppliers/{id}` | Get supplier detail |
-| `PATCH` | `/suppliers/{id}` | Update supplier fields |
-| `POST` | `/suppliers/{id}/activate` | Activate a supplier |
-| `POST` | `/suppliers/{id}/suspend` | Suspend a supplier |
+| Method  | Path                       | Description                                                     |
+| ------- | -------------------------- | --------------------------------------------------------------- |
+| `GET`   | `/`                        | Supplier directory web interface                                |
+| `GET`   | `/health`                  | Health check                                                    |
+| `GET`   | `/suppliers`               | List suppliers (filters: `?country=`, `?category=`, `?status=`) |
+| `POST`  | `/suppliers`               | Register a new supplier                                         |
+| `GET`   | `/suppliers/{id}`          | Get supplier detail                                             |
+| `PATCH` | `/suppliers/{id}`          | Update supplier fields                                          |
+| `POST`  | `/suppliers/{id}/activate` | Activate a supplier                                             |
+| `POST`  | `/suppliers/{id}/suspend`  | Suspend a supplier                                              |
 
 ## Business Rules
 
@@ -53,6 +65,7 @@ should not be committed as application source or treated as production backup.
 ## Seed Data
 
 15 suppliers in the initial seed dataset:
+
 - 9 US suppliers (McKesson, Quest Diagnostics, Epic Systems, Availity, Twilio, AWS Healthcare, Workday, ServiceMaster Clean, Healthstream LMS)
 - 6 UK suppliers (NHS Supply Chain, Synnovis UK, EMIS Health, Microsoft Azure UK, Sage Payroll UK, Nuffield Health Supplies)
 
@@ -67,6 +80,7 @@ pytest tests/ -v
 ```
 
 Tests cover:
+
 - Health check & metadata
 - CRUD operations (create, list, get, update)
 - Business rule validation (currency/country, categories, statuses)

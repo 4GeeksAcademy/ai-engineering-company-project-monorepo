@@ -1,6 +1,6 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-02
+> **Last updated:** 2026-12-03
 
 > **This update:** Milestone 9 — Supplier Directory API improvements: persistent TinyDB storage, isolated tests, dashboard management controls, and input-validation hardening.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
@@ -52,6 +52,7 @@
 - [x] **Dashboard management controls** — Create suppliers, filter by category, edit monthly rates, and activate/suspend records; supports an optional API base URL for cross-origin hosting.
 - [x] **Test isolation and validation hardening** — Tests use temporary TinyDB storage without changing the developer database; impossible dates, empty categories, and blank update names are rejected.
 - [x] **Verification** — Supplier API test suite passes (51 tests); dashboard JavaScript parses; monorepo tests pass (31 tests) and root TypeScript typecheck passes. Existing supplier database checksum is unchanged.
+- [x] **Backoffice integration and end-to-end smoke coverage** — Backoffice navigation now exposes the supplier dashboard, Next.js proxies Incident and Supplier API routes via configurable targets, and `scripts/e2e-smoke.mjs` exercises dashboard access, incident sample, and supplier list/create/update/suspend/activate.
 - [x] **PR #5 merged** — Squashed and merged into `main`, branch deleted.
 
 ---
@@ -96,3 +97,4 @@
 | 2026-11-27 | Created `healthcore-BRIEFING.en.md` at repo root from pasted HealthCore briefing content | Full HealthCore company briefing with all departments, challenges, leadership, and "Why Choose HealthCore" — replaces dependency on generic template placeholder; memory bank updated to reference it as canonical source                |
 | 2026-12-02 | Added root pytest configuration and committed dashboard screenshot assets                | `pytest.ini` makes shared `packages` imports reliable when tests run from the monorepo root. Screenshot assets document the Incident File Analyzer dashboard under `screenshots/company_screenshots/`.                                   |
 | 2026-12-02 | Implemented `services/supplier-directory-api/` — Supplier Directory API                  | Lightweight FastAPI service for centralised supplier registry. 7 endpoints, 15 seed suppliers, 46 tests. Business rules: currency/country validation, rate audit trail, suspension over deletion. PR #5 squashed and merged into `main`. |
+| 2026-12-03 | Integrated backoffice routes for Incident and Supplier APIs                              | Unified navigation and configurable Next.js proxies let the backoffice reach both independent services; added a repeatable smoke flow in `scripts/e2e-smoke.mjs`.                                                                        |
