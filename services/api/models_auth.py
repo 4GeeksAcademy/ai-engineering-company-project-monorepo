@@ -64,6 +64,18 @@ class UserResponse(BaseModel):
     created_at: datetime
 
 
+class UserPublic(BaseModel):
+    id: int
+    role: Role
+
+
+class UserListItem(BaseModel):
+    id: int
+    is_active: bool
+    role: Role
+    created_at: datetime
+
+
 class ProfileUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

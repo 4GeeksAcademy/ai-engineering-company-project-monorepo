@@ -12,6 +12,8 @@ from auth.security import hash_password
 from models_auth import (
     ProfileResponse,
     ProfileUpdate,
+    UserListItem,
+    UserPublic,
     UserRegistration,
     UserResponse,
     UserUpdate,
@@ -19,6 +21,14 @@ from models_auth import (
 
 users_router = APIRouter(prefix="/users", tags=["users"])
 profiles_router = APIRouter(prefix="/profiles", tags=["profiles"])
+
+
+def _user_public(user: dict) -> UserPublic:
+    return UserPublic.model_validate(user)
+
+
+def _user_list_item(user: dict) -> UserListItem:
+    return UserListItem.model_validate(user)
 
 
 def _user_response(user: dict) -> UserResponse:
@@ -36,8 +46,8 @@ def _require_user(user_id: int) -> dict:
     return user
 
 
-@users_router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def register_user(payload: UserRegistration) -> UserResponse:
+@users_router.post("", response_model=UserPublic, status_code=status.HTTP_201_CREATED)
+def register_user(payload: UserRegistration) -> UserPublic:
     normalized_email = str(payload.email).strip().lower()
     if database.get_user_by_email(normalized_email) is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email is already registered")
@@ -54,29 +64,29 @@ def register_user(payload: UserRegistration) -> UserResponse:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email is already registered") from exc
     if any(value is not None for value in profile_values.values()):
         database.create_profile({"user_id": user["id"], **profile_values})
-    return _user_response(user)
+    return _user_public(user)
 
 
-@users_router.get("", response_model=list[UserResponse])
-def list_users(current_user: dict = Depends(get_current_user)) -> list[UserResponse]:
+@users_router.get("", response_model=list[UserListItem])
+def list_users(current_user: dict = Depends(get_current_user)) -> list[UserListItem]:
     if current_user.get("role") != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins may list users")
     del current_user
-    return [_user_response(user) for user in database.list_users()]
+    return [_user_list_item(user) for user in database.list_users()]
 
 
-@users_router.get("/{user_id}", response_model=UserResponse)
-def get_user(user_id: int, current_user: dict = Depends(get_current_user)) -> UserResponse:
+@users_router.get("/{user_id}", response_model=UserListItem)
+def get_user(user_id: int, current_user: dict = Depends(get_current_user)) -> UserListItem:
     require_self_or_admin(user_id, current_user)
-    return _user_response(_require_user(user_id))
+    return _user_list_item(_require_user(user_id))
 
 
-@users_router.put("/{user_id}", response_model=UserResponse)
+@users_router.put("/{user_id}", response_model=UserListItem)
 def update_user(
     user_id: int,
     payload: UserUpdate,
     current_user: dict = Depends(get_current_user),
-) -> UserResponse:
+) -> UserListItem:
     require_self_or_admin(user_id, current_user)
     changes = payload.model_dump(exclude_unset=True)
     if "role" in changes and changes["role"] is None:
@@ -112,10 +122,10 @@ def update_user(
     if not changes:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="At least one mutable field must be updated")
     updated = database.update_user(user_id, changes)
-    return _user_response(updated or target)
+    return _user_list_item(updated or target)
 
 
-@users_router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+@users_router.delete("/{user_id}", response_model=None, status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_id: int, current_user: dict = Depends(get_current_user)) -> Response:
     require_self_or_admin(user_id, current_user)
     _require_user(user_id)
