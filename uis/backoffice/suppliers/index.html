@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supplier Directory | TrackFlow Backoffice</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="./directory.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/backoffice/">
+        <span class="brand-mark" aria-hidden="true">TF</span> TrackFlow <span class="brand-area">Backoffice</span>
+      </a>
+      <nav aria-label="Backoffice menu"><a href="./" aria-current="page">Supplier Directory</a></nav>
+    </div>
+  </header>
+  <main class="shell main">
+    <div class="page-heading">
+      <div>
+        <h1>Supplier Directory</h1>
+        <p>Manage procurement suppliers in the USA and Spain.</p>
+      </div>
+      <button type="button" class="primary" id="open-create">Add supplier</button>
+    </div>
+    <section class="panel" aria-labelledby="suppliers-heading">
+      <div class="toolbar">
+        <div>
+          <h2 id="suppliers-heading">Suppliers</h2>
+          <div id="supplier-count" class="muted" role="status">Loading suppliers…</div>
+        </div>
+        <div class="filters" aria-label="Supplier filters" role="group">
+          <label>Country
+            <select id="country-filter">
+              <option value="">All countries</option>
+              <option value="USA">USA</option>
+              <option value="Spain">Spain</option>
+            </select>
+          </label>
+          <label>Category
+            <select id="category-filter"><option value="">All categories</option></select>
+          </label>
+        </div>
+      </div>
+      <p id="directory-error" class="notice error" role="alert" hidden></p>
+      <p id="confirmation" class="notice success" role="status" hidden></p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Supplier results">
+        <table>
+          <thead><tr>
+            <th scope="col">Supplier</th><th scope="col">Country</th><th scope="col">Categories</th>
+            <th scope="col">Rate per shipment</th><th scope="col">Status</th><th scope="col">Actions</th>
+          </tr></thead>
+          <tbody id="supplier-rows"></tbody>
+        </table>
+      </div>
+      <p id="empty-state" class="notice muted" hidden>No suppliers match these filters.</p>
+    </section>
+  </main>
+
+  <dialog id="create-dialog" aria-labelledby="create-title">
+    <form id="create-form">
+      <h2 id="create-title">Register supplier</h2>
+      <p id="create-error" class="form-error error" role="alert" hidden></p>
+      <div class="form-grid">
+        <label class="wide">Supplier name <input name="name" required autofocus></label>
+        <label>Country
+          <select name="country" required>
+            <option value="">Select country</option><option value="USA">USA</option><option value="Spain">Spain</option>
+          </select>
+        </label>
+        <label>Currency <input name="currency" readonly placeholder="Set by country"></label>
+        <fieldset id="create-categories" class="wide"><legend>Categories <small>(select at least one)</small></legend></fieldset>
+        <label>Rate per shipment <input type="number" step="any" name="rate_per_shipment" required></label>
+        <label>Status
+          <select name="status" required><option value="active">Active</option><option value="suspended">Suspended</option></select>
+        </label>
+        <label>Service zone <small>(optional)</small> <input name="service_zone"></label>
+        <label>Contact email <small>(optional)</small> <input name="contact_email" type="email"></label>
+        <label class="wide">Notes <small>(optional)</small> <textarea name="notes" rows="2"></textarea></label>
+      </div>
+      <div class="form-actions">
+        <button type="button" data-close>Cancel</button><button class="primary" type="submit">Register supplier</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rate-dialog" aria-labelledby="rate-title">
+    <form id="rate-form">
+      <h2 id="rate-title">Edit rate</h2>
+      <p id="rate-supplier" class="muted"></p>
+      <p id="rate-error" class="form-error error" role="alert" hidden></p>
+      <label>Rate per shipment
+        <input type="number" step="any" name="rate_per_shipment" required autofocus>
+      </label>
+      <div class="form-actions">
+        <button type="button" data-close>Cancel</button><button class="primary" type="submit">Save rate</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
