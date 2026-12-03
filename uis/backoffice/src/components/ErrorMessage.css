@@ -1,0 +1,63 @@
+.error-message {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  max-width: 400px;
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  gap: 1rem;
+  animation: slideIn 0.3s ease;
+  z-index: 1000;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.error-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  background-color: #f5c6cb;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #721c24;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.error-content {
+  flex: 1;
+  color: #721c24;
+}
+
+.error-title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.error-text {
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+
+@media (max-width: 480px) {
+  .error-message {
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+}

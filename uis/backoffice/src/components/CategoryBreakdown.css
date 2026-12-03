@@ -1,0 +1,92 @@
+.breakdown-card {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.breakdown-card h3 {
+  color: #2c3e50;
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.breakdown-row:hover {
+  background-color: #f0f0f0;
+}
+
+.row-info {
+  min-width: 150px;
+  flex-shrink: 0;
+}
+
+.row-label {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.row-count {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.row-percentage {
+  min-width: 50px;
+  text-align: right;
+  font-weight: 600;
+  color: #667eea;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.row-bar {
+  flex: 1;
+  height: 24px;
+  background-color: #e8e8e8;
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 100px;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  transition: width 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  .breakdown-row {
+    flex-wrap: wrap;
+  }
+
+  .row-bar {
+    min-width: 60px;
+  }
+}
