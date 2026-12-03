@@ -2,6 +2,7 @@ from services.reporting.routes import router as reporting_router
 from services.routers.inventory import router as inventory_router
 import logging
 import os
+from time import perf_counter
 from contextlib import asynccontextmanager
 
 from pydantic import BaseModel
@@ -20,15 +21,18 @@ from services.api.routes.suppliers import router as suppliers_router
 from services.api.routes.incidents import router as incidents_router
 
 from services.api.routes.telemetry import router as telemetry_router
+from services.product_cache import product_cache
 
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    product_cache.clear()
     if os.getenv('DATABASE_URL'):
         create_db_and_tables()
     yield
+    product_cache.clear()
     database.close_db()
 
 
@@ -36,6 +40,15 @@ app = FastAPI(
     title="Brasaland API - Gestor de Incidencias",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def add_timing_header(request: Request, call_next):
+    started = perf_counter()
+    response = await call_next(request)
+    duration_ms = (perf_counter() - started) * 1000
+    response.headers["Server-Timing"] = f"app;dur={duration_ms:.3f}"
+    return response
 
 
 @app.exception_handler(RequestValidationError)

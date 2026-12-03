@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { fetchSuppliers, SupplierApiError } from "./api";
 import SupplierCard from "./SupplierCard";
-import SupplierForm from "./SupplierForm";
 import styles from "./suppliers.module.css";
 import {
   CATEGORIES,
@@ -16,6 +16,10 @@ import {
   type Supplier,
   type SupplierStatus,
 } from "./types";
+
+const SupplierForm = dynamic(() => import("./SupplierForm"), {
+  loading: () => <p>Cargando formulario...</p>,
+});
 
 export default function SuppliersPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);

@@ -18,6 +18,7 @@ from services.database import get_db
 from services.models import Ingredient, IngredientEntry, IngredientExit, IngredientPriceRecord
 from services.schemas import IngredientCreate, IngredientResponse
 from services.api.auth.security import get_current_user
+from services.product_cache import product_cache
 
 router = APIRouter(prefix="/inventory",
                    tags=["inventory"], dependencies=[Depends(get_current_user)])
@@ -48,7 +49,15 @@ def ingredient_response(db: Session, ingredient: Ingredient):
 def list_products(
     country: Literal["CO", "US"] | None = None,
     db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
 ):
+    return product_cache.get_or_load(
+        ("list", current_user["id"], country),
+        lambda: load_products(db, country),
+    )
+
+
+def load_products(db: Session, country: str | None):
     query = select(Ingredient)
     if country:
         query = query.where(Ingredient.country == country)
@@ -77,7 +86,18 @@ def list_products(
 
 
 @router.get("/products/{id}", response_model=IngredientResponse)
-def get_product(id: int, db: Session = Depends(get_db)):
+def get_product(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    return product_cache.get_or_load(
+        ("detail", current_user["id"], id),
+        lambda: load_product(db, id),
+    )
+
+
+def load_product(db: Session, id: int):
     ingredient = db.get(Ingredient, id)
 
     if ingredient is None:
@@ -96,7 +116,9 @@ def create_product(
     db.add(ingredient)
 
     try:
-        db.commit()
+        with product_cache.lock:
+            db.commit()
+            product_cache.clear()
         db.refresh(ingredient)
     except IntegrityError:
         db.rollback()
@@ -258,7 +280,9 @@ def create_inbound(
             currency="COP" if ingredient.country == "CO" else "USD",
         ))
 
-    db.commit()
+    with product_cache.lock:
+        db.commit()
+        product_cache.clear()
     db.refresh(entry)
     return IngredientEntryResponse(
         **entry.model_dump(),
@@ -326,7 +350,9 @@ def create_outbound(
         user_uuid=get_user_uuid(user),
     )
     db.add(exit_record)
-    db.commit()
+    with product_cache.lock:
+        db.commit()
+        product_cache.clear()
     db.refresh(exit_record)
     return IngredientExitResponse(
         **exit_record.model_dump(),

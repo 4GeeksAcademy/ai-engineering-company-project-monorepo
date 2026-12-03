@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import dynamic from "next/dynamic";
 import IncidentForm from "./IncidentForm";
 import {
   fetchIncidents,
@@ -20,6 +21,10 @@ import {
   type IncidentStatus,
   type IncidentSummary,
 } from "./types";
+
+const IncidentMetrics = dynamic(() => import("./IncidentMetrics"), {
+  loading: () => <p>Cargando estadísticas...</p>,
+});
 
 const panelStyle: CSSProperties = {
   background: "white",
@@ -44,35 +49,6 @@ const transitions: Record<IncidentStatus, IncidentStatus[]> = {
   resolved: [],
   discarded: [],
 };
-
-function MetricCard({
-  title,
-  items,
-}: {
-  title: string;
-  items: { label: string; count: number }[];
-}) {
-  return (
-    <div style={panelStyle}>
-      <h3>{title}</h3>
-      {items.map((item) => (
-        <div
-          key={item.label}
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: 12,
-            padding: "5px 0",
-            borderBottom: "1px solid #eee",
-          }}
-        >
-          <span>{item.label}</span>
-          <strong>{item.count}</strong>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function IncidentsPage() {
   const [incidents, setIncidents] = useState<Incident[]>([]);
@@ -224,39 +200,6 @@ export default function IncidentsPage() {
     }
   }
 
-  const metricGroups = summary
-    ? [
-        {
-          title: "Por estado",
-          items: Object.entries(STATUSES).map(([key, label]) => ({
-            label,
-            count: summary.by_status[key as IncidentStatus] ?? 0,
-          })),
-        },
-        {
-          title: "Por categoría",
-          items: Object.entries(CATEGORIES).map(([key, label]) => ({
-            label,
-            count: summary.by_category[key as IncidentCategory] ?? 0,
-          })),
-        },
-        {
-          title: "Por origen",
-          items: Object.entries(ORIGINS).map(([key, label]) => ({
-            label,
-            count: summary.by_origin[key as IncidentOrigin] ?? 0,
-          })),
-        },
-        {
-          title: "Por sede",
-          items: Object.entries(BRANCHES).map(([key, label]) => ({
-            label,
-            count: summary.by_branch[key as IncidentBranch] ?? 0,
-          })),
-        },
-      ]
-    : [];
-
   return (
     <main
       style={{
@@ -307,28 +250,7 @@ export default function IncidentsPage() {
         )}
 
         {!summaryLoading && !summaryError && summary && (
-          <>
-            <h2 style={{ fontSize: 32 }}>
-              {summary.total} incidencias registradas
-            </h2>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns:
-                  "repeat(auto-fit, minmax(230px, 1fr))",
-                gap: 16,
-              }}
-            >
-              {metricGroups.map((group) => (
-                <MetricCard
-                  key={group.title}
-                  title={group.title}
-                  items={group.items}
-                />
-              ))}
-            </div>
-          </>
+          <IncidentMetrics summary={summary} />
         )}
       </section>
 
