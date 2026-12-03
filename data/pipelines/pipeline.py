@@ -156,6 +156,12 @@ def transform_clinic_month_task(
     window_end: datetime,
     source_event_count: int,
 ) -> list[dict[str, Any]]:
+    if not isinstance(rows, list):
+        raise TypeError("rows must be a list of telemetry event dictionaries")
+    if not isinstance(window_start, (date, datetime)) or not isinstance(window_end, (date, datetime)):
+        raise TypeError("window_start and window_end must be dates or datetimes")
+    if any(not isinstance(row, dict) for row in rows):
+        raise TypeError("every telemetry event must be a dictionary")
     if not rows:
         return []
 
@@ -291,6 +297,48 @@ def finalize_reporting_run_task(
     engine.dispose()
 
 
+@flow(name="extract-monthly-clinic-supply-telemetry")
+def extract_monthly_clinic_supply_telemetry_subflow(
+    window_start: datetime,
+    window_end: datetime,
+) -> list[dict[str, Any]]:
+    """Extract only the four mandatory supply telemetry event types."""
+    return extract_telemetry_events_task(window_start, window_end)
+
+
+@flow(name="transform-monthly-clinic-supply-kpis")
+def transform_monthly_clinic_supply_kpis_subflow(
+    rows: list[dict[str, Any]],
+    window_start: datetime,
+    window_end: datetime,
+) -> list[dict[str, Any]]:
+    """Transform source events into clinic-month supply KPI rows."""
+    return transform_clinic_month_task(
+        rows,
+        window_start,
+        window_end,
+        source_event_count=len(rows),
+    )
+
+
+@flow(name="load-monthly-clinic-supply-rollup")
+def load_monthly_clinic_supply_rollup_subflow(
+    run_id: str,
+    rows: list[dict[str, Any]],
+) -> int:
+    """Load the recomputed clinic-month KPI rollup transactionally."""
+    return load_clinic_month_rollup_task(run_id, rows)
+
+
+@flow(name="save-monthly-clinic-supply-evaluation")
+def save_monthly_clinic_supply_evaluation_subflow(
+    run_id: str,
+    rows: list[dict[str, Any]],
+) -> State:
+    """Write the optional evaluation snapshot without blocking the main run."""
+    return write_optional_eval_snapshot_task(run_id, rows, return_state=True)
+
+
 @flow(name="monthly-clinic-supply-performance")
 def monthly_clinic_supply_performance_flow(
     month_start: date | str | None = None,
@@ -308,24 +356,22 @@ def monthly_clinic_supply_performance_flow(
     run_id = str(uuid.uuid4())
 
     register_reporting_run_task(run_id, window_start, window_end, trigger_type)
-    rows = extract_telemetry_events_task(window_start, window_end)
+    rows = extract_monthly_clinic_supply_telemetry_subflow(window_start, window_end)
     deduplicated_count = len({row.get("tags", {}).get("eventId")
-                             for row in rows if isinstance(row.get("tags"), dict)})
-    transformed = transform_clinic_month_task(
+                               for row in rows if isinstance(row.get("tags"), dict)})
+    transformed = transform_monthly_clinic_supply_kpis_subflow(
         rows,
         window_start,
         window_end,
-        source_event_count=len(rows),
     )
 
-    optional_state: State = write_optional_eval_snapshot_task(
+    optional_state: State = save_monthly_clinic_supply_evaluation_subflow(
         run_id,
         transformed,
-        return_state=True,
     )
 
     try:
-        rows_loaded = load_clinic_month_rollup_task(run_id, transformed)
+        rows_loaded = load_monthly_clinic_supply_rollup_subflow(run_id, transformed)
     except Exception as exc:
         finalize_reporting_run_task(
             run_id,
