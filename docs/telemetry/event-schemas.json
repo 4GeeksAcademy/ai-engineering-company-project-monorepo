@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HealthCore Telemetry Event Contracts",
+  "eventEnvelope": {
+    "type": "object",
+    "required": ["eventId", "timestamp", "sessionId", "userId", "event_type", "schemaVersion", "requestId", "properties"],
+    "additionalProperties": false,
+    "properties": {
+      "eventId": { "type": "string", "format": "uuid" },
+      "timestamp": { "type": "string", "format": "date-time" },
+      "sessionId": { "type": "string", "minLength": 1 },
+      "userId": { "type": "string", "minLength": 1, "description": "Pseudonymous authenticated operator UUID" },
+      "event_type": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$" },
+      "schemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+      "requestId": { "type": "string", "minLength": 1 },
+      "properties": { "type": "object", "additionalProperties": false }
+    }
+  },
+  "events": {
+    "inbound_order_created": {
+      "classification": "mandatory",
+      "category": "business/inventory",
+      "delivery": "batch",
+      "hypothesis": "We need to know purchasing volume and vendor mix by clinic and country.",
+      "decision": "Consolidate purchasing and negotiate better vendor terms.",
+      "pii": false,
+      "properties": {
+        "type": "object",
+        "required": ["clinic_id", "country", "product_id", "product_category", "quantity", "order_id", "vendor_id"],
+        "additionalProperties": false,
+        "properties": {
+          "clinic_id": { "type": "string", "minLength": 1 },
+          "country": { "type": "string", "enum": ["US", "UK"] },
+          "product_id": { "type": "string", "minLength": 1 },
+          "product_category": { "type": "string", "enum": ["medication", "ppe", "consumable", "equipment"] },
+          "quantity": { "type": "integer", "minimum": 1 },
+          "order_id": { "type": "string", "minLength": 1 },
+          "vendor_id": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "outbound_order_created": {
+      "classification": "mandatory",
+      "category": "business/inventory",
+      "delivery": "stream_or_batch",
+      "hypothesis": "We need to know supply consumption by clinic and department.",
+      "decision": "Adjust replenishment of critical supplies per clinic.",
+      "pii": false,
+      "properties": {
+        "type": "object",
+        "required": ["clinic_id", "country", "product_id", "product_category", "quantity", "department", "order_id"],
+        "additionalProperties": false,
+        "properties": {
+          "clinic_id": { "type": "string", "minLength": 1 },
+          "country": { "type": "string", "enum": ["US", "UK"] },
+          "product_id": { "type": "string", "minLength": 1 },
+          "product_category": { "type": "string", "enum": ["medication", "ppe", "consumable", "equipment"] },
+          "quantity": { "type": "integer", "minimum": 1 },
+          "department": { "type": "string", "enum": ["primary_care", "specialty_care", "chronic_disease_management", "general_consultation"] },
+          "order_id": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "stock_threshold_triggered": {
+      "classification": "mandatory",
+      "category": "business/inventory",
+      "delivery": "stream",
+      "hypothesis": "We need to know when clinics run short of critical supplies.",
+      "decision": "Prioritise urgent restocking and escalate to Clinical Operations.",
+      "pii": false,
+      "properties": {
+        "type": "object",
+        "required": ["clinic_id", "country", "product_id", "product_category", "quantity", "threshold"],
+        "additionalProperties": false,
+        "properties": {
+          "clinic_id": { "type": "string", "minLength": 1 },
+          "country": { "type": "string", "enum": ["US", "UK"] },
+          "product_id": { "type": "string", "minLength": 1 },
+          "product_category": { "type": "string", "enum": ["medication", "ppe", "consumable", "equipment"] },
+          "quantity": { "type": "integer", "minimum": 0 },
+          "threshold": { "type": "integer", "minimum": 0 },
+          "department": { "type": "string", "enum": ["primary_care", "specialty_care", "chronic_disease_management", "general_consultation"] }
+        }
+      }
+    },
+    "direct_stock_edit_rejected": {
+      "classification": "mandatory",
+      "category": "business/inventory",
+      "delivery": "stream",
+      "hypothesis": "We need to know where staff attempt to bypass traceability controls.",
+      "decision": "Reinforce training or permissions at the affected clinic.",
+      "pii": false,
+      "properties": {
+        "type": "object",
+        "required": ["clinic_id", "country", "product_id", "product_category", "quantity", "attempted_quantity", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "clinic_id": { "type": "string", "minLength": 1 },
+          "country": { "type": "string", "enum": ["US", "UK"] },
+          "product_id": { "type": "string", "minLength": 1 },
+          "product_category": { "type": "string", "enum": ["medication", "ppe", "consumable", "equipment"] },
+          "quantity": { "type": "integer", "minimum": 0 },
+          "attempted_quantity": { "type": "integer", "minimum": 0 },
+          "reason": { "type": "string", "enum": ["direct_edit_forbidden", "insufficient_permission", "missing_order_reference"] }
+        }
+      }
+    },
+    "supply_expiry_flagged": {
+      "classification": "mandatory",
+      "category": "business/inventory",
+      "delivery": "stream_or_batch",
+      "hypothesis": "We need to identify supplies approaching expiry before waste or compliance risk.",
+      "decision": "Prioritise controlled use or disposal before expiry.",
+      "pii": false,
+      "properties": {
+        "type": "object",
+        "required": ["clinic_id", "country", "product_id", "product_category", "quantity", "expiry_date"],
+        "additionalProperties": false,
+        "properties": {
+          "clinic_id": { "type": "string", "minLength": 1 },
+          "country": { "type": "string", "enum": ["US", "UK"] },
+          "product_id": { "type": "string", "minLength": 1 },
+          "product_category": { "type": "string", "enum": ["medication", "ppe", "consumable", "equipment"] },
+          "quantity": { "type": "integer", "minimum": 0 },
+          "expiry_date": { "type": "string", "format": "date" },
+          "department": { "type": "string", "enum": ["primary_care", "specialty_care", "chronic_disease_management", "general_consultation"] }
+        }
+      }
+    },
+    "inbound_order_validation_failed": {
+      "classification": "identified opportunity", "category": "business/inventory", "delivery": "stream",
+      "hypothesis": "We need to know whether receipt submissions fail repeatedly.", "decision": "Fix validation gaps and reduce operator rework.", "pii": false,
+      "properties": { "type": "object", "required": ["clinic_id", "country", "error_code"], "additionalProperties": false, "properties": { "clinic_id": { "type": "string" }, "country": { "type": "string", "enum": ["US", "UK"] }, "error_code": { "type": "string", "enum": ["missing_product", "invalid_quantity", "missing_vendor", "invalid_clinic"] } } }
+    },
+    "outbound_order_validation_failed": {
+      "classification": "identified opportunity", "category": "business/inventory", "delivery": "stream",
+      "hypothesis": "We need to know whether consumption requests fail due to overspend or invalid inputs.", "decision": "Prevent stock overspend and improve operator guidance.", "pii": false,
+      "properties": { "type": "object", "required": ["clinic_id", "country", "product_id", "requested_quantity", "error_code"], "additionalProperties": false, "properties": { "clinic_id": { "type": "string" }, "country": { "type": "string", "enum": ["US", "UK"] }, "product_id": { "type": "string" }, "requested_quantity": { "type": "integer", "minimum": 1 }, "error_code": { "type": "string", "enum": ["insufficient_stock", "invalid_quantity", "invalid_department", "missing_product"] } } }
+    },
+    "supplier_directory_viewed": {
+      "classification": "identified opportunity", "category": "business/operations", "delivery": "batch",
+      "hypothesis": "We need to know which clinics use supplier directory workflows.", "decision": "Prioritise procurement workflow improvements and training.", "pii": false,
+      "properties": { "type": "object", "required": ["section", "result_count"], "additionalProperties": false, "properties": { "section": { "type": "string", "enum": ["supplier_list", "supplier_detail", "supplier_create"] }, "result_count": { "type": "integer", "minimum": 0 } } }
+    },
+    "order_status_summary_viewed": {
+      "classification": "identified opportunity", "category": "business/operations", "delivery": "batch",
+      "hypothesis": "We need to know whether managers review aggregate order status.", "decision": "Improve dashboard placement and escalation workflows.", "pii": false,
+      "properties": { "type": "object", "required": ["scope", "period_days"], "additionalProperties": false, "properties": { "scope": { "type": "string", "enum": ["clinic", "country", "network"] }, "period_days": { "type": "integer", "enum": [7, 30, 90] } } }
+    },
+    "login_failed": {
+      "classification": "identified opportunity", "category": "authentication", "delivery": "stream",
+      "hypothesis": "We need to detect repeated authentication failures.", "decision": "Escalate account abuse or operator access problems.", "pii": false,
+      "properties": { "type": "object", "required": ["reason"], "additionalProperties": false, "properties": { "reason": { "type": "string", "enum": ["invalid_credentials", "inactive_account", "service_unavailable"] } } }
+    },
+    "session_expired": {
+      "classification": "identified opportunity", "category": "authentication", "delivery": "batch",
+      "hypothesis": "We need to understand disruption caused by session expiry.", "decision": "Tune session duration and reauthentication messaging.", "pii": false,
+      "properties": { "type": "object", "required": ["route_category"], "additionalProperties": false, "properties": { "route_category": { "type": "string", "enum": ["inventory", "suppliers", "incidents", "profile"] } } }
+    },
+    "api_latency_recorded": {
+      "classification": "identified opportunity", "category": "performance", "delivery": "stream_or_batch",
+      "hypothesis": "We need to detect slow operational API requests.", "decision": "Prioritise capacity, query, or cache improvements.", "pii": false,
+      "properties": { "type": "object", "required": ["route_category", "duration_ms", "status_code"], "additionalProperties": false, "properties": { "route_category": { "type": "string", "enum": ["inventory", "suppliers", "incidents", "auth", "users"] }, "duration_ms": { "type": "number", "minimum": 0 }, "status_code": { "type": "integer", "minimum": 100, "maximum": 599 } } }
+    },
+    "frontend_web_vital_recorded": {
+      "classification": "identified opportunity", "category": "performance", "delivery": "batch",
+      "hypothesis": "We need to know which frontend views degrade operator or patient experience.", "decision": "Prioritise rendering and asset optimisation.", "pii": false,
+      "properties": { "type": "object", "required": ["route_category", "metric_name", "metric_value"], "additionalProperties": false, "properties": { "route_category": { "type": "string", "enum": ["website_home", "appointment_form", "backoffice_dashboard", "inventory", "suppliers", "incidents"] }, "metric_name": { "type": "string", "enum": ["LCP", "CLS", "INP", "TTFB"] }, "metric_value": { "type": "number", "minimum": 0 } } }
+    },
+    "frontend_error_caught": {
+      "classification": "identified opportunity", "category": "errors", "delivery": "stream",
+      "hypothesis": "We need to detect repeatable UI failures affecting operations.", "decision": "Prioritise a repair and verify the user journey.", "pii": false,
+      "properties": { "type": "object", "required": ["route_category", "error_code"], "additionalProperties": false, "properties": { "route_category": { "type": "string", "enum": ["website", "inventory", "suppliers", "incidents", "auth"] }, "error_code": { "type": "string", "enum": ["network_error", "render_error", "validation_error", "unknown_error"] } } }
+    },
+    "api_request_failed": {
+      "classification": "identified opportunity", "category": "errors", "delivery": "stream",
+      "hypothesis": "We need to identify failing API route categories and status patterns.", "decision": "Route repairs and capacity work to the owner.", "pii": false,
+      "properties": { "type": "object", "required": ["route_category", "status_code", "error_code"], "additionalProperties": false, "properties": { "route_category": { "type": "string", "enum": ["inventory", "suppliers", "incidents", "auth", "users"] }, "status_code": { "type": "integer", "minimum": 400, "maximum": 599 }, "error_code": { "type": "string", "enum": ["unauthorized", "forbidden", "not_found", "validation_error", "conflict", "server_error"] } } }
+    },
+    "section_viewed": {
+      "classification": "identified opportunity", "category": "navigation", "delivery": "batch",
+      "hypothesis": "We need to know which operational sections are used.", "decision": "Improve navigation priority and training investment.", "pii": false,
+      "properties": { "type": "object", "required": ["section"], "additionalProperties": false, "properties": { "section": { "type": "string", "enum": ["dashboard", "inventory", "suppliers", "incidents", "profile"] } } }
+    },
+    "search_filter_applied": {
+      "classification": "identified opportunity", "category": "navigation", "delivery": "batch",
+      "hypothesis": "We need to know which filter categories make operational views useful.", "decision": "Improve default filters and navigation ergonomics.", "pii": false,
+      "properties": { "type": "object", "required": ["section", "filter_category"], "additionalProperties": false, "properties": { "section": { "type": "string", "enum": ["inventory", "suppliers", "incidents"] }, "filter_category": { "type": "string", "enum": ["category", "country", "status", "branch", "date", "clinic"] } } }
+    }
+  }
+}
