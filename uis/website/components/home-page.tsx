@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { clinics } from "@/lib/clinics";
 import { useLanguage, type TranslationKey } from "@/lib/i18n";
+import { SectionHeading } from "./section-heading";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
@@ -75,13 +76,11 @@ export function HomePage() {
 
         <section className="section services-section" id="services">
           <div className="shell">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">{t("services.eyebrow")}</p>
-                <h2>{t("services.title")}</h2>
-              </div>
-              <p>{t("services.intro")}</p>
-            </div>
+            <SectionHeading
+              eyebrow={t("services.eyebrow")}
+              title={t("services.title")}
+              intro={t("services.intro")}
+            />
             <div className="service-grid">
               {SERVICES.map((service, index) => (
                 <article key={service.titleKey} className={`service-card service-card-${service.tone}`}>
@@ -122,13 +121,12 @@ export function HomePage() {
 
         <section className="section locations-section" id="locations">
           <div className="shell">
-            <div className="section-heading locations-heading">
-              <div>
-                <p className="eyebrow">{t("locations.eyebrow")}</p>
-                <h2>{t("locations.title")}</h2>
-              </div>
-              <p>{t("locations.intro")}</p>
-            </div>
+            <SectionHeading
+              className="locations-heading"
+              eyebrow={t("locations.eyebrow")}
+              title={t("locations.title")}
+              intro={t("locations.intro")}
+            />
             <div className="clinic-grid">
               {clinics.map((clinic) => (
                 <article key={clinic.name} className={clinic.featured ? "clinic-card featured" : "clinic-card"}>
