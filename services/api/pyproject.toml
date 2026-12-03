@@ -1,0 +1,24 @@
+[project]
+name = "trackflow-supplier-api"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "pydantic>=2.10,<3",
+    "tinydb>=4.8,<5",
+    "uvicorn>=0.34,<1",
+]
+
+[project.scripts]
+seed = "seed:main"
+
+[dependency-groups]
+dev = ["httpx>=0.28,<1"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["main", "models", "database", "seed", "seed_data"]
+packages = ["routes"]
