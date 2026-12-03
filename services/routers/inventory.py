@@ -1,3 +1,4 @@
+from pydantic import BaseModel
 from uuid import NAMESPACE_URL, uuid5
 from services.schemas import (
     IngredientEntryCreate,
@@ -136,7 +137,15 @@ def location_stock(db, ingredient_id, location_id):
     return float(entries) - float(exits)
 
 
-@router.get("/products/{id}/locations/{location_id}/stock")
+class LocalStockResponse(BaseModel):
+    product_id: int
+    location_id: int
+    country: str
+    unit: str
+    current_stock: float
+
+
+@router.get("/products/{id}/locations/{location_id}/stock", response_model=LocalStockResponse)
 def get_local_product_stock(
     id: int,
     location_id: int,
@@ -160,7 +169,7 @@ def get_local_product_stock(
     }
 
 
-@router.patch("/products/{id}/locations/{location_id}/stock")
+@router.patch("/products/{id}/locations/{location_id}/stock", response_model=None)
 def reject_direct_stock_edit(
     id: int,
     location_id: int,

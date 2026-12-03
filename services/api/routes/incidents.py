@@ -1,3 +1,4 @@
+from pydantic import BaseModel
 
 from typing import Optional
 
@@ -102,7 +103,15 @@ def list_incidents(
     return incidents
 
 
-@router.get("/summary")
+class IncidentSummaryResponse(BaseModel):
+    total: int
+    by_status: dict[str, int]
+    by_category: dict[str, int]
+    by_origin: dict[str, int]
+    by_branch: dict[str, int]
+
+
+@router.get("/summary", response_model=IncidentSummaryResponse)
 def incidents_summary():
     return db.get_incidents_summary()
 

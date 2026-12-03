@@ -4,6 +4,7 @@ import logging
 import os
 from contextlib import asynccontextmanager
 
+from pydantic import BaseModel
 from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -104,7 +105,14 @@ app.include_router(
 )
 
 
-@app.get("/")
+class RootResponse(BaseModel):
+    message: str
+    suppliers: str
+    incidents: str
+    docs: str
+
+
+@app.get("/", response_model=RootResponse)
 def root():
     return {
         "message": "Brasaland API",

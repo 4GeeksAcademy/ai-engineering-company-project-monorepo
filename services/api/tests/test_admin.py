@@ -185,11 +185,15 @@ def test_update_user_duplicate_email_and_empty_update(client, admin_headers):
         "email": "user@example.com", "password": "ClaveUser123!",
     }).json()
     url = f"/users/{user['id']}"
-    assert client.put(url, headers=admin_headers, json={}).json() == user
+    assert "email" not in user
+    expected = {**user, "email": "user@example.com"}
+    updated = client.put(url, headers=admin_headers, json={})
+    assert updated.status_code == 200
+    assert updated.json() == expected
     duplicate = client.put(url, headers=admin_headers, json={
                            "email": "ADMIN@example.com"})
     assert duplicate.status_code == 409
-    assert client.get(url, headers=admin_headers).json() == user
+    assert client.get(url, headers=admin_headers).json() == expected
 
 
 @pytest.mark.parametrize("field", ["email", "role"])

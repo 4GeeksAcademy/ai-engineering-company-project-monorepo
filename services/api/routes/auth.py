@@ -83,6 +83,10 @@ def get_me(current_user=Depends(get_current_user)):
 logger = logging.getLogger(__name__)
 
 
+class MessageResponse(BaseModel):
+    message: str
+
+
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
 
@@ -97,7 +101,7 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(min_length=8)
 
 
-@router.post("/forgot-password")
+@router.post("/forgot-password", response_model=MessageResponse)
 def forgot_password(payload: ForgotPasswordRequest):
     user = storage.get_user_by_email(payload.email)
 
@@ -119,7 +123,7 @@ def forgot_password(payload: ForgotPasswordRequest):
     }
 
 
-@router.post("/reset-password")
+@router.post("/reset-password", response_model=MessageResponse)
 def reset_password(payload: ResetPasswordRequest):
     success = reset_user_password(
         payload.token,
@@ -135,7 +139,7 @@ def reset_password(payload: ResetPasswordRequest):
     return {"message": "Contrasena actualizada correctamente"}
 
 
-@router.post("/change-password")
+@router.post("/change-password", response_model=MessageResponse)
 def change_password(
     payload: ChangePasswordRequest,
     current_user=Depends(get_current_user),

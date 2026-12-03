@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from services.api.auth import storage
-from services.api.auth.models import UserCreate, UserPublic, UserUpdate
+from services.api.auth.models import UserCreate, UserPublic, UserUpdate, UserRegistrationResponse
 from services.api.auth.security import get_current_user, hash_password
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -12,7 +12,7 @@ def check_access(current_user, user_id):
         raise HTTPException(status_code=403, detail="Acceso prohibido")
 
 
-@router.post("", response_model=UserPublic, status_code=201)
+@router.post("", response_model=UserRegistrationResponse, status_code=201)
 def create_user(payload: UserCreate):
     try:
         return storage.create_user(
@@ -64,7 +64,7 @@ def update_user(
     return user
 
 
-@router.delete("/{user_id}", status_code=204)
+@router.delete("/{user_id}", response_model=None, status_code=204)
 def delete_user(user_id: int, current_user=Depends(get_current_user)):
     check_access(current_user, user_id)
     if not storage.delete_user(user_id):

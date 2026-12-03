@@ -63,6 +63,7 @@ def test_registration_and_profile(client):
     response = register(client, "ana@example.com")
     assert response.status_code == 201
     assert response.json()["role"] == "user"
+    assert "email" not in response.json()
     assert "hashed_password" not in response.json()
     assert "password" not in response.json()
 
@@ -182,6 +183,7 @@ def test_registration_password_boundary(client, password, status):
     assert response.status_code == status
     assert password not in response.text
     assert "password" not in response.json()
+    assert "email" not in response.json()
     assert "hashed_password" not in response.json()
 
 
@@ -252,17 +254,17 @@ def test_me_without_profile(client):
     response = client.get("/auth/me", headers=headers)
     assert response.status_code == 200
     assert response.json() == {
-        "email": user["email"], "role": "user", "profile": None}
+        "email": "ana@example.com", "role": "user", "profile": None}
 
 
 def test_forgot_password_is_private_and_creates_single_use_token(client):
     user = register(client, "ana@example.com").json()
     with patch("services.api.routes.auth.send_reset_email") as send_email:
         known = client.post("/auth/forgot-password",
-                            json={"email": user["email"]})
+                            json={"email": "ana@example.com"})
         send_email.assert_called_once()
         recipient, token = send_email.call_args.args
-        assert recipient == user["email"]
+        assert recipient == "ana@example.com"
         assert token not in known.text
         with storage.open_db() as db:
             record = db.table("password_reset_tokens").all()[0]
@@ -273,7 +275,7 @@ def test_forgot_password_is_private_and_creates_single_use_token(client):
                               json={"email": "unknown@example.com"})
         storage.update_user(user["id"], {"is_active": False})
         inactive = client.post("/auth/forgot-password",
-                               json={"email": user["email"]})
+                               json={"email": "ana@example.com"})
         send_email.assert_not_called()
     assert known.status_code == unknown.status_code == inactive.status_code == 200
     assert known.json() == unknown.json() == inactive.json()
@@ -288,10 +290,10 @@ def test_reset_password_changes_login_and_consumes_token(client):
     assert client.post("/auth/reset-password", json=payload).status_code == 200
     assert client.post("/auth/reset-password", json=payload).status_code == 400
     assert client.post("/auth/login", data={
-        "username": user["email"], "password": "ClaveSegura123!",
+        "username": "ana@example.com", "password": "ClaveSegura123!",
     }).status_code == 401
     assert client.post("/auth/login", data={
-        "username": user["email"], "password": "12345678",
+        "username": "ana@example.com", "password": "12345678",
     }).status_code == 200
 
 
@@ -316,7 +318,7 @@ def test_reset_password_rejects_invalid_tokens(client, monkeypatch, scenario):
     if token:
         assert token not in response.text
     if scenario != "deleted_user":
-        login(client, user["email"])
+        login(client, "ana@example.com")
 
 
 def test_reset_password_short_password_does_not_consume_token(client):

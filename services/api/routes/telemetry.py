@@ -137,7 +137,13 @@ def event_to_row(event: TelemetryEvent) -> dict:
     }
 
 
-@router.post("/events")
+class TelemetryBatchResponse(BaseModel):
+    received: int
+    stored: int
+    rejected: int
+
+
+@router.post("/events", response_model=TelemetryBatchResponse)
 def receive_events(
     batch: TelemetryBatch,
     session: Session = Depends(get_db),
@@ -209,7 +215,43 @@ _REPORT_LOCK = threading.Lock()
 _REPORT_TTL = 60
 
 
-@router.get("/report")
+class ReportPeriod(BaseModel):
+    from_date: str = Field(alias="from")
+    to: str
+
+
+class DailyEventsResponse(BaseModel):
+    date: str
+    event_count: int
+
+
+class ServiceErrorResponse(BaseModel):
+    date: str
+    service: str
+    total_events: int
+    error_events: int
+    error_rate: float
+
+
+class RouteLatencyResponse(BaseModel):
+    date: str
+    route_template: str
+    request_count: int
+    avg_latency_ms: float
+
+
+class TelemetryMetricsResponse(BaseModel):
+    events_per_day: list[DailyEventsResponse]
+    error_rate_by_service: list[ServiceErrorResponse]
+    latency_by_route: list[RouteLatencyResponse]
+
+
+class TelemetryReportResponse(BaseModel):
+    period: ReportPeriod
+    metrics: TelemetryMetricsResponse
+
+
+@router.get("/report", response_model=TelemetryReportResponse)
 def get_telemetry_report(
     start_date: datetime | None = Query(default=None),
     end_date: datetime | None = Query(default=None),

@@ -65,3 +65,10 @@ class ProfileUpdate(BaseModel):
     name: str | None = None
     phone: str | None = None
     address: str | None = None
+
+
+class UserRegistrationResponse(BaseModel):
+    id: int
+    is_active: bool
+    role: Role
+    created_at: datetime

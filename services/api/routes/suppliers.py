@@ -77,7 +77,7 @@ def update_status(supplier_id: int, payload: StatusUpdate):
     return supplier
 
 
-@router.delete("/{supplier_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{supplier_id}", response_model=None, status_code=status.HTTP_204_NO_CONTENT)
 def delete_supplier(supplier_id: int):
     if not database.delete_supplier(supplier_id):
         raise _not_found(supplier_id)
