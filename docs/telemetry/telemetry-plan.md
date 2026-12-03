@@ -133,8 +133,10 @@ No envelope field or property may contain passwords, bearer tokens, patient name
 
 - `stream`: use for urgent operational decisions, security follow-up, and threshold escalation.
 - `batch`: use for dashboards, navigation analysis, vendor trends, and daily compliance summaries.
-- Store envelope identifiers consistently; store only allowlist properties in `tags`.
+- The storage table maps `timestamp`, `event_type`, and fixed `service=backoffice` to columns. `level` is `error` for `api_request_failed` and `frontend_error_caught`, `warn` for event types ending in `_failed` or `_rejected`, and `info` otherwise. `value` uses the first available numeric property in this priority: `metric_value`, `duration_ms`, `quantity`; `message` remains null because the event contract has no reviewed message field.
+- Store only events that pass the envelope and per-event property schema. `tags` contains the validated allowlist properties plus the envelope fields `eventId`, `sessionId`, `userId`, `schemaVersion`, and `requestId` for deduplication and correlation. `userId` must remain a pseudonymous UUID and is still treated as sensitive personal data; no patient identifiers or free text are stored. No other envelope fields are duplicated in `tags`.
 - Use UTC timestamps and retain only schema-required dimensions needed for the operating questions.
+- The API validates each event independently and persists accepted rows with one bulk insert per batch. Stored events are immutable; the API exposes no update or delete operation.
 
 ## Risks and exclusions
 

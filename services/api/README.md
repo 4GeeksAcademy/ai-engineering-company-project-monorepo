@@ -4,7 +4,9 @@ FastAPI app includes PHI-free incident analysis endpoints, a persistent supplier
 
 ## Telemetry capture
 
-`POST /telemetry/events` accepts `{ "events": [...] }` batches of standard telemetry envelopes and returns `{ "received": N }`. It is a temporary stub for Phase 1/2 verification and does not persist events. Set `TELEMETRY_ENDPOINT` in the backend environment for the future forwarding pattern. Reject email, names, passwords, tokens, medical record identifiers, and diagnoses in properties.
+`POST /telemetry/events` accepts `{ "events": [...] }` batches of standard telemetry envelopes and returns `{ "received": N, "stored": M, "rejected": R }`. Events are validated individually against the Phase 1 schema; valid events are inserted in one PostgreSQL bulk operation while invalid events are counted and skipped. The `telemetry_events` table is append-only and stores event time, service, type, severity, optional numeric value, and JSONB tags. Tags contain the validated event properties plus `eventId`, `sessionId`, `userId`, `schemaVersion`, and `requestId`; the user ID must remain pseudonymous. Never send email, names, passwords, tokens, medical record identifiers, diagnoses, clinical notes, or raw request data.
+
+Apply the additive schema revision only through the reviewed Alembic deployment process (`uv run alembic upgrade head`) after confirming the target database and its current schema. API startup does not create or migrate this table. Do not apply migrations to a shared or production Supabase database without explicit approval and schema reconciliation.
 
 ## Run
 

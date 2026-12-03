@@ -1,17 +1,22 @@
-"""Temporary telemetry batch stub; persistence is a later milestone."""
+"""Validated, append-only telemetry batch ingestion."""
 
 from __future__ import annotations
 
 import json
 import logging
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter
-from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, ValidationInfo, field_validator
+from sqlalchemy import insert
+from sqlmodel import Session
+
+import database
+from models import TelemetryRecord
 
 
 router = APIRouter(prefix="/telemetry", tags=["telemetry"])
@@ -100,21 +105,74 @@ class TelemetryEvent(BaseModel):
 class TelemetryBatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    events: list[TelemetryEvent] = Field(min_length=1, max_length=20)
+    events: list[Any] = Field(min_length=1, max_length=20)
 
 
 class TelemetryReceived(BaseModel):
     received: int
+    stored: int
+    rejected: int
 
 
 @router.post("/events", response_model=TelemetryReceived)
-def receive_telemetry(payload: TelemetryBatch) -> TelemetryReceived:
-    """Accept a batch only for this milestone's network verification."""
-    for event in payload.events:
-        logger.info("telemetry_received event_type=%s eventId=%s",
-                    event.event_type, event.eventId)
-    logger.info("telemetry_batch_received count=%d", len(payload.events))
-    return TelemetryReceived(received=len(payload.events))
+def receive_telemetry(
+    payload: TelemetryBatch,
+    session: Session = Depends(database.get_db),
+) -> TelemetryReceived:
+    """Validate events independently and persist accepted events in one insert."""
+    rows: list[dict[str, Any]] = []
+    rejected = 0
+    for raw_event in payload.events:
+        try:
+            event = TelemetryEvent.model_validate(raw_event)
+        except ValidationError:
+            rejected += 1
+            continue
+
+        numeric_value = next(
+            (
+                event.properties[key]
+                for key in ("metric_value", "duration_ms", "quantity")
+                if key in event.properties
+                and isinstance(event.properties[key], (int, float))
+                and not isinstance(event.properties[key], bool)
+            ),
+            None,
+        )
+        level = "error" if event.event_type in {
+            "api_request_failed", "frontend_error_caught"
+        } else "warn" if event.event_type.endswith(("_failed", "_rejected")) else "info"
+        timestamp = event.timestamp
+        if timestamp.tzinfo is None:
+            timestamp = timestamp.replace(tzinfo=timezone.utc)
+        rows.append(
+            {
+                "id": uuid4(),
+                "timestamp": timestamp,
+                "service": "backoffice",
+                "event_type": event.event_type,
+                "level": level,
+                "value": numeric_value,
+                "message": None,
+                "tags": {
+                    "eventId": str(event.eventId),
+                    "sessionId": str(event.sessionId),
+                    "userId": str(event.userId),
+                    "schemaVersion": event.schemaVersion,
+                    "requestId": event.requestId,
+                    **event.properties,
+                },
+            }
+        )
+
+    if rows:
+        session.execute(insert(TelemetryRecord).values(rows))
+        session.commit()
+
+    received = len(payload.events)
+    logger.info("telemetry_batch_processed received=%d stored=%d rejected=%d",
+                received, len(rows), rejected)
+    return TelemetryReceived(received=received, stored=len(rows), rejected=rejected)
 
 
 def telemetry_endpoint() -> str:

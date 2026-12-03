@@ -1,9 +1,12 @@
-"""Pydantic supplier models and SQLModel inventory tables."""
+"""Pydantic supplier models and SQLModel persistence tables."""
 
 from datetime import datetime, timezone
 from typing import Literal
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import Column, Index, JSON, Numeric, String, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field as SQLField
 from sqlmodel import Relationship, SQLModel
 
@@ -159,6 +162,32 @@ class IncidentAuditEvent(SQLModel, table=True):
     to_status: str
     actor_uuid: str | None = None
     created_at: datetime = SQLField(default_factory=lambda: datetime.now(timezone.utc), index=True)
+
+
+class TelemetryRecord(SQLModel, table=True):
+    """Append-only operational telemetry with allowlisted properties in tags."""
+
+    __tablename__ = "telemetry_events"
+    __table_args__ = (Index("ix_telemetry_events_tags",
+                      "tags", postgresql_using="gin"),)
+
+    id: UUID = SQLField(default_factory=uuid4, primary_key=True)
+    timestamp: datetime = SQLField(index=True)
+    service: str
+    event_type: str = SQLField(index=True)
+    level: str = SQLField(default="info", sa_column=Column(
+        String, nullable=False, server_default="info"))
+    value: float | None = SQLField(
+        default=None, sa_column=Column(Numeric, nullable=True))
+    message: str | None = None
+    tags: dict[str, object] = SQLField(
+        default_factory=dict,
+        sa_column=Column(
+            JSON().with_variant(JSONB, "postgresql"),
+            nullable=False,
+            server_default=text("'{}'"),
+        ),
+    )
 
 
 def utc_now() -> datetime:
