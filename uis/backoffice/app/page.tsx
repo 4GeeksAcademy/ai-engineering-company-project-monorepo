@@ -1,3 +1,4 @@
+import { DashboardMetric } from "@/components/dashboard-metric";
 import { Sidebar } from "@/components/sidebar";
 import { departments, mapPoints, priorities } from "@/lib/workspace-data";
 import { getDashboardMetrics } from "@/lib/milestone-two/dashboard-metrics";
@@ -47,15 +48,7 @@ export default function Overview() {
 
         <section className="metric-grid" aria-label="Network snapshot">
           {metrics.map((metric) => (
-            <article key={metric.area} className={`metric metric-${metric.tone}`}>
-              <div className="metric-heading">
-                <span>{metric.area}</span>
-                <span className="metric-tag">{metric.tag}</span>
-              </div>
-              <strong>{metric.value}</strong>
-              <p>{metric.label}</p>
-              <small>{metric.detail}</small>
-            </article>
+            <DashboardMetric key={metric.area} {...metric} />
           ))}
         </section>
 
