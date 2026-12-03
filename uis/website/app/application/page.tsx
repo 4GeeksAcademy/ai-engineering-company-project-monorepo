@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { ApplicationPage } from "@/components/application-page";
+import dynamic from "next/dynamic";
+
+const ApplicationPage = dynamic(
+  () => import("@/components/application-page").then((module) => module.ApplicationPage),
+  { loading: () => <div className="form-page" role="status">Loading appointment form…</div> },
+);
 
 export const metadata: Metadata = {
   title: "HealthCore | Request an appointment",

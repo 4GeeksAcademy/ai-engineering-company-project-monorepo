@@ -1,6 +1,11 @@
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Sidebar } from "@/components/sidebar";
-import { IncidentAnalysis } from "./incident-analysis";
+
+const IncidentAnalysis = dynamic(
+  () => import("./incident-analysis").then((module) => module.IncidentAnalysis),
+  { loading: () => <section className="incident-analysis-section" role="status">Loading incident analysis…</section> },
+);
 
 export default function IncidentsPage() {
   return (

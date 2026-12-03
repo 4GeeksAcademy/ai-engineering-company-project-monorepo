@@ -1,6 +1,6 @@
 # HealthCore API
 
-FastAPI app includes PHI-free incident analysis endpoints, a persistent supplier directory, authenticated medical-supply inventory, and bearer-token authentication. Users and linked profiles remain in TinyDB; inventory uses a separate SQLModel/PostgreSQL database and does not create a SQL user table. HTTP response contracts are audited in [`../../docs/serialization-audit.md`](../../docs/serialization-audit.md).
+FastAPI app includes PHI-free incident analysis endpoints, a persistent supplier directory, authenticated medical-supply inventory, and bearer-token authentication. HTTP caching behavior and tradeoffs are documented in [`../../CACHING_REPORT.md`](../../CACHING_REPORT.md). Users and linked profiles remain in TinyDB; inventory uses a separate SQLModel/PostgreSQL database and does not create a SQL user table. HTTP response contracts are audited in [`../../docs/serialization-audit.md`](../../docs/serialization-audit.md).
 
 ## Run
 

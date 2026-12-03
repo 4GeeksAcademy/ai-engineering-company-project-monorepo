@@ -7,6 +7,7 @@ from sqlalchemy import func
 from sqlmodel import Session, select
 
 import database
+from cache import cache_get, cache_invalidate_prefix, cache_set
 from auth.dependencies import get_current_user
 from models import MedicalSupply, SupplyConsumption, SupplyDelivery
 from schemas import (
@@ -21,6 +22,7 @@ from schemas import (
 
 
 router = APIRouter(prefix="/inventory", tags=["inventory"])
+INVENTORY_PRODUCTS_TTL_SECONDS = 30
 
 
 def _stock_by_supply(session: Session, supply_ids: Iterable[int] | None = None) -> dict[int, int]:
@@ -35,9 +37,12 @@ def _stock_by_supply(session: Session, supply_ids: Iterable[int] | None = None) 
         ids = list(supply_ids)
         if not ids:
             return {}
-        delivery_query = delivery_query.where(SupplyDelivery.supply_id.in_(ids))
-        consumption_query = consumption_query.where(SupplyConsumption.supply_id.in_(ids))
-    deliveries = {int(supply_id): int(total) for supply_id, total in session.exec(delivery_query).all()}
+        delivery_query = delivery_query.where(
+            SupplyDelivery.supply_id.in_(ids))
+        consumption_query = consumption_query.where(
+            SupplyConsumption.supply_id.in_(ids))
+    deliveries = {int(supply_id): int(total)
+                  for supply_id, total in session.exec(delivery_query).all()}
     consumptions = {
         int(supply_id): int(total) for supply_id, total in session.exec(consumption_query).all()
     }
@@ -74,9 +79,17 @@ def list_products(
     session: Session = Depends(database.get_db),
     _current_user: dict = Depends(get_current_user),
 ) -> list[MedicalSupplyResponse]:
-    supplies = session.exec(select(MedicalSupply).order_by(MedicalSupply.id)).all()
+    cached = cache_get("inventory:products:list")
+    if cached is not None:
+        return cached
+    supplies = session.exec(
+        select(MedicalSupply).order_by(MedicalSupply.id)).all()
     stock = _stock_by_supply(session, (int(supply.id) for supply in supplies))
-    return [_supply_response(supply, stock.get(int(supply.id), 0)) for supply in supplies]
+    result = [_supply_response(supply, stock.get(
+        int(supply.id), 0)) for supply in supplies]
+    cache_set("inventory:products:list", result,
+              INVENTORY_PRODUCTS_TTL_SECONDS)
+    return result
 
 
 @router.post("/products", response_model=MedicalSupplyResponse, status_code=status.HTTP_201_CREATED)
@@ -86,13 +99,16 @@ def create_product(
     _current_user: dict = Depends(get_current_user),
 ) -> MedicalSupplyResponse:
     with session.begin():
-        duplicate = session.exec(select(MedicalSupply).where(MedicalSupply.sku == payload.sku)).first()
+        duplicate = session.exec(select(MedicalSupply).where(
+            MedicalSupply.sku == payload.sku)).first()
         if duplicate is not None:
-            raise HTTPException(status_code=409, detail="A medical supply with this SKU already exists")
+            raise HTTPException(
+                status_code=409, detail="A medical supply with this SKU already exists")
         supply = MedicalSupply(**payload.model_dump())
         session.add(supply)
         session.flush()
         session.refresh(supply)
+    cache_invalidate_prefix("inventory:")
     return _supply_response(supply, 0)
 
 
@@ -115,10 +131,12 @@ def create_inbound_order(
 ) -> SupplyDeliveryResponse:
     with session.begin():
         _get_supply(session, payload.supply_id)
-        order = SupplyDelivery(**payload.model_dump(), user_uuid=current_user["user_uuid"])
+        order = SupplyDelivery(**payload.model_dump(),
+                               user_uuid=current_user["user_uuid"])
         session.add(order)
         session.flush()
         session.refresh(order)
+    cache_invalidate_prefix("inventory:")
     return SupplyDeliveryResponse.model_validate(order)
 
 
@@ -131,7 +149,8 @@ def create_outbound_order(
     with session.begin():
         # PostgreSQL row lock serializes consumption writers per supply.
         supply = _get_supply(session, payload.supply_id, lock=True)
-        available = _stock_by_supply(session, [payload.supply_id]).get(payload.supply_id, 0)
+        available = _stock_by_supply(
+            session, [payload.supply_id]).get(payload.supply_id, 0)
         if payload.quantity > available:
             raise HTTPException(
                 status_code=400,
@@ -140,10 +159,12 @@ def create_outbound_order(
                     f"requested: {payload.quantity}."
                 ),
             )
-        order = SupplyConsumption(**payload.model_dump(), user_uuid=current_user["user_uuid"])
+        order = SupplyConsumption(
+            **payload.model_dump(), user_uuid=current_user["user_uuid"])
         session.add(order)
         session.flush()
         session.refresh(order)
+    cache_invalidate_prefix("inventory:")
     return SupplyConsumptionResponse.model_validate(order)
 
 
@@ -152,7 +173,8 @@ def list_orders(
     session: Session = Depends(database.get_db),
     _current_user: dict = Depends(get_current_user),
 ) -> list[InventoryOrderResponse]:
-    deliveries = session.exec(select(SupplyDelivery).order_by(SupplyDelivery.created_at.desc())).all()
+    deliveries = session.exec(select(SupplyDelivery).order_by(
+        SupplyDelivery.created_at.desc())).all()
     consumptions = session.exec(
         select(SupplyConsumption).order_by(SupplyConsumption.created_at.desc())
     ).all()
@@ -170,7 +192,8 @@ def list_orders(
                 InventoryOrderResponse(
                     order_type="inbound",
                     order_id=int(order.id),
-                    supply=_supply_response(supply, stock.get(order.supply_id, 0)),
+                    supply=_supply_response(
+                        supply, stock.get(order.supply_id, 0)),
                     quantity=order.quantity,
                     clinic_id=order.clinic_id,
                     created_at=order.created_at,
@@ -185,7 +208,8 @@ def list_orders(
                 InventoryOrderResponse(
                     order_type="outbound",
                     order_id=int(order.id),
-                    supply=_supply_response(supply, stock.get(order.supply_id, 0)),
+                    supply=_supply_response(
+                        supply, stock.get(order.supply_id, 0)),
                     quantity=order.quantity,
                     clinic_id=order.clinic_id,
                     created_at=order.created_at,
