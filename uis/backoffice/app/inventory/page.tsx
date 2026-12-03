@@ -21,7 +21,7 @@ import "../operations.css";
 
 const productCategories = ["ppe", "wound_care", "diagnostics", "medications", "consumables"] as const;
 const units = ["box", "unit", "pack", "vial"] as const;
-const emptyProductForm: InventoryProductCreate = { name: "", sku: "", category: "ppe", unit: "box", country: "US" };
+const emptyProductForm: InventoryProductCreate = { name: "", sku: "", category: "ppe", unit: "box", country: "US", expiry_date: null };
 const emptyInboundForm = { supply_id: "", quantity: "", vendor_name: "", clinic_id: "1" };
 const emptyOutboundForm: { supply_id: string; quantity: string; consumption_type: "clinical_use" | "expiry_waste"; clinic_id: string } = { supply_id: "", quantity: "", consumption_type: "clinical_use", clinic_id: "1" };
 
@@ -178,6 +178,7 @@ export default function InventoryPage() {
               <label>Category<select value={productForm.category} onChange={(event) => setProductForm({ ...productForm, category: event.target.value as typeof productForm.category })}>{productCategories.map((category) => <option key={category} value={category}>{category.replaceAll("_", " ")}</option>)}</select></label>
               <label>Unit<select value={productForm.unit} onChange={(event) => setProductForm({ ...productForm, unit: event.target.value as typeof productForm.unit })}>{units.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></label>
               <label>Country<select value={productForm.country} onChange={(event) => setProductForm({ ...productForm, country: event.target.value as "US" | "UK" })}><option value="US">US</option><option value="UK">UK</option></select></label>
+              <label>Expiry date (optional)<input type="date" value={productForm.expiry_date ?? ""} onChange={(event) => setProductForm({ ...productForm, expiry_date: event.target.value || null })} /></label>
               <button className="button supplier-submit" type="submit" disabled={saving}>{saving ? "Registering…" : "Register supply"} <span aria-hidden="true">→</span></button>
             </form>
           </section>

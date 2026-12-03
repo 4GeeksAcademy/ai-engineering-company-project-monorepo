@@ -6,7 +6,9 @@ FastAPI app includes PHI-free incident analysis endpoints, a persistent supplier
 
 `POST /telemetry/events` accepts `{ "events": [...] }` batches of standard telemetry envelopes and returns `{ "received": N, "stored": M, "rejected": R }`. Events are validated individually against the Phase 1 schema; valid events are inserted in one PostgreSQL bulk operation while invalid events are counted and skipped. The `telemetry_events` table is append-only and stores event time, service, type, severity, optional numeric value, and JSONB tags. Tags contain the validated event properties plus `eventId`, `sessionId`, `userId`, `schemaVersion`, and `requestId`; the user ID must remain pseudonymous. Never send email, names, passwords, tokens, medical record identifiers, diagnoses, clinical notes, or raw request data.
 
-Apply the additive schema revision only through the reviewed Alembic deployment process (`uv run alembic upgrade head`) after confirming the target database and its current schema. API startup does not create or migrate this table. Do not apply migrations to a shared or production Supabase database without explicit approval and schema reconciliation.
+Apply additive schema revisions only through the reviewed Alembic deployment process (`uv run alembic upgrade head`) after confirming the target database and its current schema. API startup does not create or migrate these tables. Do not apply migrations to a shared or production Supabase database without explicit approval and schema reconciliation.
+
+`GET /inventory/expiry-alerts` evaluates supply expiry dates against a 30-day window and emits `supply_expiry_flagged` events for stock at clinics. `POST /inventory/products/{supply_id}/direct-stock-edit` is a rejection-only traceability endpoint: it records `direct_stock_edit_rejected` and never changes stock. Supply records accept an optional ISO-8601 `expiry_date`.
 
 ## Run
 

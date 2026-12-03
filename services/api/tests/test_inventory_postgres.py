@@ -38,7 +38,9 @@ def _integration_database_url() -> str:
         pytest.fail("PostgreSQL integration tests require a dedicated database named with the test_ prefix")
     if url.get_backend_name() != "postgresql":
         pytest.fail("INVENTORY_TEST_DATABASE_URL must use PostgreSQL")
-    return configured_url
+    if url.drivername == "postgresql":
+        url = url.set(drivername="postgresql+psycopg2")
+    return url.render_as_string(hide_password=False)
 
 
 @pytest.fixture

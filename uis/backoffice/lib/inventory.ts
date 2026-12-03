@@ -8,6 +8,7 @@ export type InventoryProduct = {
   category: "ppe" | "wound_care" | "diagnostics" | "medications" | "consumables";
   unit: "box" | "unit" | "pack" | "vial";
   country: "US" | "UK";
+  expiry_date?: string | null;
   current_stock: number;
 };
 
@@ -58,6 +59,21 @@ export async function getInventoryProducts(): Promise<InventoryProduct[]> {
   const products = await inventoryRequest<InventoryProduct[]>("/inventory/products", inventoryLoadError);
   const threshold = lowStockThreshold(products);
   for (const product of products) {
+    if (product.expiry_date) {
+      const expiry = new Date(`${product.expiry_date}T00:00:00Z`);
+      const daysRemaining = Math.ceil((expiry.getTime() - Date.now()) / 86400000);
+      if (daysRemaining >= 0 && daysRemaining <= 30 && product.current_stock > 0) {
+        track("supply_expiry_flagged", {
+          clinic_id: "clinic-unassigned",
+          country: product.country,
+          product_id: String(product.id),
+          product_category: telemetryProductCategory(product.category),
+          quantity: product.current_stock,
+          expiry_date: product.expiry_date,
+          department: "general_consultation",
+        });
+      }
+    }
     if (threshold > 0 && product.current_stock <= threshold) {
       track("stock_threshold_triggered", {
         clinic_id: "clinic-unassigned",

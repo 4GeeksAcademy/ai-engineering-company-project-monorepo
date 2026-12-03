@@ -1,6 +1,8 @@
 """Authenticated medical-supply inventory endpoints."""
 
 from collections.abc import Iterable
+from datetime import date, datetime, timedelta, timezone
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func
@@ -13,6 +15,7 @@ from models import MedicalSupply, SupplyConsumption, SupplyDelivery
 from schemas import (
     InboundOrderCreate,
     InventoryOrderResponse,
+    DirectStockEditRequest,
     MedicalSupplyCreate,
     MedicalSupplyResponse,
     OutboundOrderCreate,
@@ -23,6 +26,33 @@ from schemas import (
 
 router = APIRouter(prefix="/inventory", tags=["inventory"])
 INVENTORY_PRODUCTS_TTL_SECONDS = 30
+EXPIRY_ALERT_WINDOW_DAYS = 30
+
+
+def _telemetry_category(category: str) -> str:
+    if category == "ppe":
+        return "ppe"
+    if category == "medications":
+        return "medication"
+    if category == "diagnostics":
+        return "equipment"
+    return "consumable"
+
+
+def _stock_at_clinic(session: Session, supply_id: int, clinic_id: int) -> int:
+    delivery_total = session.exec(
+        select(func.sum(SupplyDelivery.quantity)).where(
+            SupplyDelivery.supply_id == supply_id,
+            SupplyDelivery.clinic_id == clinic_id,
+        )
+    ).one()
+    consumption_total = session.exec(
+        select(func.sum(SupplyConsumption.quantity)).where(
+            SupplyConsumption.supply_id == supply_id,
+            SupplyConsumption.clinic_id == clinic_id,
+        )
+    ).one()
+    return int(delivery_total or 0) - int(consumption_total or 0)
 
 
 def _stock_by_supply(session: Session, supply_ids: Iterable[int] | None = None) -> dict[int, int]:
@@ -60,6 +90,7 @@ def _supply_response(supply: MedicalSupply, stock: int) -> MedicalSupplyResponse
         category=supply.category,
         unit=supply.unit,
         country=supply.country,
+        expiry_date=supply.expiry_date,
         current_stock=stock,
     )
 
@@ -110,6 +141,101 @@ def create_product(
         session.refresh(supply)
     cache_invalidate_prefix("inventory:")
     return _supply_response(supply, 0)
+
+
+@router.post("/products/{supply_id}/direct-stock-edit")
+def reject_direct_stock_edit(
+    supply_id: int,
+    payload: DirectStockEditRequest,
+    session: Session = Depends(database.get_db),
+    current_user: dict = Depends(get_current_user),
+) -> dict:
+    """Reject direct stock mutation and record the mandatory traceability event."""
+    supply = _get_supply(session, supply_id)
+    stock = _stock_by_supply(session, [supply_id]).get(supply_id, 0)
+
+    from routes.telemetry import persist_telemetry_events
+
+    persist_telemetry_events(session, [{
+        "eventId": uuid4(),
+        "timestamp": datetime.now(timezone.utc),
+        "sessionId": uuid4(),
+        "userId": current_user["user_uuid"],
+        "event_type": "direct_stock_edit_rejected",
+        "schemaVersion": "1.0.0",
+        "requestId": str(uuid4()),
+        "properties": {
+            "clinic_id": str(payload.clinic_id),
+            "country": supply.country,
+            "product_id": str(supply.id),
+            "product_category": _telemetry_category(supply.category),
+            "quantity": stock,
+            "attempted_quantity": payload.attempted_quantity,
+            "reason": payload.reason,
+        },
+    }])
+    raise HTTPException(status_code=400, detail="Direct stock edits are forbidden; use an inbound or outbound order")
+
+
+@router.get("/expiry-alerts")
+def list_expiry_alerts(
+    session: Session = Depends(database.get_db),
+    current_user: dict = Depends(get_current_user),
+) -> list[dict]:
+    """Return and emit supply-expiry alerts for stock at clinics."""
+    today = date.today()
+    alert_limit = today + timedelta(days=EXPIRY_ALERT_WINDOW_DAYS)
+    supplies = session.exec(
+        select(MedicalSupply).where(MedicalSupply.expiry_date.is_not(None))
+    ).all()
+
+    from routes.telemetry import persist_telemetry_events
+
+    alerts: list[dict] = []
+    raw_events: list[dict] = []
+    for supply in supplies:
+        if supply.expiry_date is None or supply.expiry_date < today or supply.expiry_date > alert_limit:
+            continue
+        clinic_ids = set(session.exec(
+            select(SupplyDelivery.clinic_id).where(SupplyDelivery.supply_id == supply.id).distinct()
+        ).all())
+        clinic_ids.update(session.exec(
+            select(SupplyConsumption.clinic_id).where(SupplyConsumption.supply_id == supply.id).distinct()
+        ).all())
+        for clinic_id in sorted(clinic_ids):
+            stock = _stock_at_clinic(session, int(supply.id), int(clinic_id))
+            if stock <= 0:
+                continue
+            alert = {
+                "clinic_id": int(clinic_id),
+                "country": supply.country,
+                "product_id": int(supply.id),
+                "product_category": _telemetry_category(supply.category),
+                "quantity": stock,
+                "expiry_date": supply.expiry_date.isoformat(),
+            }
+            alerts.append(alert)
+            raw_events.append({
+                "eventId": uuid4(),
+                "timestamp": datetime.now(timezone.utc),
+                "sessionId": uuid4(),
+                "userId": current_user["user_uuid"],
+                "event_type": "supply_expiry_flagged",
+                "schemaVersion": "1.0.0",
+                "requestId": str(uuid4()),
+                "properties": {
+                    "clinic_id": str(clinic_id),
+                    "country": supply.country,
+                    "product_id": str(supply.id),
+                    "product_category": _telemetry_category(supply.category),
+                    "quantity": stock,
+                    "expiry_date": supply.expiry_date.isoformat(),
+                },
+            })
+
+    if raw_events:
+        persist_telemetry_events(session, raw_events)
+    return alerts
 
 
 @router.get("/products/{supply_id}", response_model=MedicalSupplyResponse)

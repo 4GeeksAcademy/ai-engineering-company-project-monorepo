@@ -114,15 +114,11 @@ class TelemetryReceived(BaseModel):
     rejected: int
 
 
-@router.post("/events", response_model=TelemetryReceived)
-def receive_telemetry(
-    payload: TelemetryBatch,
-    session: Session = Depends(database.get_db),
-) -> TelemetryReceived:
+def persist_telemetry_events(session: Session, raw_events: list[Any]) -> TelemetryReceived:
     """Validate events independently and persist accepted events in one insert."""
     rows: list[dict[str, Any]] = []
     rejected = 0
-    for raw_event in payload.events:
+    for raw_event in raw_events:
         try:
             event = TelemetryEvent.model_validate(raw_event)
         except ValidationError:
@@ -169,10 +165,18 @@ def receive_telemetry(
         session.execute(insert(TelemetryRecord).values(rows))
         session.commit()
 
-    received = len(payload.events)
+    received = len(raw_events)
     logger.info("telemetry_batch_processed received=%d stored=%d rejected=%d",
                 received, len(rows), rejected)
     return TelemetryReceived(received=received, stored=len(rows), rejected=rejected)
+
+
+@router.post("/events", response_model=TelemetryReceived)
+def receive_telemetry(
+    payload: TelemetryBatch,
+    session: Session = Depends(database.get_db),
+) -> TelemetryReceived:
+    return persist_telemetry_events(session, payload.events)
 
 
 def telemetry_endpoint() -> str:
