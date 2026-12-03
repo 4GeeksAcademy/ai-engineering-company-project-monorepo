@@ -91,7 +91,7 @@ describe("inventory page", () => {
     await user.type(within(deliveryForm).getByLabelText("Quantity"), "12");
     await user.type(within(deliveryForm).getByLabelText("Vendor"), "New Vendor");
     await user.click(within(deliveryForm).getByRole("button", { name: /Record delivery/ }));
-    await waitFor(() => expect(mockedAuthFetch).toHaveBeenCalledTimes(5));
+    await waitFor(() => expect(mockedAuthFetch).toHaveBeenCalledTimes(6));
     expect(mockedAuthFetch.mock.calls[2][0]).toBe("/inventory/orders/inbound");
     expect(JSON.parse(String(mockedAuthFetch.mock.calls[2][1]?.body))).toEqual({
       supply_id: 7, quantity: 12, vendor_name: "New Vendor", clinic_id: 1,
@@ -105,17 +105,17 @@ describe("inventory page", () => {
     const consumptionForm = screen.getByRole("heading", { name: "Record a consumption" }).closest("section")!;
     await user.selectOptions(within(consumptionForm).getByLabelText("Supply"), "7");
     expect((await screen.findByText(/Available before submission:/)).textContent).toContain("36");
-    expect(mockedAuthFetch.mock.calls[5][0]).toBe("/inventory/products/7");
+    expect(mockedAuthFetch.mock.calls[6][0]).toBe("/inventory/products/7");
     await user.type(within(consumptionForm).getByLabelText("Quantity"), "6");
     await user.selectOptions(within(consumptionForm).getByLabelText("Consumption type"), "expiry_waste");
     await user.click(within(consumptionForm).getByRole("button", { name: /Record consumption/ }));
-    await waitFor(() => expect(mockedAuthFetch).toHaveBeenCalledTimes(9));
-    expect(mockedAuthFetch.mock.calls[6][0]).toBe("/inventory/orders/outbound");
-    expect(JSON.parse(String(mockedAuthFetch.mock.calls[6][1]?.body))).toEqual({
+    await waitFor(() => expect(mockedAuthFetch).toHaveBeenCalledTimes(11));
+    expect(mockedAuthFetch.mock.calls[7][0]).toBe("/inventory/orders/outbound");
+    expect(JSON.parse(String(mockedAuthFetch.mock.calls[7][1]?.body))).toEqual({
       supply_id: 7, quantity: 6, consumption_type: "expiry_waste", clinic_id: 1,
     });
-    expect(mockedAuthFetch.mock.calls[7][0]).toBe("/inventory/products");
-    expect(mockedAuthFetch.mock.calls[8][0]).toBe("/inventory/orders");
+    expect(mockedAuthFetch.mock.calls[9][0]).toBe("/inventory/products");
+    expect(mockedAuthFetch.mock.calls[10][0]).toBe("/inventory/orders");
   });
 
   it("warns and prevents submission when requested quantity exceeds freshly fetched stock", async () => {

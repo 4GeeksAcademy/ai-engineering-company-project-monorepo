@@ -3,6 +3,7 @@
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { readApiResponse, saveToken } from "@/lib/auth";
+import { track } from "@/lib/telemetry";
 
 function LoginForm() {
   const router = useRouter();
@@ -20,8 +21,12 @@ function LoginForm() {
       const response = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
       const body = await readApiResponse<{ access_token: string }>(response, "Unable to sign in.");
       saveToken(body.access_token);
-      router.push("/");
+      const requestedPath = searchParams.get("next");
+      const destination = requestedPath?.startsWith("/") && !requestedPath.startsWith("//") ? requestedPath : "/";
+      router.replace(destination);
     } catch (cause) {
+      const reason = cause instanceof Error && cause.message.toLowerCase().includes("network") ? "service_unavailable" : "invalid_credentials";
+      track("login_failed", { reason });
       setError(cause instanceof Error ? cause.message : "Unable to sign in.");
     } finally {
       setLoading(false);

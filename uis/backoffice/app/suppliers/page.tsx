@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { ApiRequestError, authFetch, readApiResponse } from "@/lib/auth";
+import { track } from "@/lib/telemetry";
 
 function Sidebar() {
   return (
@@ -81,6 +82,10 @@ export default function SuppliersPage() {
       setLoading(false);
     }
   }, [query]);
+
+  useEffect(() => {
+    track("supplier_directory_viewed", { section: "supplier_list", result_count: suppliers.length });
+  }, [suppliers.length]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void loadSuppliers(); }, 0);

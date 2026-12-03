@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/telemetry";
+
 export const TOKEN_KEY = "healthcore_access_token";
 const INSUFFICIENT_STOCK_DETAIL = /^Insufficient stock for supply '([^'\r\n]{1,100})'\. Available: (\d+), requested: (\d+)\.$/;
 
@@ -79,10 +81,40 @@ export async function authFetch(path: string, options: RequestInit = {}): Promis
   const headers = new Headers(options.headers);
   if (!(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
+  const startedAt = performance.now();
   const response = await fetch(`/api${path}`, { ...options, headers });
+  track("api_latency_recorded", {
+    route_category: routeCategory(path),
+    duration_ms: Math.round(performance.now() - startedAt),
+    status_code: response.status,
+  });
+  if (response.status >= 400) {
+    track("api_request_failed", {
+      route_category: routeCategory(path),
+      status_code: response.status,
+      error_code: apiErrorCode(response.status),
+    });
+  }
   if (response.status === 401) {
     clearToken();
     window.location.replace("/login");
   }
   return response;
+}
+
+function apiErrorCode(status: number): "unauthorized" | "forbidden" | "not_found" | "validation_error" | "conflict" | "server_error" {
+  if (status === 401) return "unauthorized";
+  if (status === 403) return "forbidden";
+  if (status === 404) return "not_found";
+  if (status === 422) return "validation_error";
+  if (status === 409) return "conflict";
+  return "server_error";
+}
+
+function routeCategory(path: string): "inventory" | "suppliers" | "incidents" | "auth" | "users" {
+  if (path.startsWith("/inventory")) return "inventory";
+  if (path.startsWith("/suppliers")) return "suppliers";
+  if (path.startsWith("/incidents") || path.startsWith("/incident-manager")) return "incidents";
+  if (path.startsWith("/auth")) return "auth";
+  return "users";
 }

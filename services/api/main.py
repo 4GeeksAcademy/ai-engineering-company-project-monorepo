@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 import logging
 import time
 
-from routes import auth_router, incidents_router, incident_manager_router, inventory_router, profiles_router, suppliers_router, users_router
+from routes import auth_router, incidents_router, incident_manager_router, inventory_router, profiles_router, suppliers_router, telemetry_router, users_router
 from routes.seed import seed_suppliers
 
 
@@ -60,6 +60,7 @@ app.include_router(incidents_router)
 app.include_router(incident_manager_router)
 app.include_router(inventory_router)
 app.include_router(suppliers_router)
+app.include_router(telemetry_router)
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(profiles_router)

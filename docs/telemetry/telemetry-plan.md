@@ -100,16 +100,16 @@ Authenticated supply operations follow this instrumentation path:
 
 Every event includes:
 
-| Field | Type | Required | Purpose |
-| --- | --- | --- | --- |
-| `eventId` | UUID string | yes | Idempotency and deduplication |
-| `timestamp` | ISO 8601 string | yes | UTC event time |
-| `sessionId` | opaque UUID string | yes | Browser or API session |
-| `userId` | pseudonymous UUID string | yes | Authenticated operator; hash or random UUID if policy requires |
-| `event_type` | string | yes | Entity-action taxonomy |
-| `schemaVersion` | string | yes | Contract version, initially `1.0.0` |
-| `requestId` | string | yes | Correlates frontend, API, and logs |
-| `properties` | object | yes | Event-specific allowlist only |
+| Field           | Type                     | Required | Purpose                                                        |
+| --------------- | ------------------------ | -------- | -------------------------------------------------------------- |
+| `eventId`       | UUID string              | yes      | Idempotency and deduplication                                  |
+| `timestamp`     | ISO 8601 string          | yes      | UTC event time                                                 |
+| `sessionId`     | opaque UUID string       | yes      | Browser or API session                                         |
+| `userId`        | pseudonymous UUID string | yes      | Authenticated operator; hash or random UUID if policy requires |
+| `event_type`    | string                   | yes      | Entity-action taxonomy                                         |
+| `schemaVersion` | string                   | yes      | Contract version, initially `1.0.0`                            |
+| `requestId`     | string                   | yes      | Correlates frontend, API, and logs                             |
+| `properties`    | object                   | yes      | Event-specific allowlist only                                  |
 
 No envelope field or property may contain passwords, bearer tokens, patient names, medical record identifiers, diagnoses, free-text clinical notes, or raw employee names.
 

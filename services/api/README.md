@@ -2,6 +2,10 @@
 
 FastAPI app includes PHI-free incident analysis endpoints, a persistent supplier directory, authenticated medical-supply inventory, and bearer-token authentication. HTTP caching behavior and tradeoffs are documented in [`../../CACHING_REPORT.md`](../../CACHING_REPORT.md). Users and linked profiles remain in TinyDB; inventory uses a separate SQLModel/PostgreSQL database and does not create a SQL user table. HTTP response contracts are audited in [`../../docs/serialization-audit.md`](../../docs/serialization-audit.md).
 
+## Telemetry capture
+
+`POST /telemetry/events` accepts `{ "events": [...] }` batches of standard telemetry envelopes and returns `{ "received": N }`. It is a temporary stub for Phase 1/2 verification and does not persist events. Set `TELEMETRY_ENDPOINT` in the backend environment for the future forwarding pattern. Reject email, names, passwords, tokens, medical record identifiers, and diagnoses in properties.
+
 ## Run
 
 From this directory:
