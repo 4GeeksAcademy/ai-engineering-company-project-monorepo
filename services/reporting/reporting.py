@@ -1,6 +1,7 @@
 """HealthCore reporting API backed by data/pipelines."""
 
 from __future__ import annotations
+
 import sys
 from datetime import date
 from decimal import Decimal

@@ -95,8 +95,10 @@ def test_dead_letter_persists_task_attempt_and_error(monkeypatch):
         def dispose(self):
             captured["disposed"] = True
 
-    monkeypatch.setattr(queue_tasks.database, "get_inventory_engine", FakeEngine)
-    queue_tasks.record_dead_letter("task-123", 4, "RuntimeError: example failure")
+    monkeypatch.setattr(queue_tasks.database,
+                        "get_inventory_engine", FakeEngine)
+    queue_tasks.record_dead_letter(
+        "task-123", 4, "RuntimeError: example failure")
 
     assert captured["parameters"] == {
         "task_id": "task-123",

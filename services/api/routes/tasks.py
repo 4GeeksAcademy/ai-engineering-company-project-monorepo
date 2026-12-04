@@ -64,7 +64,8 @@ def get_task_status(
         "FAILURE": "failure",
     }
     task_status = state_map.get(celery_state, "pending")
-    task_result = result.result if task_status in {"success", "failure"} else None
+    task_result = result.result if task_status in {
+        "success", "failure"} else None
     if task_status == "failure" and isinstance(task_result, BaseException):
         task_result = f"{type(task_result).__name__}: {task_result}"
     return TaskStatus(task_id=task_id, status=task_status, result=task_result)

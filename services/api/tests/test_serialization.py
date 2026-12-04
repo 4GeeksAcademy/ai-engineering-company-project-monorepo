@@ -34,7 +34,7 @@ def test_openapi_exposes_typed_sensitive_safe_contracts(client):
 def test_json_routes_have_openapi_response_schemas(client):
     spec = client.get("/openapi.json").json()
 
-    json_statuses = {"200", "201"}
+    json_statuses = {"200", "201", "202"}
     for path, path_item in spec["paths"].items():
         for method, operation in path_item.items():
             if method not in {"get", "post", "put", "patch", "delete"}:

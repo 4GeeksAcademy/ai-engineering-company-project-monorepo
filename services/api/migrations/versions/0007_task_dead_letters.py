@@ -15,18 +15,22 @@ def upgrade() -> None:
     op.create_table(
         "task_dead_letters",
         sa.Column("id", sa.BigInteger(), sa.Identity(), primary_key=True),
-        sa.Column("task_id", sa.String(length=255), nullable=False, unique=True),
+        sa.Column("task_id", sa.String(length=255),
+                  nullable=False, unique=True),
         sa.Column("attempt", sa.Integer(), nullable=False),
         sa.Column("error_message", sa.Text(), nullable=False),
         sa.Column(
             "failed_at", sa.DateTime(timezone=True), nullable=False,
             server_default=sa.text("now()"),
         ),
-        sa.CheckConstraint("attempt >= 1", name="ck_task_dead_letters_attempt"),
+        sa.CheckConstraint(
+            "attempt >= 1", name="ck_task_dead_letters_attempt"),
     )
-    op.create_index("ix_task_dead_letters_failed_at", "task_dead_letters", ["failed_at"])
+    op.create_index("ix_task_dead_letters_failed_at",
+                    "task_dead_letters", ["failed_at"])
 
 
 def downgrade() -> None:
-    op.drop_index("ix_task_dead_letters_failed_at", table_name="task_dead_letters")
+    op.drop_index("ix_task_dead_letters_failed_at",
+                  table_name="task_dead_letters")
     op.drop_table("task_dead_letters")

@@ -1,0 +1,38 @@
+name: Sales forecast evaluation
+
+on:
+  push:
+    paths:
+      - "scripts/sales_forecast.py"
+      - "scripts/evaluate_sales_forecast.py"
+      - "tests/pipelines/test_sales_forecast*.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/sales-forecast-evaluation.yml"
+  pull_request:
+    paths:
+      - "scripts/sales_forecast.py"
+      - "scripts/evaluate_sales_forecast.py"
+      - "tests/pipelines/test_sales_forecast*.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/sales-forecast-evaluation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+      - name: Run forecast and evaluation tests
+        run: uv run --locked python -m pytest -q tests/pipelines/test_sales_forecast.py tests/pipelines/test_sales_forecast_evaluation.py

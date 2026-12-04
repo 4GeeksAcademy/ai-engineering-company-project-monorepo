@@ -18,9 +18,11 @@ for root in (REPO_ROOT, API_ROOT):
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
 
-from services.celery_app import app
-import database
 from sqlalchemy import text
+
+import database
+from services.celery_app import app
+
 
 logger = logging.getLogger("healthcore.tasks")
 
@@ -73,7 +75,8 @@ def run_reporting_pipeline(self: RetryingTask, month_start: str) -> dict[str, An
     started = time.monotonic()
     self._started_at = started
     attempt = int(self.request.retries) + 1
-    logger.info("task_id=%s attempt=%s status=started", self.request.id, attempt)
+    logger.info("task_id=%s attempt=%s status=started",
+                self.request.id, attempt)
     try:
         from data.pipelines.pipeline import monthly_clinic_supply_performance_flow
 

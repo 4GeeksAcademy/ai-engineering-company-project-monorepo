@@ -19,7 +19,6 @@ if str(API_ROOT) not in sys.path:
 
 import database
 
-
 logger = logging.getLogger("healthcore.job_runner")
 
 
