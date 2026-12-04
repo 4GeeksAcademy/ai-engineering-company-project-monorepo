@@ -21,8 +21,12 @@ export default function RootLayout({
               HC
             </div>
             <h1 className="text-lg font-semibold">
-              HealthCore — Incident File Analyzer
+              HealthCore Digital
             </h1>
+            <nav aria-label="Backoffice tools" className="ml-auto flex gap-4 text-sm font-medium">
+              <a className="hover:underline" href="/">Incident Analyzer</a>
+              <a className="hover:underline" href="/supplier-directory.html">Supplier Directory</a>
+            </nav>
           </div>
         </header>
         <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">

@@ -1,7 +1,7 @@
 # HealthCore Digital — Full Project Plan
 
 > **Created:** 2026-12-02
-> **Source:** Compiled from `CONTEXT.md`, `healthcore-BRIEFING.en.md`, `AGENTS.md`, `memory-bank/*`, `services/architecture.md`, and codebase exploration.
+> **Source:** Compiled from `CONTEXT.md`, `healthcore-BRIEFING.en.md`, `AGENTS.md`, `memory-bank/*`, and codebase exploration.
 > **Purpose:** Single source of truth for what has been built, how the monorepo is structured, and what comes next.
 
 ---
@@ -73,11 +73,8 @@ ai-engineering-company-project-monorepo/
 │   │   ├── app/layout.tsx       # Root layout (HC header/footer, light/dark mode)
 │   │   ├── app/page.tsx         # Upload & analysis display (drag-drop CSV, results)
 │   │   └── app/globals.css      # CSS variables for theming
-│   └── talent-pipeline-tracker/ # Next.js — Candidate Management UI (Milestone 3)
-│       (installed deps only, app pages exist)
 │
 ├── ⚙️ Backend services (services/)
-│   ├── architecture.md          # Full architecture proposal (Layered FastAPI)
 │   ├── api/                     # FastAPI — Incident File Analyzer API (Milestone 6)
 │   │   ├── src/app.py           # App factory, CORS, error handlers
 │   │   ├── src/common/settings.py  # Env-based config (HC_INCIDENT_* prefix)
@@ -85,16 +82,6 @@ ai-engineering-company-project-monorepo/
 │   │   ├── src/incidents/schemas.py # Pydantic API response models
 │   │   └── tests/test_incidents.py  # 33 tests (API + unit)
 │   │
-│   └── talent-pipeline-api/     # FastAPI — Candidate Management API (Milestone 5)
-│       ├── src/app.py           # App factory with all domain routers
-│       ├── src/candidates/      # CRUD, search/filter, position_id support
-│       ├── src/notes/           # Note lifecycle (candidate-scoped)
-│       ├── src/recruitment/     # Status/stage enums, transition validation
-│       ├── src/positions/       # Position CRUD with duplicate detection
-│       ├── src/users/           # JWT auth (register, login, admin user mgmt)
-│       ├── src/common/          # InMemoryDB, exceptions, auth, settings, SQLAlchemy models
-│       ├── migrations/init.sql  # PostgreSQL schema
-│       └── tests/               # conftest, test_auth, test_positions, test_users
 │
 ├── 📦 Shared packages (packages/)
 │   ├── shared/                  # Python — validation, metrics, models, loader
@@ -142,7 +129,6 @@ ai-engineering-company-project-monorepo/
 │   └── (empty — future internal CLIs)
 │
 ├── 📚 Documentation (docs/)
-│   └── ARCHITECTURE_PROPOSAL.md  # Copy of services/architecture.md (submission path)
 │
 ├── 📸 Screenshots (screenshots/)
 │   └── company_screenshots/     # Dashboard review screenshots (Milestone 6c)
@@ -179,17 +165,6 @@ ai-engineering-company-project-monorepo/
   - `utils/validations.ts` — Validation functions
 - **Test suite** — `tests/healthcore.test.cjs`
 
-### Milestone 3 — Talent Pipeline Tracker (UI)
-
-- Candidate list view (name, position, status, stage)
-- Filter by status and stage; search by name/email (client-side)
-- Candidate detail view at `[id]` route
-- Status and stage update from detail view
-- Add and remove internal notes per candidate
-- Registration form for new candidates
-- Human-readable labels (raw API values never shown)
-- Mock API integration
-
 ### Milestone 4 — AI-Driven Engineering (Agent Infrastructure)
 
 - **`healthcore-BRIEFING.en.md`** — Full company briefing from syllabus
@@ -198,26 +173,6 @@ ai-engineering-company-project-monorepo/
 - **`.agents/rules/healthcore-conventions.md`** — Status/stage labels, import paths, code placement
 - **`.agents/skills/memory-bank-update/SKILL.md`** — Reusable skill for updating progress log
 - **`CONTEXT.md`** repurposed for Milestone 4; Milestone 1 content → `CONTEXT-healthcore-milestone1.md`
-
-### Milestone 5 — Backend (Talent Pipeline API)
-
-- **Layered FastAPI** (`services/talent-pipeline-api/`):
-  - **Recruitment domain**: `CandidateStatus`/`CandidateStage` enums, validated transitions
-  - **Candidates domain**: Full CRUD, search/filter, `position_id` support
-  - **Notes domain**: Candidate-scoped note lifecycle
-  - **Users domain**: Registration, login, JWT auth, admin user management
-  - **Positions domain**: CRUD with duplicate-title detection
-  - **Cross-cutting**: Thread-safe in-memory DB, domain exceptions, global error handlers
-- **Architecture document** (`services/architecture.md` + `docs/ARCHITECTURE_PROPOSAL.md`)
-- **Service README** with setup, conventions, and endpoint reference
-
-### Milestone 5b — Backend Enhancements
-
-- **PostgreSQL persistence**: SQLAlchemy async ORM models, `migrations/init.sql`
-- **JWT auth**: `python-jose` + `passlib`/`bcrypt`, `get_current_user()` / `get_optional_user()` dependencies
-- **Users domain**: Register, login, `GET /auth/me`, admin `GET/DELETE /users`
-- **Positions domain**: Full CRUD with auth enforcement
-- **Candidates updated**: `position_id` replaces `position: str`
 
 ### Milestone 6 — Incident File Analyzer
 
@@ -263,24 +218,10 @@ ai-engineering-company-project-monorepo/
 
 ## 4. Architectural Decisions
 
-### Backend Architecture: Layered FastAPI
-
-```
-API Layer (routers) → Service Layer (business logic) → Repository Layer (data access)
-```
-
-- **Why**: Reliability, auditability, and maintainability over rapid delivery
-- **Domain-based organisation**: `candidates/`, `notes/`, `recruitment/`, `users/`, `positions/`
-- **Two separate FastAPI services**:
-  - `talent-pipeline-api` (port 8000) — Candidate management (Milestones 5, 5b)
-  - `api` (port 8001) — Incident analysis (Milestone 6)
-
 ### Frontend Architecture
 
 - **Next.js App Router** for all frontend apps under `uis/`
-- **`lib/api.ts`** — All API calls go through shared client; components never call `fetch` directly
-- **Human-readable labels** — Raw API enums never rendered; label maps in `projectbrief.md`
-- **Client-side filtering** via `useRecordsFilters` hook
+- API calls should use app-level request utilities where defined.
 
 ### Key Conventions
 
@@ -291,28 +232,22 @@ API Layer (routers) → Service Layer (business logic) → Repository Layer (dat
 | **Protected areas**  | `.gitignore`, `.vscode/tasks.json`, app `package.json`/`next.config.js`, `packages/shared-types/index.ts`, `healthcore-BRIEFING.en.md`, `CONTEXT.md`, `node_modules` + lockfiles |
 | **Pre-commit order** | (1) Formatter → (2) Type-check/lint → (3) Update `progress.md` → (4) Self-review diff scope                                                                                      |
 | **PHI compliance**   | Patient IDs never printed, logged, or exported                                                                                                                                   |
-| **API abstraction**  | All fetches go through `lib/api.ts`                                                                                                                                              |
-| **Notes visibility** | Notes only in candidate detail view, never in list/summary                                                                                                                       |
 | **Code placement**   | Frontend → `uis/`, Backend → `services/`, Shared types → `packages/shared-types/`                                                                                                |
 
 ---
 
 ## 5. Technology Stack
 
-| Layer                       | Technology                           | Location                                          |
-| --------------------------- | ------------------------------------ | ------------------------------------------------- |
-| Frontend                    | Next.js (App Router)                 | `uis/talent-pipeline-tracker/`, `uis/backoffice/` |
-| Styling                     | CSS Modules / Tailwind               | App-level `globals.css`                           |
-| Backend (Candidate Mgmt)    | FastAPI (Python)                     | `services/talent-pipeline-api/`                   |
-| Backend (Incident Analysis) | FastAPI (Python)                     | `services/api/`                                   |
-| Language                    | TypeScript (strict)                  | Root `tsconfig.json`, per-app `tsconfig.json`     |
-| Shared Python               | Pydantic models, validation, metrics | `packages/shared/`                                |
-| Shared TypeScript           | `BaseEntity`, `Id`                   | `packages/shared-types/index.ts`                  |
-| Auth                        | JWT (HS256) + bcrypt                 | `services/talent-pipeline-api/src/common/auth.py` |
-| Database (dev)              | In-memory (thread-safe)              | `services/talent-pipeline-api/src/common/`        |
-| Database (prod)             | PostgreSQL (async SQLAlchemy)        | `migrations/init.sql`                             |
-| Testing                     | pytest + FastAPI TestClient          | `services/*/tests/`                               |
-| Monorepo                    | pnpm workspaces (partial)            | `pnpm-workspace.yaml`                             |
+| Layer             | Technology                           | Location                                      |
+| ----------------- | ------------------------------------ | --------------------------------------------- |
+| Frontend          | Next.js (App Router)                 | `uis/backoffice/`                             |
+| Styling           | CSS Modules / Tailwind               | App-level `globals.css`                       |
+| Backend           | FastAPI (Python)                     | `services/`                                   |
+| Language          | TypeScript (strict)                  | Root `tsconfig.json`, per-app `tsconfig.json` |
+| Shared Python     | Pydantic models, validation, metrics | `packages/shared/`                            |
+| Shared TypeScript | `BaseEntity`, `Id`                   | `packages/shared-types/index.ts`              |
+| Testing           | pytest + FastAPI TestClient          | `services/*/tests/`                           |
+| Monorepo          | pnpm workspaces (partial)            | `pnpm-workspace.yaml`                         |
 
 ---
 
@@ -340,9 +275,8 @@ _Support, onboarding, and training agents for HealthCore staff._
 
 ### Milestone 9 — Workflows
 
-_n8n automations for recruitment and clinic operations._
+_n8n automations for clinic operations._
 
-- Recruitment pipeline automation (status transitions, notifications)
 - Clinic operations workflows (appointment reminders, no-show follow-up)
 - Cross-system orchestration between services
 - Flows live in `workflows/`
@@ -382,10 +316,6 @@ npm run typecheck
 # Run tests
 npm test
 
-# Start Talent Pipeline API (port 8000)
-cd services/talent-pipeline-api
-uvicorn src.app:app --reload --port 8000
-
 # Start Incident Analysis API (port 8001)
 cd services/api
 uvicorn src.app:app --reload --port 8001
@@ -394,9 +324,6 @@ uvicorn src.app:app --reload --port 8001
 cd uis/backoffice
 npm run dev
 
-# Start Talent Pipeline Tracker UI
-cd uis/talent-pipeline-tracker
-npm run dev
 ```
 
 ### Running Python Tests
@@ -407,25 +334,11 @@ pytest
 
 # Specific service tests
 pytest services/api/tests/
-pytest services/talent-pipeline-api/tests/
 ```
 
 ---
 
 ## 8. Key Data Models
-
-### Candidate (Talent Pipeline)
-
-| Field         | Type       | Notes                                                                               |
-| ------------- | ---------- | ----------------------------------------------------------------------------------- |
-| `id`          | int (auto) | Auto-increment                                                                      |
-| `name`        | str        | Full name                                                                           |
-| `email`       | str        | Unique                                                                              |
-| `phone`       | str        | Optional                                                                            |
-| `position_id` | int (FK)   | Links to Position                                                                   |
-| `status`      | enum       | `received`, `in_progress`, `selected`, `discarded`                                  |
-| `stage`       | enum       | `pending`, `review`, `personal_interview`, `technical_interview`, `offer_presented` |
-| `notes`       | relation   | Candidate-scoped, detail view only                                                  |
 
 ### Incident Record (File Analysis)
 
@@ -458,29 +371,9 @@ pytest services/talent-pipeline-api/tests/
 | Closed case, no score          | `CLOSED_NO_SCORE`    |
 | Score not in 1–5 range         | `SCORE_OUT_OF_RANGE` |
 
-### Candidate Status Transitions
-
-| From          | To                        |
-| ------------- | ------------------------- |
-| `received`    | `in_progress`             |
-| `in_progress` | `selected` or `discarded` |
-| `selected`    | (terminal)                |
-| `discarded`   | (terminal)                |
-
 ---
 
 ## 10. Environment Configuration
-
-### Talent Pipeline API (prefix: `HC_`)
-
-| Variable          | Default                                    | Description            |
-| ----------------- | ------------------------------------------ | ---------------------- |
-| `HC_TITLE`        | "HealthCore — Talent Pipeline Tracker API" | API title              |
-| `HC_DESCRIPTION`  | (long string)                              | API description        |
-| `HC_VERSION`      | "1.0.0"                                    | API version            |
-| `HC_CORS_ORIGINS` | `["*"]`                                    | CORS allowed origins   |
-| `HC_DATABASE_URL` | (none)                                     | PostgreSQL URL (async) |
-| `HC_LOG_LEVEL`    | "info"                                     | Logging level          |
 
 ### Incident Analysis API (prefix: `HC_INCIDENT_`)
 

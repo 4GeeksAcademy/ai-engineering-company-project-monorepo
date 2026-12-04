@@ -1,4 +1,4 @@
-"""Seed the local supplier directory and report the inserted records."""
+"""Seed the persistent supplier directory and report the inserted records."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from src.suppliers.service import SuppliersService
 
 
 def main() -> None:
-    """Seed the in-memory supplier directory and print a clear summary."""
+    """Seed the TinyDB supplier directory and print a clear summary."""
     service = SuppliersService()
     seeded = service.seed_if_empty()
     records = service.list_()

@@ -1,4 +1,4 @@
-"""Password, JWT, and authorization helpers."""
+"""JWT creation and reusable bearer authentication dependencies."""
 
 from __future__ import annotations
 
@@ -17,44 +17,42 @@ ALGORITHM = "HS256"
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 
-def create_access_token(user: dict[str, Any] | str) -> str:
+def create_access_token(user_id: str) -> str:
     if len(settings.jwt_secret_key) < 32:
-        raise HTTPException(status_code=503, detail="Token signing is not configured")
-    expires = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
-    return jwt.encode(
-        {"sub": user["id"] if isinstance(user, dict) else user, "exp": expires},
-        settings.jwt_secret_key,
-        algorithm=ALGORITHM,
-    )
+        raise RuntimeError(
+            "JWT_SECRET_KEY must be configured with at least 32 characters")
+    expires = datetime.now(timezone.utc) + \
+        timedelta(minutes=settings.access_token_expire_minutes)
+    return jwt.encode({"sub": user_id, "exp": expires}, settings.jwt_secret_key, algorithm=ALGORITHM)
 
 
-def verify_password(password: str, hashed_password: str) -> bool:
+def authenticate_password(plain_password: str, hashed_password: str) -> bool:
     try:
-        return bcrypt.verify(password, hashed_password)
+        return bcrypt.verify(plain_password, hashed_password)
     except (ValueError, TypeError):
         return False
 
 
-authenticate_password = verify_password
-
-
 def get_current_user(token: str = Depends(oauth2_scheme)) -> dict[str, Any]:
+    unauthorized = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Not authenticated",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
     if len(settings.jwt_secret_key) < 32:
-        raise HTTPException(status_code=503, detail="Token validation is not configured")
-    try:
-        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[ALGORITHM])
-        user_id = payload.get("sub")
-        if not isinstance(user_id, str):
-            raise JWTError("Missing subject")
-    except JWTError as exc:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Not authenticated",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from exc
+            status_code=503, detail="Authentication is not configured")
+    try:
+        payload = jwt.decode(token, settings.jwt_secret_key,
+                             algorithms=[ALGORITHM])
+        user_id = payload.get("sub")
+        if not isinstance(user_id, str) or not user_id:
+            raise unauthorized
+    except (JWTError, ValueError):
+        raise unauthorized
     user = get_user(user_id)
-    if not user or not user.get("is_active", True):
-        raise HTTPException(status_code=401, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
+    if not user or not user.get("is_active", False):
+        raise unauthorized
     return user
 
 
@@ -62,12 +60,3 @@ def require_admin(user: dict[str, Any] = Depends(get_current_user)) -> dict[str,
     if user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Insufficient permissions")
     return user
-
-
-def require_service_token(service_token: str | None) -> None:
-    from secrets import compare_digest
-
-    if not settings.identity_service_token:
-        raise HTTPException(status_code=503, detail="Identity service authentication is not configured")
-    if not service_token or not compare_digest(service_token, settings.identity_service_token):
-        raise HTTPException(status_code=403, detail="Invalid service credentials")

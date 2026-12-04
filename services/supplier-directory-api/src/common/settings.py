@@ -92,28 +92,26 @@ class Settings:
     # ── Seed data ───────────────────────────────────────────
 
     seed_on_startup: bool = field(
-        default_factory=lambda: os.getenv("SEED_ON_STARTUP", "true").strip().lower()
+        default_factory=lambda: os.getenv(
+            "SEED_ON_STARTUP", "true").strip().lower()
         in ("1", "true", "yes", "on")
     )
 
-    # ── Identity and access tokens ──────────────────────────
-
-    jwt_secret_key: str = field(default_factory=lambda: os.getenv("JWT_SECRET_KEY", ""))
+    # ── Authentication (secrets must be provided by deployment environment) ──
+    jwt_secret_key: str = field(
+        default_factory=lambda: os.getenv("JWT_SECRET_KEY", ""))
     access_token_expire_minutes: int = field(
-        default_factory=lambda: int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
+        default_factory=lambda: int(
+            os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
     )
     registration_secret: str = field(
-        default_factory=lambda: os.getenv("REGISTRATION_SECRET", "")
-    )
+        default_factory=lambda: os.getenv("REGISTRATION_SECRET", ""))
     identity_service_token: str = field(
-        default_factory=lambda: os.getenv("IDENTITY_SERVICE_TOKEN", "")
-    )
+        default_factory=lambda: os.getenv("IDENTITY_SERVICE_TOKEN", ""))
     bootstrap_admin_email: str = field(
-        default_factory=lambda: os.getenv("BOOTSTRAP_ADMIN_EMAIL", "")
-    )
+        default_factory=lambda: os.getenv("BOOTSTRAP_ADMIN_EMAIL", ""))
     bootstrap_admin_password: str = field(
-        default_factory=lambda: os.getenv("BOOTSTRAP_ADMIN_PASSWORD", "")
-    )
+        default_factory=lambda: os.getenv("BOOTSTRAP_ADMIN_PASSWORD", ""))
 
 
 settings = Settings()

@@ -13,43 +13,71 @@ Covers:
 """
 
 from __future__ import annotations
-
+from src.suppliers.service import SuppliersService
+from src.suppliers.seeder import SUPPLIERS_SEED, seed_if_empty
+from src.suppliers.schemas import SupplierCreate, SupplierUpdate
+from src.common.settings import settings
+from src.common.database import TinyDBWrapper, db
+from src.auth.service import bootstrap_admin, create_user, find_user_by_email
+from src.auth.security import ALGORITHM, create_access_token
+from src.auth.models import UserCreate
+from src.app import app
 import sys
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
+from tinydb import TinyDB
+from jose import jwt
 
 # ── Ensure imports work from the monorepo root ──────────────
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from src.app import app
-from src.common.database import db
-from src.auth.security import get_current_user, require_admin
-from src.suppliers.schemas import SupplierCreate, SupplierUpdate
-from src.suppliers.service import SuppliersService
-from src.suppliers.seeder import SUPPLIERS_SEED, seed_if_empty
-
 
 # ── Fixtures ────────────────────────────────────────────────
 
 
 @pytest.fixture(autouse=True)
-def _reset_db():
-    """Reset the in-memory database before each test."""
-    # Clear the suppliers table
-    for record in db.list_("suppliers"):
-        db.delete("suppliers", record["id"])
-    for table in ("users", "profiles"):
-        for record in db.list_(table):
-            db.delete(table, record["id"])
-    app.dependency_overrides[get_current_user] = lambda: {"id": "test-admin", "role": "admin"}
-    app.dependency_overrides[require_admin] = lambda: {"id": "test-admin", "role": "admin"}
+def _reset_db(tmp_path):
+    """Reset test storage without modifying the developer's persistent database."""
+    original_db = db._db
+    original_registration_secret = settings.registration_secret
+    test_db = TinyDB(str(tmp_path / "suppliers.json"))
+    db._db = test_db
+    settings.jwt_secret_key = "test-secret-key-with-more-than-32-characters"
+    settings.access_token_expire_minutes = 30
+    settings.registration_secret = ""
+    test_user = create_user(UserCreate(
+        email="api-test@example.com", password="test-password-123"))
+    original_headers = dict(client.headers) if "client" in globals() else {}
+    if "client" in globals():
+        client.headers.update(
+            {"Authorization": f"Bearer {create_access_token(test_user['id'])}"})
     yield
-    app.dependency_overrides.pop(get_current_user, None)
-    app.dependency_overrides.pop(require_admin, None)
+    if "client" in globals():
+        client.headers.clear()
+        client.headers.update(original_headers)
+    test_db.close()
+    db._db = original_db
+    settings.registration_secret = original_registration_secret
+
+
+def test_tinydb_persists_records_across_reopen(tmp_path):
+    """A record remains available after closing and reopening the file store."""
+    path = tmp_path / "suppliers.json"
+    first = TinyDBWrapper(path)
+    created = first.insert("suppliers", {"name": "Persistence check"})
+    first.close()
+
+    reopened = TinyDBWrapper(path)
+    try:
+        assert reopened.get("suppliers", created["id"])[
+            "name"] == "Persistence check"
+    finally:
+        reopened.close()
 
 
 client = TestClient(app)
@@ -89,7 +117,10 @@ class TestHealthCheck:
         assert response.status_code == 200
         assert "text/html" in response.headers["content-type"]
         assert "Supplier Directory" in response.text
-        assert 'fetch("/suppliers")' in response.text
+        assert 'request("/suppliers")' in response.text
+        assert 'id="auth-form"' in response.text
+        assert 'headers.Authorization = `Bearer ${accessToken}`' in response.text
+        assert 'request("/auth/login"' in response.text
 
     def test_health(self):
         response = client.get("/health")
@@ -97,6 +128,155 @@ class TestHealthCheck:
         data = response.json()
         assert data["status"] == "healthy"
         assert data["service"] == "supplier-directory-api"
+
+
+class TestAuthenticationAndProfiles:
+    def test_bootstrap_admin_creates_once_without_promoting_existing_user(self):
+        bootstrap_admin("Initial.Admin@example.com", "bootstrap-password-123")
+        initial_admin = find_user_by_email("initial.admin@example.com")
+        assert initial_admin is not None
+        assert initial_admin["role"] == "admin"
+
+        # Repeating startup with the same address does not change credentials
+        # or overwrite the existing administrator.
+        bootstrap_admin("initial.admin@example.com", "different-password-123")
+        unchanged_admin = find_user_by_email("initial.admin@example.com")
+        assert unchanged_admin == initial_admin
+
+        existing_user = create_user(UserCreate(
+            email="already.user@example.com", password="existing-password-123"))
+        bootstrap_admin("ALREADY.USER@example.com", "bootstrap-password-123")
+        assert find_user_by_email("already.user@example.com") == existing_user
+
+    def test_bootstrap_requires_complete_valid_credentials(self):
+        with pytest.raises(ValueError, match="must be set together"):
+            bootstrap_admin("admin@example.com", "")
+        with pytest.raises(ValueError, match="between 8 and 128"):
+            bootstrap_admin("admin@example.com", "short")
+
+    def test_startup_rejects_short_jwt_secret(self):
+        from src.app import initialize_identity
+
+        original_secret = settings.jwt_secret_key
+        settings.jwt_secret_key = "too-short"
+        try:
+            with pytest.raises(RuntimeError, match="at least 32 characters"):
+                initialize_identity()
+        finally:
+            settings.jwt_secret_key = original_secret
+
+    def test_protected_supplier_route_requires_bearer_token(self):
+        # Override the client-wide authenticated fixture header explicitly.
+        response = client.get("/suppliers", headers={"Authorization": ""})
+        assert response.status_code == 401
+
+    def test_registration_login_profile_and_me(self):
+        settings.registration_secret = "registration-test-secret"
+        registered = client.post(
+            "/users",
+            headers={"X-Registration-Secret": settings.registration_secret},
+            json={
+                "email": "new.user@example.com", "password": "correct-horse-battery",
+                "role": "admin", "name": "New User", "phone": "555-0100", "address": "Austin",
+            },
+        )
+        assert registered.status_code == 201
+        public_user = registered.json()
+        assert public_user["role"] == "user"
+        assert "hashed_password" not in public_user
+        login = client.post(
+            "/auth/login",
+            data={"username": "NEW.USER@example.com",
+                  "password": "correct-horse-battery"},
+        )
+        assert login.status_code == 200
+        token = login.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+        me = client.get("/auth/me", headers=headers)
+        assert me.status_code == 200
+        assert me.json()["profile"]["name"] == "New User"
+        updated = client.put("/profiles/me", headers=headers,
+                             json={"phone": "555-0111"})
+        assert updated.status_code == 200
+        assert updated.json()["phone"] == "555-0111"
+        assert client.get("/users", headers=headers).status_code == 403
+
+    def test_json_login_and_invalid_credentials(self):
+        user = create_user(UserCreate(
+            email="json.login@example.com", password="secure-password-123"))
+        response = client.post("/auth/login", json={
+            "email": "JSON.LOGIN@example.com", "password": "secure-password-123",
+        })
+        assert response.status_code == 200
+        assert response.json()["token_type"] == "bearer"
+        assert client.get("/auth/me", headers={
+            "Authorization": f"Bearer {response.json()['access_token']}"
+        }).json()["id"] == user["id"]
+        bad = client.post("/auth/login", json={
+            "email": "json.login@example.com", "password": "wrong-password",
+        })
+        assert bad.status_code == 401
+
+    def test_malformed_and_expired_tokens_are_rejected(self):
+        assert client.get("/auth/me", headers={
+            "Authorization": "Bearer not-a-jwt"
+        }).status_code == 401
+        expired_token = jwt.encode(
+            {"sub": "someone", "exp": datetime.now(
+                timezone.utc) - timedelta(minutes=1)},
+            settings.jwt_secret_key,
+            algorithm=ALGORITHM,
+        )
+        assert client.get("/auth/me", headers={
+            "Authorization": f"Bearer {expired_token}"
+        }).status_code == 401
+
+    def test_registration_is_disabled_without_configured_secret(self):
+        response = client.post("/users", json={
+            "email": "public.signup@example.com", "password": "secure-password-123",
+        })
+        assert response.status_code == 503
+        assert find_user_by_email("public.signup@example.com") is None
+
+    def test_user_crud_and_ownership_restrictions(self):
+        settings.registration_secret = "crud-registration-secret"
+        created = client.post("/users", json={
+            "email": "crud.user@example.com", "password": "secure-password-123",
+        }, headers={"X-Registration-Secret": settings.registration_secret})
+        assert created.status_code == 201
+        user_id = created.json()["id"]
+        owner_headers = {
+            "Authorization": f"Bearer {create_access_token(user_id)}"
+        }
+        assert client.get(f"/users/{user_id}",
+                          headers=owner_headers).status_code == 200
+        updated = client.put(f"/users/{user_id}", headers=owner_headers,
+                             json={"email": "crud.updated@example.com"})
+        assert updated.status_code == 200
+        assert updated.json()["email"] == "crud.updated@example.com"
+        assert client.delete(
+            f"/users/{user_id}", headers=owner_headers).status_code == 204
+        assert client.get(f"/users/{user_id}",
+                          headers=owner_headers).status_code == 401
+
+    def test_registration_requires_configured_secret(self):
+        settings.registration_secret = "required-secret"
+        response = client.post(
+            "/users", json={"email": "missing.secret@example.com", "password": "correct-horse-battery"}
+        )
+        assert response.status_code == 403
+        assert find_user_by_email("missing.secret@example.com") is None
+
+    def test_registration_rejects_wrong_secret_without_creating_account(self):
+        settings.registration_secret = "required-secret"
+        response = client.post(
+            "/users",
+            headers={"X-Registration-Secret": "wrong-secret"},
+            json={"email": "wrong.secret@example.com",
+                  "password": "correct-horse-battery"},
+        )
+        assert response.status_code == 403
+        assert find_user_by_email("wrong.secret@example.com") is None
 
 
 class TestListSuppliers:
@@ -157,7 +337,8 @@ class TestListSuppliers:
     def test_list_combined_filters(self):
         """Combine country + category filter."""
         client.get("/suppliers")  # seed
-        response = client.get("/suppliers?country=UK&category=clinical_software")
+        response = client.get(
+            "/suppliers?country=UK&category=clinical_software")
         assert response.status_code == 200
         data = response.json()
         assert data["count"] == 1
@@ -375,7 +556,8 @@ class TestActivateSuspend:
         response = client.get("/suppliers?status=suspended")
         data = response.json()
         assert any(s["name"] == "Healthstream LMS" for s in data["suppliers"])
-        hs = [s for s in data["suppliers"] if s["name"] == "Healthstream LMS"][0]
+        hs = [s for s in data["suppliers"]
+              if s["name"] == "Healthstream LMS"][0]
         assert hs["status"] == "suspended"
 
 
@@ -460,11 +642,16 @@ class TestSeeder:
         """Every seeded supplier has name, country, categories, monthly_rate, currency, status."""
         for data in SUPPLIERS_SEED:
             assert data.get("name"), "Missing name"
-            assert data.get("country") in ("USA", "UK"), f"Invalid country for {data.get('name')}"
-            assert data.get("categories"), f"Missing categories for {data.get('name')}"
-            assert data.get("monthly_rate", 0) > 0, f"Invalid rate for {data.get('name')}"
-            assert data.get("currency") in ("USD", "GBP"), f"Invalid currency for {data.get('name')}"
-            assert data.get("status") in ("active", "suspended"), f"Invalid status for {data.get('name')}"
+            assert data.get("country") in (
+                "USA", "UK"), f"Invalid country for {data.get('name')}"
+            assert data.get(
+                "categories"), f"Missing categories for {data.get('name')}"
+            assert data.get(
+                "monthly_rate", 0) > 0, f"Invalid rate for {data.get('name')}"
+            assert data.get("currency") in (
+                "USD", "GBP"), f"Invalid currency for {data.get('name')}"
+            assert data.get("status") in (
+                "active", "suspended"), f"Invalid status for {data.get('name')}"
 
     def test_seed_country_currency_match(self):
         """US suppliers have USD, UK suppliers have GBP."""
@@ -550,6 +737,31 @@ class TestEdgeCases:
         """Invalid contract_renewal_date format is rejected."""
         payload = _valid_supplier(contract_renewal_date="06-30-2025")
         response = client.post("/suppliers", json=payload)
+        assert response.status_code == 422
+
+    def test_impossible_date_rejected(self):
+        payload = _valid_supplier(contract_renewal_date="2025-02-30")
+        response = client.post("/suppliers", json=payload)
+        assert response.status_code == 422
+
+    def test_patch_empty_categories_rejected(self):
+        created = client.post("/suppliers", json=_valid_supplier()).json()
+        response = client.patch(
+            f"/suppliers/{created['id']}", json={"categories": []})
+        assert response.status_code == 422
+
+    def test_patch_impossible_date_rejected(self):
+        created = client.post("/suppliers", json=_valid_supplier()).json()
+        response = client.patch(
+            f"/suppliers/{created['id']}",
+            json={"contract_renewal_date": "2025-02-30"},
+        )
+        assert response.status_code == 422
+
+    def test_patch_blank_name_rejected(self):
+        created = client.post("/suppliers", json=_valid_supplier()).json()
+        response = client.patch(
+            f"/suppliers/{created['id']}", json={"name": "   "})
         assert response.status_code == 422
 
     def test_supplier_with_multiple_categories(self):

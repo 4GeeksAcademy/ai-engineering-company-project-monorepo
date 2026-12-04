@@ -6,10 +6,8 @@ Defines request/response models and validation for supplier records.
 
 from __future__ import annotations
 
-import re
-from datetime import datetime, timezone
+from datetime import date
 from enum import Enum
-from typing import Any
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -37,9 +35,6 @@ COUNTRY_CURRENCY_MAP: dict[str, str] = {
     "USA": "USD",
     "UK": "GBP",
 }
-
-_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-
 
 # ── Enums for API docs ──────────────────────────────────────
 
@@ -111,8 +106,13 @@ class SupplierBase(BaseModel):
     @field_validator("contract_renewal_date")
     @classmethod
     def _validate_renewal_date(cls, v: str | None) -> str | None:
-        if v is not None and not _DATE_RE.match(v):
-            raise ValueError("contract_renewal_date must be in YYYY-MM-DD format")
+        if v is not None:
+            try:
+                date.fromisoformat(v)
+            except ValueError as exc:
+                raise ValueError(
+                    "contract_renewal_date must be a valid date in YYYY-MM-DD format"
+                ) from exc
         return v
 
     # ── Model-level validators ──────────────────────────────
@@ -147,6 +147,13 @@ class SupplierUpdate(BaseModel):
     contact_email: str | None = None
     notes: str | None = None
 
+    @field_validator("name")
+    @classmethod
+    def _validate_update_name(cls, v: str | None) -> str | None:
+        if v is not None and not v.strip():
+            raise ValueError("Name must not be blank")
+        return v
+
     @field_validator("country")
     @classmethod
     def _validate_country(cls, v: str | None) -> str | None:
@@ -158,6 +165,8 @@ class SupplierUpdate(BaseModel):
     @classmethod
     def _validate_categories(cls, v: list[str] | None) -> list[str] | None:
         if v is not None:
+            if not v:
+                raise ValueError("At least one category is required")
             invalid = set(v) - VALID_CATEGORIES
             if invalid:
                 raise ValueError(
@@ -183,8 +192,13 @@ class SupplierUpdate(BaseModel):
     @field_validator("contract_renewal_date")
     @classmethod
     def _validate_renewal_date(cls, v: str | None) -> str | None:
-        if v is not None and not _DATE_RE.match(v):
-            raise ValueError("contract_renewal_date must be in YYYY-MM-DD format")
+        if v is not None:
+            try:
+                date.fromisoformat(v)
+            except ValueError as exc:
+                raise ValueError(
+                    "contract_renewal_date must be a valid date in YYYY-MM-DD format"
+                ) from exc
         return v
 
     @model_validator(mode="after")

@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from src.common.exceptions import AppError, NotFoundError, ValidationError
 from src.common.settings import settings
 from src.auth.router import auth_router, profiles_router, users_router
+from src.auth.service import bootstrap_admin
 from src.suppliers.router import router as suppliers_router
 
 # ── Application factory ─────────────────────────────────────
@@ -50,10 +51,13 @@ app.include_router(profiles_router)
 
 
 @app.on_event("startup")
-def bootstrap_identity_admin() -> None:
-    from src.auth.service import bootstrap_admin
-
-    bootstrap_admin(settings.bootstrap_admin_email, settings.bootstrap_admin_password)
+def initialize_identity() -> None:
+    """Validate auth configuration and optionally create the first admin."""
+    if len(settings.jwt_secret_key) < 32:
+        raise RuntimeError(
+            "JWT_SECRET_KEY must be configured with at least 32 characters")
+    bootstrap_admin(settings.bootstrap_admin_email,
+                    settings.bootstrap_admin_password)
 
 
 # ── Health-check ────────────────────────────────────────────

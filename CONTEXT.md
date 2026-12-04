@@ -61,7 +61,7 @@ Build the **agent governance infrastructure** for the HealthCore monorepo so tha
 
 | Layer        | Technology               | Location                        |
 | ------------ | ------------------------ | ------------------------------- |
-| Frontend     | Next.js (App Router)     | `uis/talent-pipeline-tracker/`  |
+| Frontend     | Next.js (App Router)     | `uis/backoffice/`               |
 | Styling      | CSS Modules              | App-level `globals.css`         |
 | Backend      | Mock REST API            | External (shared across course) |
 | Language     | TypeScript (strict)      | `tsconfig.json` per app         |

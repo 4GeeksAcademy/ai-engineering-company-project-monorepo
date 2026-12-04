@@ -5,183 +5,263 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HealthCore Supplier Directory</title>
   <style>
-    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172b3a; background: #f3f7f8; }
+    :root { color-scheme: light; font: 16px Inter, ui-sans-serif, system-ui, sans-serif; color: #172b3a; background: #f3f7f8; }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    header { padding: 2rem max(1.25rem, calc((100% - 1180px) / 2)); background: #123c50; color: white; }
-    header p { margin: .35rem 0 0; color: #c6dce5; }
-    main { width: min(1180px, calc(100% - 2.5rem)); margin: 2rem auto; }
-    .summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-    .count { font-size: .95rem; color: #526b79; }
-    .filters { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
-    .login { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
-    input, select { min-height: 42px; padding: .55rem .75rem; border: 1px solid #c8d5dc; border-radius: 7px; background: white; font: inherit; }
-    input { flex: 1 1 240px; }
-    select { flex: 0 1 190px; }
-    .table-wrap { overflow-x: auto; background: white; border: 1px solid #dbe5e9; border-radius: 10px; box-shadow: 0 5px 20px #123c500d; }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: .85rem 1rem; border-bottom: 1px solid #e8eef0; vertical-align: top; }
-    th { color: #526b79; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; background: #f8fafb; }
-    tbody tr:last-child td { border-bottom: 0; }
-    .name { font-weight: 650; color: #123c50; }
-    .muted { color: #607985; font-size: .88rem; margin-top: .2rem; }
-    .badge { display: inline-block; padding: .22rem .55rem; border-radius: 999px; font-size: .8rem; background: #e5f3ec; color: #22633f; }
-    .badge.suspended { background: #fff0df; color: #8a4b08; }
-    #message { padding: 1.4rem; color: #526b79; text-align: center; }
-    #message.error { color: #a32929; }
-    @media (max-width: 650px) { header { padding: 1.5rem 1.25rem; } main { width: calc(100% - 1.5rem); margin: 1rem auto; } th, td { padding: .7rem; } }
+    header { padding: 1.5rem max(1rem, calc((100% - 1200px)/2)); color: white; background: #123c50; }
+    header p { margin: .3rem 0 0; color: #c6dce5; }
+    main { width: min(1200px, calc(100% - 2rem)); margin: 1.5rem auto; }
+    section, .table-wrap { background: white; border: 1px solid #dbe5e9; border-radius: 10px; box-shadow: 0 5px 20px #123c500d; }
+    .form-card { padding: 1.2rem; margin-bottom: 1.2rem; }
+    #auth-card { max-width: 620px; margin: 1.5rem auto; }
+    #auth-card[hidden], #dashboard[hidden] { display: none; }
+    #auth-message { min-height: 1.3rem; margin: .65rem 0 0; color: #a32929; }
+    .auth-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+    #account-bar { display: flex; justify-content: flex-end; align-items: center; gap: .7rem; margin-bottom: .8rem; color: #526b79; }
+    h2 { margin: 0 0 .9rem; font-size: 1.15rem; }
+    .form-grid, .filters { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .form-grid label { display: grid; gap: .3rem; flex: 1 1 180px; font-size: .84rem; color: #526b79; }
+    input, select, button { min-height: 40px; padding: .5rem .7rem; border: 1px solid #c8d5dc; border-radius: 7px; background: white; font: inherit; }
+    .form-grid input, .form-grid select { width: 100%; }
+    button { cursor: pointer; border-color: #176b82; background: #176b82; color: white; font-weight: 600; }
+    button.secondary { background: white; color: #176b82; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .filters { margin: 1rem 0; }
+    .filters input { flex: 1 1 220px; }
+    .filters select { flex: 0 1 190px; }
+    .summary { display:flex; justify-content:space-between; gap:1rem; color:#526b79; }
+    .table-wrap { overflow-x: auto; }
+    table { width:100%; border-collapse:collapse; text-align:left; }
+    th,td { padding:.75rem; border-bottom:1px solid #e8eef0; vertical-align:middle; }
+    th { color:#526b79; font-size:.76rem; text-transform:uppercase; letter-spacing:.04em; background:#f8fafb; }
+    tbody tr:last-child td { border-bottom:0; }
+    .name { font-weight:650; color:#123c50; }
+    .muted { color:#607985; font-size:.84rem; }
+    .badge { display:inline-block; padding:.2rem .5rem; border-radius:999px; background:#e5f3ec; color:#22633f; font-size:.8rem; }
+    .badge.suspended { background:#fff0df; color:#8a4b08; }
+    .row-actions { display:flex; align-items:center; gap:.4rem; min-width:175px; }
+    .row-actions input { width:105px; min-height:34px; padding:.35rem; }
+    .row-actions button { min-height:34px; padding:.35rem .5rem; font-size:.82rem; }
+    #message { padding:1rem; color:#526b79; text-align:center; }
+    #message.error, #form-message.error { color:#a32929; }
+    #form-message { min-height:1.3rem; margin:.65rem 0 0; color:#22633f; }
+    @media(max-width:700px) { header{padding:1.2rem 1rem} main{width:calc(100% - 1rem);margin:1rem auto} th,td{padding:.55rem} }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Supplier Directory</h1>
-    <p>HealthCore Digital · Clinical and technology suppliers</p>
-  </header>
+  <header><h1>Supplier Directory</h1><p>HealthCore Digital · Clinical and technology suppliers</p></header>
   <main>
-    <form class="login" id="login-form">
-      <input id="email" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
-      <input id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
-      <button type="submit">Sign in</button>
-      <button type="button" id="logout" hidden>Sign out</button>
-    </form>
-    <p id="auth-message" role="status" class="muted">Sign in to view the supplier directory.</p>
-    <div class="summary">
-      <strong>Suppliers</strong>
-      <span class="count" id="count">Loading directory…</span>
-    </div>
+    <section id="auth-card" class="form-card" aria-labelledby="auth-title">
+      <h2 id="auth-title">Sign in to the supplier directory</h2>
+      <form id="auth-form">
+        <div class="form-grid">
+          <label>Email<input name="email" type="email" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <div id="registration-fields" hidden>
+            <label>Your name<input name="name" autocomplete="name"></label>
+            <label>Invitation secret (if required)<input name="registration_secret" autocomplete="off"></label>
+          </div>
+        </div>
+        <p id="auth-message" role="alert"></p>
+        <div class="auth-actions">
+          <button id="auth-submit" type="submit">Sign in</button>
+          <button id="auth-mode" class="secondary" type="button">Create account</button>
+        </div>
+      </form>
+    </section>
+    <div id="dashboard" hidden>
+    <div id="account-bar"><span id="account-label"></span><button id="logout-button" class="secondary" type="button">Sign out</button></div>
+    <section class="form-card" aria-labelledby="create-title">
+      <h2 id="create-title">Register a supplier</h2>
+      <form id="create-form">
+        <div class="form-grid">
+          <label>Supplier name<input name="name" required maxlength="160"></label>
+          <label>Country<select name="country" required><option value="USA">USA</option><option value="UK">UK</option></select></label>
+          <label>Category<select name="category" required></select></label>
+          <label>Monthly rate<input name="monthly_rate" type="number" min="0.01" step="0.01" required></label>
+          <label>Compliance agreement<select name="compliance_agreement"><option value="">Not applicable / unknown</option><option>BAA</option><option>DPA</option><option>both</option></select></label>
+          <label>Contact email<input name="contact_email" type="email"></label>
+          <label>Renewal date<input name="contract_renewal_date" type="date"></label>
+          <label>Notes<input name="notes" maxlength="1000"></label>
+        </div>
+        <p id="form-message" role="status"></p>
+        <button id="create-button" type="submit">Add supplier</button>
+      </form>
+    </section>
+    <div class="summary"><strong>Suppliers</strong><span id="count">Loading directory…</span></div>
     <div class="filters" aria-label="Filter suppliers">
       <input id="search" type="search" placeholder="Search suppliers, categories, or email" aria-label="Search suppliers">
-      <select id="country" aria-label="Filter by country">
-        <option value="">All countries</option><option value="USA">USA</option><option value="UK">UK</option>
-      </select>
-      <select id="status" aria-label="Filter by status">
-        <option value="">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option>
-      </select>
+      <select id="country-filter" aria-label="Filter by country"><option value="">All countries</option><option value="USA">USA</option><option value="UK">UK</option></select>
+      <select id="category-filter" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option></select>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Supplier</th><th>Country</th><th>Category</th><th>Monthly rate</th><th>Status</th><th>Agreement</th><th>Renewal</th></tr></thead>
-        <tbody id="suppliers"></tbody>
-      </table>
-      <div id="message" role="status">Loading supplier data…</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Supplier</th><th>Country</th><th>Category</th><th>Monthly rate</th><th>Status</th><th>Agreement</th><th>Renewal</th><th>Manage</th></tr></thead>
+      <tbody id="suppliers"></tbody>
+    </table><div id="message" role="status">Loading supplier data…</div></div>
     </div>
   </main>
-  <script>
-    const rows = document.querySelector("#suppliers");
-    const message = document.querySelector("#message");
-    const count = document.querySelector("#count");
-    const search = document.querySelector("#search");
-    const country = document.querySelector("#country");
-    const status = document.querySelector("#status");
-    const loginForm = document.querySelector("#login-form");
-    const authMessage = document.querySelector("#auth-message");
-    const logoutButton = document.querySelector("#logout");
-    let suppliers = [];
-    let accessToken = sessionStorage.getItem("supplierAccessToken") || "";
-
-    function cell(text, className) {
-      const td = document.createElement("td");
-      td.textContent = text || "—";
-      if (className) td.className = className;
-      return td;
+<script>
+  const configuredApiBase = window.SUPPLIER_API_BASE || new URLSearchParams(window.location.search).get("apiBase") || "";
+  const API_BASE = configuredApiBase.replace(/\/$/, "");
+  const categories = ["medical_supplies", "laboratory_services", "pharmaceutical", "clinical_software", "it_infrastructure", "hr_and_payroll_software", "cleaning_and_facilities", "patient_communication", "billing_and_coding_software", "training_platforms"];
+  const rows = document.querySelector("#suppliers");
+  const message = document.querySelector("#message");
+  const count = document.querySelector("#count");
+  const search = document.querySelector("#search");
+  const countryFilter = document.querySelector("#country-filter");
+  const categoryFilter = document.querySelector("#category-filter");
+  const statusFilter = document.querySelector("#status-filter");
+  const form = document.querySelector("#create-form");
+  const formMessage = document.querySelector("#form-message");
+  const createButton = document.querySelector("#create-button");
+  const authCard = document.querySelector("#auth-card");
+  const authForm = document.querySelector("#auth-form");
+  const authTitle = document.querySelector("#auth-title");
+  const authMessage = document.querySelector("#auth-message");
+  const authSubmit = document.querySelector("#auth-submit");
+  const authMode = document.querySelector("#auth-mode");
+  const registrationFields = document.querySelector("#registration-fields");
+  const dashboard = document.querySelector("#dashboard");
+  const accountLabel = document.querySelector("#account-label");
+  let accessToken = "";
+  let isRegistering = false;
+  let suppliers = [];
+  function categoryLabel(value) { return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+  function addCategoryOptions(select) {
+    for (const value of categories) {
+      const option = document.createElement("option"); option.value = value; option.textContent = categoryLabel(value); select.append(option);
     }
-
-    function render() {
-      const term = search.value.trim().toLowerCase();
-      const visible = suppliers.filter((supplier) => {
-        const searchable = [supplier.name, supplier.country, supplier.contact_email, ...(supplier.categories || [])].join(" ").toLowerCase();
-        return (!term || searchable.includes(term)) && (!country.value || supplier.country === country.value) && (!status.value || supplier.status === status.value);
+  }
+  addCategoryOptions(form.elements.category);
+  addCategoryOptions(categoryFilter);
+  function element(tag, text, className) { const node = document.createElement(tag); node.textContent = text || "—"; if (className) node.className = className; return node; }
+  function showSignedOut(messageText = "") {
+    accessToken = "";
+    suppliers = [];
+    rows.replaceChildren();
+    authCard.hidden = false;
+    dashboard.hidden = true;
+    authMessage.textContent = messageText;
+    count.textContent = "Sign in to view suppliers";
+    message.hidden = false;
+    message.classList.remove("error");
+    message.textContent = "Sign in to load supplier data.";
+  }
+  function showSignedIn(email) {
+    authCard.hidden = true;
+    dashboard.hidden = false;
+    accountLabel.textContent = `Signed in as ${email}`;
+  }
+  async function request(path, options = {}) {
+    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null);
+      const detail = Array.isArray(body?.detail) ? body.detail.map((item) => item.msg).join("; ") : body?.message || body?.detail;
+      if (response.status === 401 && !path.startsWith("/auth/login")) {
+        showSignedOut("Your session expired or is no longer valid. Please sign in again.");
+      }
+      throw new Error(detail || `Request failed (${response.status})`);
+    }
+    return response.status === 204 ? null : response.json();
+  }
+  function render() {
+    const term = search.value.trim().toLowerCase();
+    const visible = suppliers.filter((supplier) => {
+      const searchable = [supplier.name, supplier.country, supplier.contact_email, ...(supplier.categories || [])].join(" ").toLowerCase();
+      return (!term || searchable.includes(term)) && (!countryFilter.value || supplier.country === countryFilter.value) && (!categoryFilter.value || supplier.categories.includes(categoryFilter.value)) && (!statusFilter.value || supplier.status === statusFilter.value);
+    });
+    rows.replaceChildren();
+    for (const supplier of visible) {
+      const tr = document.createElement("tr");
+      const nameCell = element("td", supplier.name, "name");
+      nameCell.append(element("div", supplier.contact_email || "", "muted")); tr.append(nameCell);
+      tr.append(element("td", supplier.country));
+      tr.append(element("td", supplier.categories.map(categoryLabel).join(", ")));
+      tr.append(element("td", new Intl.NumberFormat("en-US", { style: "currency", currency: supplier.currency }).format(supplier.monthly_rate)));
+      const statusCell = document.createElement("td"); statusCell.append(element("span", supplier.status === "active" ? "Active" : "Suspended", `badge${supplier.status === "suspended" ? " suspended" : ""}`)); tr.append(statusCell);
+      tr.append(element("td", supplier.compliance_agreement)); tr.append(element("td", supplier.contract_renewal_date));
+      const actions = element("td", "", "row-actions");
+      const rate = document.createElement("input"); rate.type = "number"; rate.min = "0.01"; rate.step = "0.01"; rate.value = String(supplier.monthly_rate); rate.setAttribute("aria-label", `Monthly rate for ${supplier.name}`);
+      const save = element("button", "Save rate"); save.type = "button"; save.className = "secondary"; save.addEventListener("click", async () => {
+        save.disabled = true;
+        try { await request(`/suppliers/${supplier.id}`, { method: "PATCH", body: JSON.stringify({ monthly_rate: Number(rate.value) }) }); await loadSuppliers(); }
+        catch (error) { window.alert(`Rate update failed: ${error.message}`); }
+        finally { save.disabled = false; }
       });
-      rows.replaceChildren();
-      for (const supplier of visible) {
-        const tr = document.createElement("tr");
-        const nameCell = cell(supplier.name, "name");
-        const name = document.createElement("div");
-        name.textContent = supplier.contact_email || "";
-        name.className = "muted";
-        nameCell.append(name);
-        tr.append(nameCell);
-        tr.append(cell(supplier.country));
-        tr.append(cell((supplier.categories || []).map((value) => value.replaceAll("_", " ")).join(", ")));
-        tr.append(cell(new Intl.NumberFormat("en-US", { style: "currency", currency: supplier.currency }).format(supplier.monthly_rate)));
-        const badge = document.createElement("span");
-        badge.textContent = supplier.status === "active" ? "Active" : "Suspended";
-        badge.className = `badge${supplier.status === "suspended" ? " suspended" : ""}`;
-        const statusCell = document.createElement("td"); statusCell.append(badge); tr.append(statusCell);
-        tr.append(cell(supplier.compliance_agreement));
-        tr.append(cell(supplier.contract_renewal_date));
-        rows.append(tr);
-      }
-      count.textContent = `${visible.length} of ${suppliers.length} suppliers`;
-      message.hidden = visible.length > 0;
-      message.classList.remove("error");
-      message.textContent = visible.length ? "" : "No suppliers match these filters.";
+      const toggle = element("button", supplier.status === "active" ? "Suspend" : "Activate"); toggle.type = "button"; toggle.className = "secondary"; toggle.addEventListener("click", async () => {
+        toggle.disabled = true;
+        try { await request(`/suppliers/${supplier.id}/${supplier.status === "active" ? "suspend" : "activate"}`, { method: "POST" }); await loadSuppliers(); }
+        catch (error) { window.alert(`Status update failed: ${error.message}`); }
+        finally { toggle.disabled = false; }
+      });
+      actions.append(rate, save, toggle); tr.append(actions); rows.append(tr);
     }
-
-    async function loadSuppliers() {
-      try {
-        if (!accessToken) {
-          count.textContent = "Sign in required";
-          message.hidden = false;
-          message.textContent = "Sign in with an authorized account to load suppliers.";
-          return;
-        }
-        const response = await fetch("/suppliers", { headers: { Authorization: `Bearer ${accessToken}` } }); // fetch("/suppliers") for unauthenticated legacy clients
-        if (response.status === 401) {
-          sessionStorage.removeItem("supplierAccessToken");
-          accessToken = "";
-          throw new Error("Session expired. Sign in again.");
-        }
-        if (!response.ok) throw new Error(`Request failed (${response.status})`);
-        const data = await response.json();
-        suppliers = data.suppliers || [];
-        render();
-      } catch (error) {
-        count.textContent = "Could not load directory";
-        message.hidden = false;
-        message.classList.add("error");
-        message.textContent = `Supplier data could not be loaded. ${error.message}. Try refreshing the page.`;
-      }
-    }
-
-    loginForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      authMessage.textContent = "Signing in…";
-      try {
-        const response = await fetch("/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: document.querySelector("#email").value, password: document.querySelector("#password").value }),
+    count.textContent = `${visible.length} of ${suppliers.length} suppliers`;
+    message.hidden = visible.length > 0; message.classList.remove("error"); message.textContent = visible.length ? "" : "No suppliers match these filters.";
+  }
+  async function loadSuppliers() {
+    if (!accessToken) return;
+    try { const data = await request("/suppliers"); suppliers = data.suppliers || []; render(); }
+    catch (error) { count.textContent = "Could not load directory"; message.hidden = false; message.classList.add("error"); message.textContent = `Supplier data could not be loaded. ${error.message}`; }
+  }
+  authMode.addEventListener("click", () => {
+    isRegistering = !isRegistering;
+    registrationFields.hidden = !isRegistering;
+    authTitle.textContent = isRegistering ? "Create a supplier directory account" : "Sign in to the supplier directory";
+    authSubmit.textContent = isRegistering ? "Create account" : "Sign in";
+    authMode.textContent = isRegistering ? "Back to sign in" : "Create account";
+    authForm.elements.password.autocomplete = isRegistering ? "new-password" : "current-password";
+    authForm.elements.name.required = isRegistering;
+    authMessage.textContent = "";
+  });
+  authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    authMessage.textContent = "";
+    authSubmit.disabled = true;
+    const values = new FormData(authForm);
+    const email = String(values.get("email")).trim();
+    const password = String(values.get("password"));
+    try {
+      if (isRegistering) {
+        const headers = {};
+        const registrationSecret = String(values.get("registration_secret") || "").trim();
+        if (registrationSecret) headers["X-Registration-Secret"] = registrationSecret;
+        await request("/users", {
+          method: "POST", headers,
+          body: JSON.stringify({ email, password, name: String(values.get("name") || "") }),
         });
-        if (!response.ok) throw new Error(response.status === 401 ? "Incorrect email or password." : `Sign-in failed (${response.status}).`);
-        const data = await response.json();
-        accessToken = data.access_token;
-        sessionStorage.setItem("supplierAccessToken", accessToken);
-        document.querySelector("#password").value = "";
-        logoutButton.hidden = false;
-        authMessage.textContent = "Signed in.";
-        await loadSuppliers();
-      } catch (error) {
-        authMessage.textContent = error.message;
       }
-    });
-    logoutButton.addEventListener("click", () => {
-      accessToken = "";
-      sessionStorage.removeItem("supplierAccessToken");
-      suppliers = [];
-      rows.replaceChildren();
-      count.textContent = "Signed out";
-      message.hidden = false;
-      message.textContent = "Sign in with an authorized account to load suppliers.";
-      logoutButton.hidden = true;
-      authMessage.textContent = "Signed out.";
-    });
-
-    search.addEventListener("input", render);
-    country.addEventListener("change", render);
-    status.addEventListener("change", render);
-    logoutButton.hidden = !accessToken;
-    loadSuppliers();
-  </script>
+      const credentials = new URLSearchParams({ username: email, password });
+      const result = await request("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: credentials,
+      });
+      accessToken = result.access_token;
+      showSignedIn(email);
+      await loadSuppliers();
+    } catch (error) {
+      authMessage.textContent = isRegistering
+        ? `Could not create account or sign in: ${error.message}`
+        : `Could not sign in: ${error.message}`;
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+  document.querySelector("#logout-button").addEventListener("click", () => showSignedOut());
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault(); formMessage.classList.remove("error"); formMessage.textContent = ""; createButton.disabled = true;
+    const values = new FormData(form); const country = values.get("country");
+    const payload = { name: values.get("name"), country, categories: [values.get("category")], monthly_rate: Number(values.get("monthly_rate")), currency: country === "USA" ? "USD" : "GBP", compliance_agreement: values.get("compliance_agreement") || null, contact_email: values.get("contact_email") || null, contract_renewal_date: values.get("contract_renewal_date") || null, notes: values.get("notes") || null };
+    try { await request("/suppliers", { method: "POST", body: JSON.stringify(payload) }); form.reset(); formMessage.textContent = "Supplier added."; await loadSuppliers(); }
+    catch (error) { formMessage.classList.add("error"); formMessage.textContent = `Could not add supplier: ${error.message}`; }
+    finally { createButton.disabled = false; }
+  });
+  for (const control of [search, countryFilter, categoryFilter, statusFilter]) control.addEventListener(control === search ? "input" : "change", render);
+  showSignedOut();
+</script>
 </body>
 </html>
