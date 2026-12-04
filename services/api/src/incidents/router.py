@@ -20,8 +20,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+import httpx
+from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
+from src.common.settings import settings
 
 # ---------------------------------------------------------------------------
 # Ensure the monorepo root is on sys.path so that ``packages.shared`` is
@@ -46,7 +48,38 @@ from .schemas import AnalysisResponse, ErrorResponse, RecordRow, SatisfactionRes
 router = APIRouter(prefix="/api/incidents", tags=["incidents"])
 
 # In-memory cache of the last analysis (for the CSV export endpoint)
-_last_analysis: AnalysisResponse | None = None
+_analysis_by_admin: dict[str, AnalysisResponse] = {}
+
+
+def get_current_admin(authorization: str | None = Header(default=None)) -> dict[str, str]:
+    """Validate a bearer token against the Supplier API and require ADMIN."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
+    if not settings.identity_service_token:
+        raise HTTPException(status_code=503, detail="Identity service authentication is not configured")
+    try:
+        response = httpx.get(
+            f"{settings.identity_api_url.rstrip('/')}/auth/validate",
+            headers={"Authorization": authorization, "X-Identity-Service-Token": settings.identity_service_token},
+            timeout=3.0,
+        )
+    except httpx.RequestError as exc:
+        raise HTTPException(status_code=503, detail="Identity service unavailable") from exc
+    if response.status_code == 401:
+        raise HTTPException(status_code=401, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
+    if response.status_code >= 500:
+        raise HTTPException(status_code=503, detail="Identity service unavailable")
+    if response.status_code != 200:
+        raise HTTPException(status_code=503, detail="Identity service rejected the request")
+    try:
+        identity = response.json()
+    except ValueError as exc:
+        raise HTTPException(status_code=503, detail="Identity service returned an invalid response") from exc
+    if not isinstance(identity, dict) or not identity.get("id"):
+        raise HTTPException(status_code=503, detail="Identity service returned an invalid response")
+    if identity.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Insufficient permissions")
+    return {"id": str(identity["id"]), "role": "admin"}
 
 
 def _records_to_rows(records: list) -> list[RecordRow]:
@@ -118,7 +151,7 @@ def _build_export_csv(ar: AnalysisResponse) -> str:
     responses={400: {"model": ErrorResponse}},
     summary="Upload a CSV incident file and get analysis results",
 )
-async def analyze_incidents(file: UploadFile = File(...)) -> AnalysisResponse:
+async def analyze_incidents(file: UploadFile = File(...), admin: dict[str, str] = Depends(get_current_admin)) -> AnalysisResponse:
     """
     Accept a CSV file of incident records, validate every row, and return a
     complete analysis summary as JSON.
@@ -221,8 +254,7 @@ async def analyze_incidents(file: UploadFile = File(...)) -> AnalysisResponse:
     )
 
     # Cache for CSV export
-    global _last_analysis
-    _last_analysis = result
+    _analysis_by_admin[admin["id"]] = result
 
     return result
 
@@ -238,18 +270,19 @@ async def analyze_incidents(file: UploadFile = File(...)) -> AnalysisResponse:
         404: {"model": ErrorResponse},
     },
 )
-async def export_results() -> StreamingResponse:
+async def export_results(admin: dict[str, str] = Depends(get_current_admin)) -> StreamingResponse:
     """
     Download the results of the most recent analysis as a CSV file with columns:
         metric, value, percentage
     """
-    if _last_analysis is None:
+    analysis = _analysis_by_admin.get(admin["id"])
+    if analysis is None:
         raise HTTPException(
             status_code=404,
             detail="No analysis results available. Upload a CSV file first.",
         )
 
-    csv_content = _build_export_csv(_last_analysis)
+    csv_content = _build_export_csv(analysis)
 
     return StreamingResponse(
         iter([csv_content]),
@@ -267,7 +300,7 @@ async def export_results() -> StreamingResponse:
 SAMPLE_CSV_PATH = _REPO_ROOT / "scripts" / "incidents-healthcore.csv"
 
 
-def _run_sample_analysis() -> AnalysisResponse:
+def _run_sample_analysis(admin_id: str) -> AnalysisResponse:
     """Load and analyse the bundled sample CSV, returning an AnalysisResponse."""
     records = load_records_from_file(str(SAMPLE_CSV_PATH))
 
@@ -309,8 +342,7 @@ def _run_sample_analysis() -> AnalysisResponse:
         records=_records_to_rows(records),
     )
 
-    global _last_analysis
-    _last_analysis = result
+    _analysis_by_admin[admin_id] = result
     return result
 
 
@@ -319,7 +351,7 @@ def _run_sample_analysis() -> AnalysisResponse:
     response_model=AnalysisResponse,
     summary="Analyse the bundled sample CSV and return results",
 )
-async def analyse_sample() -> AnalysisResponse:
+async def analyse_sample(admin: dict[str, str] = Depends(get_current_admin)) -> AnalysisResponse:
     """
     Analyse the bundled sample CSV file (``scripts/incidents-healthcore.csv``)
     and return the full analysis summary as JSON. This endpoint requires no
@@ -330,4 +362,4 @@ async def analyse_sample() -> AnalysisResponse:
             status_code=404,
             detail=f"Sample CSV not found at {SAMPLE_CSV_PATH}",
         )
-    return _run_sample_analysis()
+    return _run_sample_analysis(admin["id"])
