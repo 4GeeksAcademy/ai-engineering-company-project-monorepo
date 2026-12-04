@@ -1,8 +1,6 @@
 """HealthCore reporting API backed by data/pipelines."""
 
 from __future__ import annotations
-from data.pipelines.pipeline import monthly_clinic_supply_performance_flow
-
 import sys
 from datetime import date
 from decimal import Decimal
@@ -18,6 +16,8 @@ from auth.dependencies import get_current_user
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+from services.queue_tasks import run_reporting_pipeline
 
 
 router = APIRouter(prefix="/reporting", tags=["reporting"])
@@ -57,12 +57,20 @@ def latest_pipeline_run(_current_user: dict = Depends(get_current_user)) -> dict
     return result
 
 
-@router.post("/pipeline-runs")
+@router.post("/pipeline-runs", status_code=status.HTTP_202_ACCEPTED)
 def trigger_pipeline_run(
     month_start: str | None = Query(default=None),
     _current_user: dict = Depends(get_current_user),
-) -> dict[str, Any]:
-    return monthly_clinic_supply_performance_flow(_parse_month(month_start), "manual")
+) -> dict[str, str]:
+    month = _parse_month(month_start)
+    try:
+        task = run_reporting_pipeline.delay(month.isoformat())
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The task queue is currently unavailable",
+        ) from exc
+    return {"task_id": task.id}
 
 
 @router.get("/monthly-clinic-supply-performance")

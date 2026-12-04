@@ -18,6 +18,8 @@ dependencies = [
     "alembic>=1.20.0",
     "pandas>=2.2,<3.0",
     "prefect>=3,<4",
+    "celery[redis]>=5.4,<6",
+    "flower>=2,<3",
 ]
 
 [project.optional-dependencies]

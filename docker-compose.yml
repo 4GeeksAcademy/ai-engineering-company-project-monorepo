@@ -23,6 +23,8 @@ services:
       - healthcore
 
   api:
+    env_file:
+      - ./services/api/.env
     build:
       context: .
       dockerfile: services/Dockerfile
@@ -37,13 +39,82 @@ services:
       - api-virtualenv:/app/services/api/.venv
       - tinydb-data:/app/services/api/data
     environment:
+      PYTHONPATH: /app:/app/services/api
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the environment or root .env before starting Compose}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
-      DATABASE_URL: ${DATABASE_URL:-}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       TINYDB_PATH: ${TINYDB_PATH:-/app/services/api/data/healthcore.json}
       BACKOFFICE_URL: ${BACKOFFICE_URL:-http://localhost:3001}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - healthcore
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - healthcore
+
+  worker:
+    env_file:
+      - ./services/api/.env
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    working_dir: /app
+    command: ["uv", "run", "--project", "/app/services/api", "celery", "-A", "services.celery_app", "worker", "--loglevel=INFO", "--concurrency=2", "-E"]
+    volumes:
+      - ./services/api:/app/services/api
+      - ./services/reporting:/app/services/reporting:ro
+      - ./data/pipelines:/app/data/pipelines:ro
+      - ./data/eval:/app/data/eval
+      - ./packages/incidents-analysis:/app/packages/incidents-analysis:ro
+      - api-virtualenv:/app/services/api/.venv
+    environment:
+      PYTHONPATH: /app:/app/services/api
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+      DO_NOT_TRACK: "1"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - healthcore
+
+  flower:
+    env_file:
+      - ./services/api/.env
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    working_dir: /app
+    command: ["uv", "run", "--project", "/app/services/api", "celery", "-A", "services.celery_app", "flower", "--address=0.0.0.0", "--port=5555"]
+    ports:
+      - "5555:5555"
+    volumes:
+      - ./services/api:/app/services/api
+      - api-virtualenv:/app/services/api/.venv
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      FLOWER_UNAUTHENTICATED_API: "1"
+    depends_on:
+      redis:
+        condition: service_healthy
+      worker:
+        condition: service_started
     networks:
       - healthcore
 
@@ -56,3 +127,4 @@ volumes:
   backoffice-node-modules:
   api-virtualenv:
   tinydb-data:
+  redis-data:

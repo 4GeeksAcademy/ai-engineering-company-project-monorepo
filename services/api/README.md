@@ -10,6 +10,30 @@ Apply additive schema revisions only through the reviewed Alembic deployment pro
 
 `GET /inventory/expiry-alerts` evaluates supply expiry dates against a 30-day window and emits `supply_expiry_flagged` events for stock at clinics. `POST /inventory/products/{supply_id}/direct-stock-edit` is a rejection-only traceability endpoint: it records `direct_stock_edit_rejected` and never changes stock. Supply records accept an optional ISO-8601 `expiry_date`.
 
+## Async reporting tasks
+
+Set `REDIS_URL=redis://localhost:6379/0` in the local environment. From the repository root, Redis, Celery worker, and Flower can be started with:
+
+```sh
+SECRET_KEY="local-development-only-value" docker compose up --build redis worker flower
+```
+
+The worker is independent of FastAPI. Stop it with `docker compose stop worker`; it can be restarted with `docker compose up -d worker`. Flower is available at `http://localhost:5555`. Do not expose Flower publicly without authentication and network controls.
+
+The existing reporting pipeline request is now asynchronous:
+
+- `POST /reporting/pipeline-runs?month_start=YYYY-MM-DD` returns `202 Accepted` with a `task_id`.
+- `GET /tasks/{task_id}` returns `pending`, `started`, `success`, or `failure` plus the result when available.
+- Queue messages contain only a normalized month identifier.
+- Tasks retry with exponential backoff and after three retries terminal failures are recorded in `task_dead_letters`.
+
+Apply `0007_task_dead_letters` through Alembic before using PostgreSQL DLQ persistence:
+
+```sh
+cd services/api
+uv run alembic upgrade head
+```
+
 ## Run
 
 From this directory:
