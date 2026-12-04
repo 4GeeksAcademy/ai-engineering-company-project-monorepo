@@ -144,7 +144,7 @@ ai-engineering-company-project-monorepo/
 
 ---
 
-## 3. What Has Been Built (Milestones 1–6)
+## 3. What Has Been Built
 
 ### Milestone 1 — Web Fundamentals
 
@@ -214,6 +214,15 @@ ai-engineering-company-project-monorepo/
 - Verified: Incident API tests pass (33), backoffice TS compiles, Next.js builds
 - Merge conflict resolved, PR #4 merged into `main`
 
+### Milestone 9 — Supplier Directory API
+
+- FastAPI supplier directory with CRUD, filtering, activation, suspension, and TinyDB persistence.
+- Supplier dashboard and backoffice integration, including configurable API proxies.
+- Authentication/bootstrap hardening and isolated service tests (51 supplier API tests recorded passing).
+- Repeatable end-to-end smoke coverage for supplier and incident workflows.
+
+> **Numbering note:** The roadmap order is RAG & Memory (7), Agents (8), Supplier Directory API (9, completed), Workflows (10), and Real-Time (11). Workflows is a separate milestone from the completed Supplier API.
+
 ---
 
 ## 4. Architectural Decisions
@@ -273,7 +282,7 @@ _Support, onboarding, and training agents for HealthCore staff._
 - Training assistant for CME tracking and compliance
 - Use skills from `.agents/skills/` and `skills/`
 
-### Milestone 9 — Workflows
+### Milestone 10 — Workflows
 
 _n8n automations for clinic operations._
 
@@ -281,7 +290,7 @@ _n8n automations for clinic operations._
 - Cross-system orchestration between services
 - Flows live in `workflows/`
 
-### Milestone 10 — Real-Time
+### Milestone 11 — Real-Time
 
 _Live dashboards, alerts, streaming for clinic monitoring._
 

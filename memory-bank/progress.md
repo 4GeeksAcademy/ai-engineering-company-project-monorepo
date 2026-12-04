@@ -89,7 +89,8 @@
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
 - [ ] **Milestone 8 — Agents**: Support, onboarding, and training agents for HealthCore staff.
-- [ ] **Milestone 10 — Real-time**: Live dashboards, alerts, streaming for clinic monitoring.
+- [ ] **Milestone 10 — Workflows**: Clinic operations automations and cross-system orchestration.
+- [ ] **Milestone 11 — Real-time**: Live dashboards, alerts, streaming for clinic monitoring.
 
 ---
 
@@ -108,3 +109,4 @@
 | 2026-12-02 | Implemented `services/supplier-directory-api/` — Supplier Directory API                  | Lightweight FastAPI service for centralised supplier registry. 7 endpoints, 15 seed suppliers, 46 tests. Business rules: currency/country validation, rate audit trail, suspension over deletion. PR #5 squashed and merged into `main`. |
 | 2026-12-03 | Integrated backoffice routes for Incident and Supplier APIs                              | Unified navigation and configurable Next.js proxies let the backoffice reach both independent services; added a repeatable smoke flow in `scripts/e2e-smoke.mjs`.                                                                        |
 | 2026-12-04 | Added and merged public website Playwright browser smoke tests                           | Five browser scenarios cover homepage content, localization, mobile layout, and enquiry-form workflows. Unit tests, typecheck, build, and test discovery passed; browser execution remains to be verified in an environment with compatible Chromium dependencies. |
+| 2026-12-04 | Reconciled planned milestone numbering                                                  | Supplier Directory API is completed Milestone 9; planned Workflows and Real-Time are now Milestones 10 and 11, respectively. RAG (7) and Agents (8) keep their existing numbers.                                                               |
