@@ -1,6 +1,9 @@
+const path = require("path");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Allow students to configure the API URL via env
+  // Keep Next's output tracing scoped to this monorepo, which has multiple lockfiles.
+  outputFileTracingRoot: path.join(__dirname, "../.."),
 };
 
 module.exports = nextConfig;
