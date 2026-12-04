@@ -35,6 +35,18 @@ The reusable HealthCore clinic, patient-enquiry, collection, search, aggregation
 - Replace the placeholder `CONTEXT.md` with your assigned company context.
 - Use `skills/` and the directory-level `README.md` files as working guidance.
 
+### Browser smoke tests
+
+Install the project dependencies and Playwright's Chromium browser once, then run the real-browser smoke tests:
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:browser
+```
+
+The tests start a local static server automatically and cover homepage rendering, English/Spanish switching, enquiry validation, conditional fields, and a successful form submission. On Linux environments that need system browser libraries, use `npx playwright install --with-deps chromium`.
+
 ---
 
 ## How to start

@@ -1,5 +1,7 @@
 node_modules/
 dist/
+playwright-report/
+test-results/
 
 # Environment files — prevent accidental commits of local/prod secrets
 .env
