@@ -1,8 +1,10 @@
 # CONTEXT.md — HealthCore (Milestone 4: AI-driven Engineering)
 
-> This context is specific to **Milestone 4 — AI-driven Engineering (agent infrastructure)**.
+> This context also retains **Milestone 4 — AI-driven Engineering (agent infrastructure)** and the public-website requirements from **Milestone 1**.
 > For the full company briefing, see [`healthcore-BRIEFING.en.md`](./healthcore-BRIEFING.en.md).
-> For Milestone 1 website specs, see the `CONTEXT-healthcore-milestone1.md` file.
+> For the Milestone 1 website context, use [`CONTEXT-healthcore-milestone1.md`](./CONTEXT-healthcore-milestone1.md). The canonical syllabus context remains the source of truth for public-site copy, services, clinic details, form fields, validations, and structured data.
+
+## Company
 
 HealthCore is an outpatient healthcare services company founded in 2011 in Austin, Texas. It operates 12 outpatient clinics: nine in the United States (Texas, Florida, and Georgia) and three in the United Kingdom (London and Manchester). It offers primary care, specialist consultations, chronic disease management, and preventive health programmes; employs approximately 200 people; and generates around $28 million in annual revenue. Its competitive strengths are same-day appointments, extended hours, and bilingual staff at US locations.
 
