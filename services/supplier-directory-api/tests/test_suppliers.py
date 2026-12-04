@@ -27,6 +27,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from src.app import app
 from src.common.database import db
+from src.auth.security import get_current_user, require_admin
 from src.suppliers.schemas import SupplierCreate, SupplierUpdate
 from src.suppliers.service import SuppliersService
 from src.suppliers.seeder import SUPPLIERS_SEED, seed_if_empty
@@ -41,7 +42,14 @@ def _reset_db():
     # Clear the suppliers table
     for record in db.list_("suppliers"):
         db.delete("suppliers", record["id"])
+    for table in ("users", "profiles"):
+        for record in db.list_(table):
+            db.delete(table, record["id"])
+    app.dependency_overrides[get_current_user] = lambda: {"id": "test-admin", "role": "admin"}
+    app.dependency_overrides[require_admin] = lambda: {"id": "test-admin", "role": "admin"}
     yield
+    app.dependency_overrides.pop(get_current_user, None)
+    app.dependency_overrides.pop(require_admin, None)
 
 
 client = TestClient(app)

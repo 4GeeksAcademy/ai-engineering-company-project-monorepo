@@ -14,6 +14,9 @@ POST   /suppliers/{id}/suspend    — Suspend a supplier
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query
+from typing import Any
+
+from src.auth.security import get_current_user, require_admin
 
 from src.common.exceptions import NotFoundError, ValidationError
 from src.suppliers.schemas import (
@@ -47,6 +50,7 @@ def list_suppliers(
     category: str | None = Query(default=None, description="Filter by category slug"),
     status: str | None = Query(default=None, description="Filter by status: active or suspended"),
     service: SuppliersService = Depends(get_service),
+    _user: dict[str, Any] = Depends(get_current_user),
 ):
     """List all suppliers with optional filters.
 
@@ -65,6 +69,7 @@ def list_suppliers(
 def create_supplier(
     data: SupplierCreate,
     service: SuppliersService = Depends(get_service),
+    _admin: dict[str, Any] = Depends(require_admin),
 ):
     """Register a new supplier in the directory."""
     record = service.create(data)
@@ -75,6 +80,7 @@ def create_supplier(
 def get_supplier(
     supplier_id: int,
     service: SuppliersService = Depends(get_service),
+    _user: dict[str, Any] = Depends(get_current_user),
 ):
     """Get full details for a single supplier."""
     record = service.get(supplier_id)
@@ -86,6 +92,7 @@ def update_supplier(
     supplier_id: int,
     data: SupplierUpdate,
     service: SuppliersService = Depends(get_service),
+    _admin: dict[str, Any] = Depends(require_admin),
 ):
     """Update one or more fields on a supplier.
 
@@ -100,6 +107,7 @@ def update_supplier(
 def activate_supplier(
     supplier_id: int,
     service: SuppliersService = Depends(get_service),
+    _admin: dict[str, Any] = Depends(require_admin),
 ):
     """Activate a supplier. Suspended suppliers are kept in the directory (history preserved)."""
     record = service.set_status(supplier_id, "active")
@@ -110,6 +118,7 @@ def activate_supplier(
 def suspend_supplier(
     supplier_id: int,
     service: SuppliersService = Depends(get_service),
+    _admin: dict[str, Any] = Depends(require_admin),
 ):
     """Suspend a supplier. Suppliers are never deleted — only suspended (audit requirement)."""
     record = service.set_status(supplier_id, "suspended")

@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8001
     log_level: str = "info"
+    identity_api_url: str = "http://localhost:8002"
+    identity_service_token: str = ""
 
     model_config = {"env_prefix": "HC_INCIDENT_", "env_file": ".env"}
 

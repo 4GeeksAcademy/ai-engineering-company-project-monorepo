@@ -22,6 +22,8 @@ from packages.shared.models import (
     VALID_STATUSES,
 )
 from src.app import app
+from src.incidents.router import get_current_admin, _analysis_by_admin
+from src.common.settings import settings
 
 import csv
 import io
@@ -39,6 +41,16 @@ if str(_REPO_ROOT) not in sys.path:
 
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _authenticated_admin_and_empty_cache():
+    """Keep domain tests focused while exercising admin-scoped cache behavior."""
+    app.dependency_overrides[get_current_admin] = lambda: {"id": "test-admin", "role": "admin"}
+    _analysis_by_admin.clear()
+    yield
+    app.dependency_overrides.pop(get_current_admin, None)
+    _analysis_by_admin.clear()
 
 
 # =========================================================================
@@ -189,6 +201,48 @@ def test_export_after_analyze():
     assert "total_records" in body
     assert "valid_records" in body
     assert "satisfaction_average" in body
+
+
+def test_incident_identity_validation_fails_closed(monkeypatch):
+    from fastapi import HTTPException
+
+    monkeypatch.setattr(settings, "identity_service_token", "service-secret")
+    with pytest.raises(HTTPException) as missing:
+        get_current_admin(None)
+    assert missing.value.status_code == 401
+
+    monkeypatch.setattr(settings, "identity_service_token", "")
+    with pytest.raises(HTTPException) as unconfigured:
+        get_current_admin("Bearer user-token")
+    assert unconfigured.value.status_code == 503
+
+
+def test_incident_identity_rejects_non_admin(monkeypatch):
+    from types import SimpleNamespace
+    from fastapi import HTTPException
+
+    import src.incidents.router as incident_router
+
+    monkeypatch.setattr(settings, "identity_service_token", "service-secret")
+    monkeypatch.setattr(
+        incident_router.httpx,
+        "get",
+        lambda *args, **kwargs: SimpleNamespace(status_code=200, json=lambda: {"id": "user-1", "role": "user"}),
+    )
+    with pytest.raises(HTTPException) as rejected:
+        get_current_admin("Bearer user-token")
+    assert rejected.value.status_code == 403
+
+
+def test_incident_analysis_cache_is_isolated_by_admin():
+    content = _csv_text([_VALID_ROW])
+    response = client.post(
+        "/api/incidents/analyze",
+        files={"file": ("data.csv", content, "text/csv")},
+    )
+    assert response.status_code == 200
+    app.dependency_overrides[get_current_admin] = lambda: {"id": "different-admin", "role": "admin"}
+    assert client.get("/api/incidents/results/export").status_code == 404
 
 
 # =========================================================================
