@@ -1,0 +1,6 @@
+# HealthCore nightly telemetry export, 02:00 UTC.
+# Install with: crontab infra/nightly-export.crontab
+# The launcher resolves the repository path itself.
+# Replace this repository path with the deployed checkout when installing it.
+CRON_TZ=UTC
+0 2 * * * /workspaces/ai-engineering-company-project-monorepo-Carniel/scripts/nightly_export_cron.sh >> /home/vscode/healthcore-nightly-export.log 2>&1
