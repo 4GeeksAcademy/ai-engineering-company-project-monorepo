@@ -1,0 +1,1 @@
+"""Common utilities — settings, exceptions, database."""
