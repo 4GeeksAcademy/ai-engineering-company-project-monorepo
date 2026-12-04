@@ -1,0 +1,18 @@
+node_modules/
+dist/
+
+# Environment files — prevent accidental commits of local/prod secrets
+.env
+.env.*.local
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Next.js / Backoffice build output
+uis/backoffice/out/
+uis/backoffice/.next/
