@@ -40,11 +40,13 @@ def _database_url() -> URL:
     """Load and validate an explicit PostgreSQL URL without logging credentials."""
     url = os.getenv("DATABASE_URL", "").strip()
     if not url:
-        raise RuntimeError("DATABASE_URL must be set explicitly to run Alembic migrations")
+        raise RuntimeError(
+            "DATABASE_URL must be set explicitly to run Alembic migrations")
 
     parsed = make_url(url)
     if parsed.get_backend_name() != "postgresql":
-        raise RuntimeError("Alembic migrations are supported only for PostgreSQL")
+        raise RuntimeError(
+            "Alembic migrations are supported only for PostgreSQL")
     if parsed.drivername == "postgresql":
         parsed = parsed.set(drivername="postgresql+psycopg2")
     return parsed

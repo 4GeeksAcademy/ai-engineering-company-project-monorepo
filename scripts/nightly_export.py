@@ -25,6 +25,7 @@ from sqlalchemy import text
 import database
 from services import job_runner
 
+
 JOB_NAME = "nightly_export"
 
 
@@ -97,7 +98,7 @@ def export_telemetry_csv(target_date: date) -> Path:
                 record["timestamp"] = record["timestamp"].isoformat()
                 if record.get("tags") is not None:
                     record["tags"] = json.dumps(record["tags"], sort_keys=True,
-                                                 separators=(",", ":"))
+                                                separators=(",", ":"))
                 if record.get("value") is not None:
                     record["value"] = str(record["value"])
                 writer.writerow(record)
@@ -111,7 +112,8 @@ def trigger_pipeline(target_date: date) -> subprocess.CompletedProcess[str]:
     environment = os.environ.copy()
     environment["REPORT_MONTH_START"] = target_date.isoformat()
     return subprocess.run(
-        [sys.executable, str(REPO_ROOT / "data" / "pipelines" / "pipeline.py")],
+        [sys.executable, str(REPO_ROOT / "data" /
+                             "pipelines" / "pipeline.py")],
         cwd=REPO_ROOT,
         env=environment,
         capture_output=True,
@@ -162,7 +164,8 @@ def run_nightly_export() -> int:
     except Exception as exc:
         message = f"{type(exc).__name__}: {str(exc).strip()[:500]}"
         job_runner.update_job_run(run_id, "failed", message)
-        logger.error("execution failed: %s", message, extra={"status": "failed"})
+        logger.error("execution failed: %s", message,
+                     extra={"status": "failed"})
         raise
 
 

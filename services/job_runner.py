@@ -19,6 +19,7 @@ if str(API_ROOT) not in sys.path:
 
 import database
 
+
 logger = logging.getLogger("healthcore.job_runner")
 
 
@@ -31,7 +32,8 @@ def has_processing_lock(job_name: str) -> bool:
     try:
         with engine.connect() as connection:
             row = connection.execute(
-                text("SELECT 1 FROM job_runs WHERE job_name = :job_name AND status = 'processing' LIMIT 1"),
+                text(
+                    "SELECT 1 FROM job_runs WHERE job_name = :job_name AND status = 'processing' LIMIT 1"),
                 {"job_name": job_name},
             ).first()
         return row is not None
