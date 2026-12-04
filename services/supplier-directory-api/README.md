@@ -44,16 +44,37 @@ should not be committed as application source or treated as production backup.
 
 ## Endpoints
 
-| Method  | Path                       | Description                                                     |
-| ------- | -------------------------- | --------------------------------------------------------------- |
-| `GET`   | `/`                        | Supplier directory web interface                                |
-| `GET`   | `/health`                  | Health check                                                    |
-| `GET`   | `/suppliers`               | List suppliers (filters: `?country=`, `?category=`, `?status=`) |
-| `POST`  | `/suppliers`               | Register a new supplier                                         |
-| `GET`   | `/suppliers/{id}`          | Get supplier detail                                             |
-| `PATCH` | `/suppliers/{id}`          | Update supplier fields                                          |
-| `POST`  | `/suppliers/{id}/activate` | Activate a supplier                                             |
-| `POST`  | `/suppliers/{id}/suspend`  | Suspend a supplier                                              |
+| Method   | Path                       | Description                                                             |
+| -------- | -------------------------- | ----------------------------------------------------------------------- |
+| `GET`    | `/`                        | Supplier directory web interface                                        |
+| `GET`    | `/health`                  | Health check                                                            |
+| `GET`    | `/suppliers`               | List suppliers (filters: `?country=`, `?category=`, `?status=`)         |
+| `POST`   | `/suppliers`               | Register a new supplier                                                 |
+| `GET`    | `/suppliers/{id}`          | Get supplier detail                                                     |
+| `PATCH`  | `/suppliers/{id}`          | Update supplier fields                                                  |
+| `POST`   | `/suppliers/{id}/activate` | Activate a supplier                                                     |
+| `POST`   | `/suppliers/{id}/suspend`  | Suspend a supplier                                                      |
+| `POST`   | `/users`                   | Register a USER and linked TinyDB profile (invitation required)         |
+| `GET`    | `/users`                   | List users (ADMIN only)                                                 |
+| `GET`    | `/users/{id}`              | Read own account or any account as ADMIN                                |
+| `PUT`    | `/users/{id}`              | Update own email/password or any account as ADMIN                       |
+| `DELETE` | `/users/{id}`              | Delete own account or another account as ADMIN                          |
+| `GET`    | `/profiles/me`             | Read the authenticated user's profile                                   |
+| `PUT`    | `/profiles/me`             | Update the authenticated user's profile                                 |
+| `POST`   | `/auth/login`              | Login with JSON `email`/`password` or OAuth2 form (`username` is email) |
+| `GET`    | `/auth/me`                 | Read current identity and linked profile                                |
+| `GET`    | `/auth/validate`           | Internal token lookup (requires identity service header)                |
+
+All `/suppliers/*` routes require a valid bearer token. User registration is
+fail-closed: `REGISTRATION_SECRET` must be configured, and requests must include
+the matching `X-Registration-Secret`. If the server secret is not configured,
+registration returns `503`; a missing or incorrect request secret returns `403`.
+Rejected requests do not create accounts. Registration always creates the
+`user` role regardless of any submitted role value. `/users` list is
+ADMIN-only; account/profile changes are restricted to the owner or an ADMIN.
+Login accepts JSON `{"email": "...", "password": "..."}` as well as OAuth2
+form fields `username` (email) and `password`. Use `/docs` to try the
+registration → login → `/auth/me` → profile workflow.
 
 ## Business Rules
 
@@ -97,3 +118,32 @@ from this directory with `uv run uvicorn src.app:app --reload --port 8002`.
 The dashboard uses the same origin by default; if hosted separately, configure
 `window.SUPPLIER_API_BASE` before the page script runs or pass an `apiBase`
 query parameter. The API must allow that origin through `CORS_ORIGINS`.
+
+## Authentication operations and limits
+
+The safe `.env.example` lists all authentication settings, but its placeholder
+values are not production credentials. Generate unique, strong values for each
+deployment and provide them only through deployment environment variables (or
+a protected local `.env`, never committed): `JWT_SECRET_KEY` (at least 32
+characters), `ACCESS_TOKEN_EXPIRE_MINUTES`, the required `REGISTRATION_SECRET`,
+and optionally
+`BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD`. Initial admin bootstrap
+is idempotent and never overwrites or promotes an existing account. Configure
+both bootstrap values together; on API startup, the account is created as an
+ADMIN only when that email is not already registered. Sign-up always creates a
+USER. The API refuses to start when `JWT_SECRET_KEY` is missing or shorter
+than 32 characters. `User`
+and `Profile` records are stored in the same TinyDB file as supplier data;
+passwords are bcrypt hashes only. Back up the durable file, restrict its file
+permissions, and run exactly one Supplier API process as the sole writer:
+TinyDB JSON storage is not safe for multi-process/multi-host writers.
+
+For the Incident API, configure `HC_INCIDENT_IDENTITY_API_URL` and
+`HC_INCIDENT_IDENTITY_SERVICE_TOKEN` to match the Supplier API's
+`IDENTITY_SERVICE_TOKEN`. Each incident request validates its bearer token
+against this authority with a 3-second timeout; failures fail closed. Incident
+analysis/export/sample are ADMIN-only and cached per admin in process memory,
+so cache data is lost on restart and requires a single incident worker. The
+existing dashboards/backoffice do not yet authenticate and protected API
+calls will fail until frontend token integration is delivered. This setup is
+not by itself evidence of HIPAA or UK GDPR compliance.

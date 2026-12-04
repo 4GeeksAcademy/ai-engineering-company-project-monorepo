@@ -13,6 +13,11 @@
     main { width: min(1200px, calc(100% - 2rem)); margin: 1.5rem auto; }
     section, .table-wrap { background: white; border: 1px solid #dbe5e9; border-radius: 10px; box-shadow: 0 5px 20px #123c500d; }
     .form-card { padding: 1.2rem; margin-bottom: 1.2rem; }
+    #auth-card { max-width: 620px; margin: 1.5rem auto; }
+    #auth-card[hidden], #dashboard[hidden] { display: none; }
+    #auth-message { min-height: 1.3rem; margin: .65rem 0 0; color: #a32929; }
+    .auth-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+    #account-bar { display: flex; justify-content: flex-end; align-items: center; gap: .7rem; margin-bottom: .8rem; color: #526b79; }
     h2 { margin: 0 0 .9rem; font-size: 1.15rem; }
     .form-grid, .filters { display: flex; flex-wrap: wrap; gap: .7rem; }
     .form-grid label { display: grid; gap: .3rem; flex: 1 1 180px; font-size: .84rem; color: #526b79; }
@@ -46,6 +51,26 @@
 <body>
   <header><h1>Supplier Directory</h1><p>HealthCore Digital · Clinical and technology suppliers</p></header>
   <main>
+    <section id="auth-card" class="form-card" aria-labelledby="auth-title">
+      <h2 id="auth-title">Sign in to the supplier directory</h2>
+      <form id="auth-form">
+        <div class="form-grid">
+          <label>Email<input name="email" type="email" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <div id="registration-fields" hidden>
+            <label>Your name<input name="name" autocomplete="name"></label>
+            <label>Invitation secret (if required)<input name="registration_secret" autocomplete="off"></label>
+          </div>
+        </div>
+        <p id="auth-message" role="alert"></p>
+        <div class="auth-actions">
+          <button id="auth-submit" type="submit">Sign in</button>
+          <button id="auth-mode" class="secondary" type="button">Create account</button>
+        </div>
+      </form>
+    </section>
+    <div id="dashboard" hidden>
+    <div id="account-bar"><span id="account-label"></span><button id="logout-button" class="secondary" type="button">Sign out</button></div>
     <section class="form-card" aria-labelledby="create-title">
       <h2 id="create-title">Register a supplier</h2>
       <form id="create-form">
@@ -74,6 +99,7 @@
       <thead><tr><th>Supplier</th><th>Country</th><th>Category</th><th>Monthly rate</th><th>Status</th><th>Agreement</th><th>Renewal</th><th>Manage</th></tr></thead>
       <tbody id="suppliers"></tbody>
     </table><div id="message" role="status">Loading supplier data…</div></div>
+    </div>
   </main>
 <script>
   const configuredApiBase = window.SUPPLIER_API_BASE || new URLSearchParams(window.location.search).get("apiBase") || "";
@@ -89,6 +115,17 @@
   const form = document.querySelector("#create-form");
   const formMessage = document.querySelector("#form-message");
   const createButton = document.querySelector("#create-button");
+  const authCard = document.querySelector("#auth-card");
+  const authForm = document.querySelector("#auth-form");
+  const authTitle = document.querySelector("#auth-title");
+  const authMessage = document.querySelector("#auth-message");
+  const authSubmit = document.querySelector("#auth-submit");
+  const authMode = document.querySelector("#auth-mode");
+  const registrationFields = document.querySelector("#registration-fields");
+  const dashboard = document.querySelector("#dashboard");
+  const accountLabel = document.querySelector("#account-label");
+  let accessToken = "";
+  let isRegistering = false;
   let suppliers = [];
   function categoryLabel(value) { return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
   function addCategoryOptions(select) {
@@ -99,11 +136,33 @@
   addCategoryOptions(form.elements.category);
   addCategoryOptions(categoryFilter);
   function element(tag, text, className) { const node = document.createElement(tag); node.textContent = text || "—"; if (className) node.className = className; return node; }
+  function showSignedOut(messageText = "") {
+    accessToken = "";
+    suppliers = [];
+    rows.replaceChildren();
+    authCard.hidden = false;
+    dashboard.hidden = true;
+    authMessage.textContent = messageText;
+    count.textContent = "Sign in to view suppliers";
+    message.hidden = false;
+    message.classList.remove("error");
+    message.textContent = "Sign in to load supplier data.";
+  }
+  function showSignedIn(email) {
+    authCard.hidden = true;
+    dashboard.hidden = false;
+    accountLabel.textContent = `Signed in as ${email}`;
+  }
   async function request(path, options = {}) {
-    const response = await fetch(`${API_BASE}${path}`, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+    const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
     if (!response.ok) {
       const body = await response.json().catch(() => null);
       const detail = Array.isArray(body?.detail) ? body.detail.map((item) => item.msg).join("; ") : body?.message || body?.detail;
+      if (response.status === 401 && !path.startsWith("/auth/login")) {
+        showSignedOut("Your session expired or is no longer valid. Please sign in again.");
+      }
       throw new Error(detail || `Request failed (${response.status})`);
     }
     return response.status === 204 ? null : response.json();
@@ -144,9 +203,55 @@
     message.hidden = visible.length > 0; message.classList.remove("error"); message.textContent = visible.length ? "" : "No suppliers match these filters.";
   }
   async function loadSuppliers() {
+    if (!accessToken) return;
     try { const data = await request("/suppliers"); suppliers = data.suppliers || []; render(); }
     catch (error) { count.textContent = "Could not load directory"; message.hidden = false; message.classList.add("error"); message.textContent = `Supplier data could not be loaded. ${error.message}`; }
   }
+  authMode.addEventListener("click", () => {
+    isRegistering = !isRegistering;
+    registrationFields.hidden = !isRegistering;
+    authTitle.textContent = isRegistering ? "Create a supplier directory account" : "Sign in to the supplier directory";
+    authSubmit.textContent = isRegistering ? "Create account" : "Sign in";
+    authMode.textContent = isRegistering ? "Back to sign in" : "Create account";
+    authForm.elements.password.autocomplete = isRegistering ? "new-password" : "current-password";
+    authForm.elements.name.required = isRegistering;
+    authMessage.textContent = "";
+  });
+  authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    authMessage.textContent = "";
+    authSubmit.disabled = true;
+    const values = new FormData(authForm);
+    const email = String(values.get("email")).trim();
+    const password = String(values.get("password"));
+    try {
+      if (isRegistering) {
+        const headers = {};
+        const registrationSecret = String(values.get("registration_secret") || "").trim();
+        if (registrationSecret) headers["X-Registration-Secret"] = registrationSecret;
+        await request("/users", {
+          method: "POST", headers,
+          body: JSON.stringify({ email, password, name: String(values.get("name") || "") }),
+        });
+      }
+      const credentials = new URLSearchParams({ username: email, password });
+      const result = await request("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: credentials,
+      });
+      accessToken = result.access_token;
+      showSignedIn(email);
+      await loadSuppliers();
+    } catch (error) {
+      authMessage.textContent = isRegistering
+        ? `Could not create account or sign in: ${error.message}`
+        : `Could not sign in: ${error.message}`;
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+  document.querySelector("#logout-button").addEventListener("click", () => showSignedOut());
   form.addEventListener("submit", async (event) => {
     event.preventDefault(); formMessage.classList.remove("error"); formMessage.textContent = ""; createButton.disabled = true;
     const values = new FormData(form); const country = values.get("country");
@@ -156,7 +261,7 @@
     finally { createButton.disabled = false; }
   });
   for (const control of [search, countryFilter, categoryFilter, statusFilter]) control.addEventListener(control === search ? "input" : "change", render);
-  loadSuppliers();
+  showSignedOut();
 </script>
 </body>
 </html>

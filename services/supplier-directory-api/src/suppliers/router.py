@@ -16,6 +16,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query
 
 from src.common.exceptions import NotFoundError, ValidationError
+from src.auth.security import get_current_user
 from src.common.settings import settings
 from src.suppliers.schemas import (
     SupplierCreate,
@@ -26,7 +27,9 @@ from src.suppliers.schemas import (
 )
 from src.suppliers.service import SuppliersService
 
-router = APIRouter(prefix="/suppliers", tags=["suppliers"])
+router = APIRouter(
+    prefix="/suppliers", tags=["suppliers"], dependencies=[Depends(get_current_user)]
+)
 
 
 # ── Dependency ──────────────────────────────────────────────
@@ -45,9 +48,12 @@ def get_service() -> SuppliersService:
 
 @router.get("", response_model=SupplierListResponse)
 def list_suppliers(
-    country: str | None = Query(default=None, description="Filter by country: USA or UK"),
-    category: str | None = Query(default=None, description="Filter by category slug"),
-    status: str | None = Query(default=None, description="Filter by status: active or suspended"),
+    country: str | None = Query(
+        default=None, description="Filter by country: USA or UK"),
+    category: str | None = Query(
+        default=None, description="Filter by category slug"),
+    status: str | None = Query(
+        default=None, description="Filter by status: active or suspended"),
     service: SuppliersService = Depends(get_service),
 ):
     """List all suppliers with optional filters.
@@ -56,7 +62,8 @@ def list_suppliers(
     independently, and by category to quickly locate suppliers of a
     specific type.
     """
-    suppliers = service.list_(country=country, category=category, status=status)
+    suppliers = service.list_(
+        country=country, category=category, status=status)
     return SupplierListResponse(
         suppliers=[_to_response(s) for s in suppliers],
         count=len(suppliers),

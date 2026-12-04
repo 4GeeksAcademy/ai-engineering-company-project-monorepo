@@ -22,6 +22,7 @@ from packages.shared.models import (
     VALID_STATUSES,
 )
 from src.app import app
+from src.incidents.router import get_current_admin
 
 import csv
 import io
@@ -39,6 +40,15 @@ if str(_REPO_ROOT) not in sys.path:
 
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _authenticated_admin_for_legacy_route_tests():
+    """Existing domain tests run as an authenticated admin fixture."""
+    app.dependency_overrides[get_current_admin] = lambda: {
+        "id": "test-admin", "role": "admin"}
+    yield
+    app.dependency_overrides.pop(get_current_admin, None)
 
 
 # =========================================================================

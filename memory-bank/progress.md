@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-03
+> **Last updated:** 2026-12-04
 
-> **This update:** Milestone 9 — Supplier Directory API improvements: persistent TinyDB storage, isolated tests, dashboard management controls, and input-validation hardening.
+> **This update:** Milestone 9 — Supplier API authentication hardening: validated JWT configuration and create-only bootstrap admin.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -51,6 +51,7 @@
 - [x] **TinyDB persistence and configuration** — JSON file storage survives restarts, supports `SUPPLIER_DB_PATH`, and can be disabled for seeding with `SEED_ON_STARTUP=false`.
 - [x] **Dashboard management controls** — Create suppliers, filter by category, edit monthly rates, and activate/suspend records; supports an optional API base URL for cross-origin hosting.
 - [x] **Test isolation and validation hardening** — Tests use temporary TinyDB storage without changing the developer database; impossible dates, empty categories, and blank update names are rejected.
+- [x] **Authentication bootstrap hardening** — API startup requires a JWT secret of at least 32 characters; bootstrap credentials must be complete and valid, and bootstrap does not change an existing account or elevate an existing USER.
 - [x] **Verification** — Supplier API test suite passes (51 tests); dashboard JavaScript parses; monorepo tests pass (31 tests) and root TypeScript typecheck passes. Existing supplier database checksum is unchanged.
 - [x] **Backoffice integration and end-to-end smoke coverage** — Backoffice navigation now exposes the supplier dashboard, Next.js proxies Incident and Supplier API routes via configurable targets, and `scripts/e2e-smoke.mjs` exercises dashboard access, incident sample, and supplier list/create/update/suspend/activate.
 - [x] **PR #5 merged** — Squashed and merged into `main`, branch deleted.
