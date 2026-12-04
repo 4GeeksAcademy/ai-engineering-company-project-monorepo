@@ -16,3 +16,7 @@ __pycache__/
 # Next.js / Backoffice build output
 uis/backoffice/out/
 uis/backoffice/.next/
+
+# Next.js build output
+.next/
+uis/*/.next/
