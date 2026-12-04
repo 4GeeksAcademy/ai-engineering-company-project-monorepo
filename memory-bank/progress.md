@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-04
 
-> **This update:** Milestone 9 — Supplier API authentication hardening: validated JWT configuration and create-only bootstrap admin.
+> **This update:** Milestone 9 supplier API authentication hardening, plus Playwright browser smoke coverage for the public website and enquiry form (merged to `main`).
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -75,6 +75,14 @@
 - [x] **Dashboard screenshots** — Added three Incident File Analyzer review screenshots under `screenshots/company_screenshots/`.
 - [x] **Verification** — Confirmed Incident API tests pass (33 tests), backoffice TypeScript passes, and Next.js production build completes successfully.
 
+### Public Website — Browser Smoke Coverage
+
+- [x] **Playwright setup** — Added `@playwright/test`, a `test:browser` npm script, and a config that starts a local static server automatically.
+- [x] **Browser scenarios** — Added five smoke tests for homepage content and enquiry link, English/Spanish language switching, mobile overflow, enquiry validation and translation, conditional fields, and successful submission.
+- [x] **Documentation and ignores** — Documented browser-test setup in `README.md`; ignored Playwright reports and test artifacts.
+- [x] **Validation** — Existing monorepo tests pass (31 tests), root TypeScript typecheck and production build pass, and Playwright discovers all five scenarios. Browser assertions could not be run in the Alpine workspace because Chromium's required system libraries are unavailable and cannot be installed without elevated permissions.
+- [x] **Published** — Feature commit `8881a4d` merged to `main` in `17be236`, pushed to `origin/main`; working tree is clean.
+
 ---
 
 ## 🔜 Next Steps
@@ -99,3 +107,4 @@
 | 2026-12-02 | Added root pytest configuration and committed dashboard screenshot assets                | `pytest.ini` makes shared `packages` imports reliable when tests run from the monorepo root. Screenshot assets document the Incident File Analyzer dashboard under `screenshots/company_screenshots/`.                                   |
 | 2026-12-02 | Implemented `services/supplier-directory-api/` — Supplier Directory API                  | Lightweight FastAPI service for centralised supplier registry. 7 endpoints, 15 seed suppliers, 46 tests. Business rules: currency/country validation, rate audit trail, suspension over deletion. PR #5 squashed and merged into `main`. |
 | 2026-12-03 | Integrated backoffice routes for Incident and Supplier APIs                              | Unified navigation and configurable Next.js proxies let the backoffice reach both independent services; added a repeatable smoke flow in `scripts/e2e-smoke.mjs`.                                                                        |
+| 2026-12-04 | Added and merged public website Playwright browser smoke tests                           | Five browser scenarios cover homepage content, localization, mobile layout, and enquiry-form workflows. Unit tests, typecheck, build, and test discovery passed; browser execution remains to be verified in an environment with compatible Chromium dependencies. |
