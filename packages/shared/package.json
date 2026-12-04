@@ -1,15 +1,12 @@
 {
-  "name": "@repo/shared-types",
-  "version": "0.0.1",
+  "name": "@repo/shared",
+  "version": "0.1.0",
   "private": true,
-  "description": "Shared types for AI Engineering transversal projects",
-  "main": "index.ts",
-  "types": "index.ts",
-  "scripts": {},
+  "description": "Shared Python utilities for HealthCore services — validation, metrics, and data models",
   "keywords": [
-    "types",
-    "shared"
+    "shared",
+    "utils"
   ],
-  "author": "",
+  "author": "HealthCore Digital",
   "license": "MIT"
 }

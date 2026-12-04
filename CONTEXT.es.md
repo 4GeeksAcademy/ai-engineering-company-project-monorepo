@@ -1,16 +1,15 @@
-# Contexto de tu empresa
+# Contexto de HealthCore
 
-**Reemplaza este contenido** por el contexto de la empresa que te hayan asignado:
+## Empresa
 
-- **Brasaland** — `brasaland-BRIEFING.md` (cadena de restaurantes de comida a la parrilla, Colombia + EEUU)
-- **TrackFlow** — `trackflow-BRIEFING.md` (última milla y almacén, EEUU + España)
-- **Nexova** — `nexova-BRIEFING.md` (consultoría de RR. HH. y adquisición de talento, España + EEUU)
-- **HealthCore** — `healthcore-BRIEFING.md` (red de clínicas ambulatorias, EE.UU. + Reino Unido)
+HealthCore es una empresa de atención médica ambulatoria fundada en 2011 en Austin, Texas. Opera 12 clínicas: nueve en Estados Unidos (Texas, Florida y Georgia) y tres en el Reino Unido (Londres y Manchester). Ofrece atención primaria, consultas especializadas, manejo de enfermedades crónicas y programas de salud preventiva. Cuenta con aproximadamente 200 empleados y genera alrededor de 28 millones de dólares en ingresos anuales. Sus fortalezas son las citas el mismo día, los horarios extendidos y el personal bilingüe en sus ubicaciones de EE. UU.
 
-Cada proyecto te indicará el archivo de contexto correcto. Usa su contenido para crear el contexto de tu proyecto y que todo el trabajo del proyecto y tus agentes de código de IA usen los mismos datos de dominio, nombres de campos y restricciones. No copies y pegues sus contenidos; procésalos primero con tus agentes.
+## Alcance del sitio público
 
----
+Para este hito, el sitio público presenta las seis clínicas estadounidenses especificadas en el directorio aprobado. No se deben mostrar las clínicas ni las ubicaciones del Reino Unido en la página pública. El teléfono de Londres indicado en la sección de contacto es la única excepción permitida.
 
-_Hasta que añadas tu contexto, mantén este placeholder para que la estructura del repositorio quede clara._
+El sitio debe estar disponible en inglés y español. El formulario recopila consultas de pacientes para que el personal de recepción pueda hacer seguimiento; no reserva citas y, en esta demostración, no debe transmitir ni almacenar datos enviados.
 
-_These instructions are also available in [English](./CONTEXT.md)._
+Consulta [el contexto del hito en inglés](./CONTEXT.md) y el [resumen local del Hito 1](./CONTEXT-healthcore-milestone1.md) para conocer los servicios, las seis clínicas, los campos y las validaciones aprobados.
+
+También usa [`healthcore-BRIEFING.en.md`](./healthcore-BRIEFING.en.md) para mantener datos de dominio, nombres de campos y restricciones coherentes en los agentes de código de IA.

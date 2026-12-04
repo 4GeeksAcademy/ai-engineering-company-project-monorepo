@@ -1,0 +1,149 @@
+# HealthCore — Supplier Directory API
+
+A lightweight FastAPI service for managing HealthCore's clinical and technology suppliers across the US and UK.
+
+## Purpose
+
+Centralised registry of external suppliers, requested jointly by **Diane Foster** (VP of People) and **Claire Whitfield** (Chief Compliance Officer). Until now, each department managed its own list in separate spreadsheets. This API provides a single source of truth with compliance-agreement tracking (BAA/DPA), rate management, and supplier lifecycle control.
+
+## Quick Start
+
+```bash
+# Install dependencies
+uv sync
+
+# Seed the persistent local directory (prints inserted suppliers)
+uv run seed
+
+# Run the API (port 8002)
+uv run uvicorn src.app:app --reload --port 8002
+
+# Open API docs
+open http://localhost:8002/docs
+```
+
+## Backoffice integration
+
+The Next.js backoffice serves the management dashboard at
+`/supplier-directory.html` and proxies `/suppliers/*` to this API. Start the
+supplier service on port 8002 and the Incident API on port 8001, then run the
+backoffice from `uis/backoffice` with `npm run dev`. Override the API targets
+with `SUPPLIER_API_PROXY_TARGET` and `INCIDENT_API_PROXY_TARGET` when the
+services run elsewhere. The older `API_PROXY_TARGET` remains supported for the
+Incident API. With both APIs and the backoffice running, execute
+`node scripts/e2e-smoke.mjs` from the repository root to verify dashboard
+loading and incident/supplier API flows through the backoffice proxy.
+
+To use pip rather than uv, install with `pip install -r requirements.txt`.
+
+Run these commands from `services/supplier-directory-api`. Supplier records are
+stored in `supplier_directory.json` using TinyDB and persist across restarts.
+Set `SUPPLIER_DB_PATH` to use a different file (for example, a mounted durable
+volume in a deployment). The default database file is local runtime data and
+should not be committed as application source or treated as production backup.
+
+## Endpoints
+
+| Method   | Path                       | Description                                                             |
+| -------- | -------------------------- | ----------------------------------------------------------------------- |
+| `GET`    | `/`                        | Supplier directory web interface                                        |
+| `GET`    | `/health`                  | Health check                                                            |
+| `GET`    | `/suppliers`               | List suppliers (filters: `?country=`, `?category=`, `?status=`)         |
+| `POST`   | `/suppliers`               | Register a new supplier                                                 |
+| `GET`    | `/suppliers/{id}`          | Get supplier detail                                                     |
+| `PATCH`  | `/suppliers/{id}`          | Update supplier fields                                                  |
+| `POST`   | `/suppliers/{id}/activate` | Activate a supplier                                                     |
+| `POST`   | `/suppliers/{id}/suspend`  | Suspend a supplier                                                      |
+| `POST`   | `/users`                   | Register a USER and linked TinyDB profile (invitation required)         |
+| `GET`    | `/users`                   | List users (ADMIN only)                                                 |
+| `GET`    | `/users/{id}`              | Read own account or any account as ADMIN                                |
+| `PUT`    | `/users/{id}`              | Update own email/password or any account as ADMIN                       |
+| `DELETE` | `/users/{id}`              | Delete own account or another account as ADMIN                          |
+| `GET`    | `/profiles/me`             | Read the authenticated user's profile                                   |
+| `PUT`    | `/profiles/me`             | Update the authenticated user's profile                                 |
+| `POST`   | `/auth/login`              | Login with JSON `email`/`password` or OAuth2 form (`username` is email) |
+| `GET`    | `/auth/me`                 | Read current identity and linked profile                                |
+| `GET`    | `/auth/validate`           | Internal token lookup (requires identity service header)                |
+
+All `/suppliers/*` routes require a valid bearer token. User registration is
+fail-closed: `REGISTRATION_SECRET` must be configured, and requests must include
+the matching `X-Registration-Secret`. If the server secret is not configured,
+registration returns `503`; a missing or incorrect request secret returns `403`.
+Rejected requests do not create accounts. Registration always creates the
+`user` role regardless of any submitted role value. `/users` list is
+ADMIN-only; account/profile changes are restricted to the owner or an ADMIN.
+Login accepts JSON `{"email": "...", "password": "..."}` as well as OAuth2
+form fields `username` (email) and `password`. Use `/docs` to try the
+registration → login → `/auth/me` → profile workflow.
+
+## Business Rules
+
+- **Currency by country:** USA → USD, UK → GBP. Inconsistent combinations are rejected.
+- **Rate traceability:** Every `monthly_rate` update records a new `updated_at` timestamp for audit trail (Claire's compliance requirement).
+- **Suspension, not deletion:** Suppliers are never hard-deleted — only suspended. This preserves audit history.
+- **Auto-seeding:** When `SEED_ON_STARTUP=true` (the default), API requests seed the 15 initial suppliers only when the database is empty. Set it to `false` to disable automatic seeding. Existing data is never overwritten. `uv run seed` writes to the same persistent store and reports its current contents.
+
+## Seed Data
+
+15 suppliers in the initial seed dataset:
+
+- 9 US suppliers (McKesson, Quest Diagnostics, Epic Systems, Availity, Twilio, AWS Healthcare, Workday, ServiceMaster Clean, Healthstream LMS)
+- 6 UK suppliers (NHS Supply Chain, Synnovis UK, EMIS Health, Microsoft Azure UK, Sage Payroll UK, Nuffield Health Supplies)
+
+## Valid Categories
+
+`medical_supplies`, `laboratory_services`, `pharmaceutical`, `clinical_software`, `it_infrastructure`, `hr_and_payroll_software`, `cleaning_and_facilities`, `patient_communication`, `billing_and_coding_software`, `training_platforms`
+
+## Tests
+
+```bash
+pytest tests/ -v
+```
+
+Tests cover:
+
+- Health check & metadata
+- CRUD operations (create, list, get, update)
+- Business rule validation (currency/country, categories, statuses)
+- Activate/suspend lifecycle
+- Seed data validation (15 suppliers, all valid)
+- Edge cases (empty fields, invalid dates, compliance values)
+
+## Environment
+
+Configuration: `SEED_ON_STARTUP` controls automatic seed loading, and
+`SUPPLIER_DB_PATH` selects the TinyDB JSON file (default:
+`supplier_directory.json` in the service directory). The service can be run
+from this directory with `uv run uvicorn src.app:app --reload --port 8002`.
+The dashboard uses the same origin by default; if hosted separately, configure
+`window.SUPPLIER_API_BASE` before the page script runs or pass an `apiBase`
+query parameter. The API must allow that origin through `CORS_ORIGINS`.
+
+## Authentication operations and limits
+
+The safe `.env.example` lists all authentication settings, but its placeholder
+values are not production credentials. Generate unique, strong values for each
+deployment and provide them only through deployment environment variables (or
+a protected local `.env`, never committed): `JWT_SECRET_KEY` (at least 32
+characters), `ACCESS_TOKEN_EXPIRE_MINUTES`, the required `REGISTRATION_SECRET`,
+and optionally
+`BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD`. Initial admin bootstrap
+is idempotent and never overwrites or promotes an existing account. Configure
+both bootstrap values together; on API startup, the account is created as an
+ADMIN only when that email is not already registered. Sign-up always creates a
+USER. The API refuses to start when `JWT_SECRET_KEY` is missing or shorter
+than 32 characters. `User`
+and `Profile` records are stored in the same TinyDB file as supplier data;
+passwords are bcrypt hashes only. Back up the durable file, restrict its file
+permissions, and run exactly one Supplier API process as the sole writer:
+TinyDB JSON storage is not safe for multi-process/multi-host writers.
+
+For the Incident API, configure `HC_INCIDENT_IDENTITY_API_URL` and
+`HC_INCIDENT_IDENTITY_SERVICE_TOKEN` to match the Supplier API's
+`IDENTITY_SERVICE_TOKEN`. Each incident request validates its bearer token
+against this authority with a 3-second timeout; failures fail closed. Incident
+analysis/export/sample are ADMIN-only and cached per admin in process memory,
+so cache data is lost on restart and requires a single incident worker. The
+existing dashboards/backoffice do not yet authenticate and protected API
+calls will fail until frontend token integration is delivered. This setup is
+not by itself evidence of HIPAA or UK GDPR compliance.
