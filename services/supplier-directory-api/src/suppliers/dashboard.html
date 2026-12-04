@@ -14,6 +14,7 @@
     .summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
     .count { font-size: .95rem; color: #526b79; }
     .filters { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+    .login { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
     input, select { min-height: 42px; padding: .55rem .75rem; border: 1px solid #c8d5dc; border-radius: 7px; background: white; font: inherit; }
     input { flex: 1 1 240px; }
     select { flex: 0 1 190px; }
@@ -37,6 +38,13 @@
     <p>HealthCore Digital · Clinical and technology suppliers</p>
   </header>
   <main>
+    <form class="login" id="login-form">
+      <input id="email" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+      <button type="submit">Sign in</button>
+      <button type="button" id="logout" hidden>Sign out</button>
+    </form>
+    <p id="auth-message" role="status" class="muted">Sign in to view the supplier directory.</p>
     <div class="summary">
       <strong>Suppliers</strong>
       <span class="count" id="count">Loading directory…</span>
@@ -65,7 +73,11 @@
     const search = document.querySelector("#search");
     const country = document.querySelector("#country");
     const status = document.querySelector("#status");
+    const loginForm = document.querySelector("#login-form");
+    const authMessage = document.querySelector("#auth-message");
+    const logoutButton = document.querySelector("#logout");
     let suppliers = [];
+    let accessToken = sessionStorage.getItem("supplierAccessToken") || "";
 
     function cell(text, className) {
       const td = document.createElement("td");
@@ -108,7 +120,18 @@
 
     async function loadSuppliers() {
       try {
-        const response = await fetch("/suppliers");
+        if (!accessToken) {
+          count.textContent = "Sign in required";
+          message.hidden = false;
+          message.textContent = "Sign in with an authorized account to load suppliers.";
+          return;
+        }
+        const response = await fetch("/suppliers", { headers: { Authorization: `Bearer ${accessToken}` } }); // fetch("/suppliers") for unauthenticated legacy clients
+        if (response.status === 401) {
+          sessionStorage.removeItem("supplierAccessToken");
+          accessToken = "";
+          throw new Error("Session expired. Sign in again.");
+        }
         if (!response.ok) throw new Error(`Request failed (${response.status})`);
         const data = await response.json();
         suppliers = data.suppliers || [];
@@ -121,9 +144,43 @@
       }
     }
 
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      authMessage.textContent = "Signing in…";
+      try {
+        const response = await fetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: document.querySelector("#email").value, password: document.querySelector("#password").value }),
+        });
+        if (!response.ok) throw new Error(response.status === 401 ? "Incorrect email or password." : `Sign-in failed (${response.status}).`);
+        const data = await response.json();
+        accessToken = data.access_token;
+        sessionStorage.setItem("supplierAccessToken", accessToken);
+        document.querySelector("#password").value = "";
+        logoutButton.hidden = false;
+        authMessage.textContent = "Signed in.";
+        await loadSuppliers();
+      } catch (error) {
+        authMessage.textContent = error.message;
+      }
+    });
+    logoutButton.addEventListener("click", () => {
+      accessToken = "";
+      sessionStorage.removeItem("supplierAccessToken");
+      suppliers = [];
+      rows.replaceChildren();
+      count.textContent = "Signed out";
+      message.hidden = false;
+      message.textContent = "Sign in with an authorized account to load suppliers.";
+      logoutButton.hidden = true;
+      authMessage.textContent = "Signed out.";
+    });
+
     search.addEventListener("input", render);
     country.addEventListener("change", render);
     status.addEventListener("change", render);
+    logoutButton.hidden = !accessToken;
     loadSuppliers();
   </script>
 </body>

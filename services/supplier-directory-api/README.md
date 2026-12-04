@@ -34,6 +34,17 @@ open http://localhost:8002/docs
 | `PATCH` | `/suppliers/{id}` | Update supplier fields |
 | `POST` | `/suppliers/{id}/activate` | Activate a supplier |
 | `POST` | `/suppliers/{id}/suspend` | Suspend a supplier |
+| `POST` | `/auth/login` | Exchange email/password for a bearer token |
+| `POST` | `/users` | Register with `X-Registration-Secret` (always creates a USER) |
+| `GET` | `/auth/me` | Return the authenticated identity and profile |
+| `GET` | `/auth/validate` | Internal token validation for trusted services |
+
+Supplier listing/detail routes require a bearer token; supplier mutations require
+an ADMIN token. Registration fails closed (503) until `REGISTRATION_SECRET` is
+configured, and returns 403 for an absent or incorrect invitation secret.
+Configure a random `JWT_SECRET_KEY` of at least 32 characters. Optional initial
+admin creation requires both `BOOTSTRAP_ADMIN_EMAIL` and
+`BOOTSTRAP_ADMIN_PASSWORD`.
 
 ## Business Rules
 
@@ -69,3 +80,5 @@ All 46 tests pass, covering:
 ## Environment
 
 See `.env.example` for all available configuration variables. Copy to `.env` and adjust as needed.
+The Incident API must use the same `IDENTITY_SERVICE_TOKEN` as
+`HC_INCIDENT_IDENTITY_SERVICE_TOKEN`; never commit actual `.env` values.

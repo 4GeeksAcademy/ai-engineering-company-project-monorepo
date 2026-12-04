@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-02
 
-> **This update:** Milestone 9 — Supplier Directory API implemented, tested (46 tests), PR #5 merged into `main`.
+> **This update:** Milestone 6 finalised and Milestone 9 Supplier Directory API implemented (46 tests); PRs #4 and #5 merged into `main`. `.gitignore` hardened to exclude `out/` and `.next/` build artifacts.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -72,7 +72,7 @@
 
 ### Milestone 6 — HealthCore Incident File Analyzer (Incident API + Frontend)
 
-- [x] **Incident Analysis API** (`services/incident-api/`) — FastAPI service for CSV upload, row-by-row validation, summary stats, satisfaction scoring, CSV download
+- [x] **Incident Analysis API** (`services/api/`) — FastAPI service for CSV upload, row-by-row validation, summary stats, satisfaction scoring, CSV download
 - [x] **Backoffice UI** (`uis/backoffice/`) — Next.js-based internal dashboard for incident analytics, file upload, results visualization
 - [x] **Shared types** (`packages/shared/types/index.ts`) — `BaseEntity`, `Id` type for cross-project use
 - [x] **TypeScript compilation** — Clean pass (`tsc --noEmit` exit 0)
@@ -130,7 +130,7 @@
 
 ### Milestone 6b — Incident API Hardening & Improvements
 
-- [x] **33 Incident API tests** (`services/incident-api/tests/test_incidents.py`) — covers health check, file validation (empty, no file, non-CSV), valid CSV, invalid records, satisfaction scoring, export before/during/after analysis, plus 18 unit test cases for `ValidateRecord`, 4 for `ComputeMetrics`/`percent_str`/`LoadRecords`
+- [x] **33 Incident API tests** (`services/api/tests/test_incidents.py`) — covers health check, file validation (empty, no file, non-CSV), valid CSV, invalid records, satisfaction scoring, export before/during/after analysis, plus 18 unit test cases for `ValidateRecord`, 4 for `ComputeMetrics`/`percent_str`/`LoadRecords`
 - [x] **File upload hardening** — 50MB max file size limit, empty file rejection with clear error message
 - [x] **Fixed fragile `sys.path.insert`** — Imports now come AFTER path setup; path deduplication (checks `sys.path` before inserting); cleaner path resolution using `parents[4]`
 - [x] **CORS config normalised** — Both APIs now use `List[str]` for `cors_origins` instead of comma-separated string hack
@@ -144,6 +144,7 @@
 - [x] **Monorepo pytest configuration** — Added root `pytest.ini` with `pythonpath = .` so shared `packages` imports work from the repository root.
 - [x] **Dashboard screenshots** — Added three Incident File Analyzer review screenshots under `screenshots/company_screenshots/`.
 - [x] **Verification** — Confirmed Incident API tests pass (33 tests), backoffice TypeScript passes, and Next.js production build completes successfully.
+- [x] **Milestone 6 finalised** — Merge conflict resolved, PR #4 ([#4](https://github.com/La2ryx/ai-engineering-company-project-monorepo/pull/4)) merged into `main`. `tsconfig.json` conflict reconciled, `.gitignore` hardened (`uis/backoffice/out/`, `uis/backoffice/.next/`). Workspace clean, no errors.
 
 ---
 
@@ -171,4 +172,5 @@
 | 2026-11-30 | Added "Initial Technical Decisions and Next Steps" section to architecture document      | Fills the structural gap identified in the reference checklist — documents FastAPI conventions, environment-based config, and concrete next steps for PostgreSQL, auth, and API versioning.                                                                                           |
 | 2026-11-30 | Added environment configuration system (`src/common/settings.py`, `.env.example`)        | Centralises all configuration (API metadata, CORS origins, database URL, log level) via env vars with `.env` support. Replaces hardcoded values in `app.py`. Addresses the "environment drift" risk and CORS-per-environment gap from the checklist.                                  |
 | 2026-12-02 | Added root pytest configuration and committed dashboard screenshot assets                | `pytest.ini` makes shared `packages` imports reliable when tests run from the monorepo root. Screenshot assets document the Incident File Analyzer dashboard under `screenshots/company_screenshots/`.                                                                                |
+| 2026-12-02 | Added `out/types/**/*.ts` to tsconfig includes and hardened `.gitignore`                 | Ensures TypeScript analyses generated type stubs; `uis/backoffice/out/` and `uis/backoffice/.next/` excluded to keep git status clean. Resolved merge conflict with `main` and merged PR #4.                                                                                          |
 | 2026-12-02 | Implemented `services/supplier-directory-api/` — Supplier Directory API                  | Lightweight FastAPI service for centralised supplier registry. 7 endpoints, 15 seed suppliers, 46 tests. Business rules: currency/country validation, rate audit trail, suspension over deletion. PR #5 squashed and merged into `main`.                                              |
