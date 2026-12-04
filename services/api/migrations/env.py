@@ -10,6 +10,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import URL, make_url
 
 from alembic import context
+from dotenv import load_dotenv
 from sqlmodel import SQLModel
 
 # Add the service root to imports when Alembic is invoked from another cwd
@@ -30,6 +31,9 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = SQLModel.metadata
+
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 
 def _database_url() -> URL:
