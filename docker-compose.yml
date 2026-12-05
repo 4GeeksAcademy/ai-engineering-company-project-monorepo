@@ -20,6 +20,16 @@ services:
     networks:
       - brasaland
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - brasaland
+
   nightly-export:
     build:
       context: .
@@ -33,7 +43,46 @@ services:
     networks:
       - brasaland
 
+  worker:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command: ["celery", "-A", "services.celery_app.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PYTHONPATH: /app
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      redis:
+        condition: service_started
+    volumes:
+      - .:/app
+    networks:
+      - brasaland
+
+  flower:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command: ["celery", "-A", "services.celery_app.celery_app", "flower", "--port=5555"]
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      redis:
+        condition: service_started
+    networks:
+      - brasaland
+
   backend:
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
     build:
       context: .
       dockerfile: services/Dockerfile
@@ -52,6 +101,7 @@ networks:
     driver: bridge
 
 volumes:
+  redis_data:
   website_modules:
   backoffice_modules:
   website_next:

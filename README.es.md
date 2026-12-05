@@ -30,6 +30,24 @@ Este repositorio es la **plantilla de inicio** para los proyectos transversales.
 
 ---
 
+## Worker de tareas
+
+Configura la base de datos y aplica la migración de tareas indicada en [services/README.md](./services/README.md). Para iniciar la API, Redis, el worker y Flower:
+
+```bash
+docker compose up -d --build backend redis worker flower
+```
+
+Para detener solo el worker, sin detener la API ni Redis:
+
+```bash
+docker compose stop worker
+```
+
+Flower está disponible en `http://localhost:5555`; mantén el puerto privado.
+
+---
+
 ## Cómo entender este monorepo
 
 Estás construyendo **una sola empresa** a lo largo de muchos hitos y proyectos. Cada carpeta de primer nivel tiene **una responsabilidad clara** — como en un repositorio real de un equipo de ingeniería.

@@ -1,4 +1,4 @@
-from services.reporting.routes import router as reporting_router
+from services.reporting.routes import router as reporting_router, tasks_router
 from services.routers.inventory import router as inventory_router
 import logging
 import os
@@ -22,6 +22,7 @@ from services.api.routes.incidents import router as incidents_router
 
 from services.api.routes.telemetry import router as telemetry_router
 from services.product_cache import product_cache
+from services.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +32,7 @@ async def lifespan(app: FastAPI):
     product_cache.clear()
     if os.getenv('DATABASE_URL'):
         create_db_and_tables()
+    _ = celery_app.producer_pool, celery_app.backend
     yield
     product_cache.clear()
     database.close_db()
@@ -142,3 +144,4 @@ app.include_router(inventory_router)
 app.include_router(telemetry_router)
 
 app.include_router(reporting_router)
+app.include_router(tasks_router)
