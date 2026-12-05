@@ -146,7 +146,7 @@ def log_job_status(job_name: str, status: str, target_date: date, detail: str | 
 def export_telemetry_csv(engine: Any, target_date: date, output_dir: Path | None = None) -> Path:
     raw_dir = output_dir or (ROOT / "data" / "raw")
     raw_dir.mkdir(parents=True, exist_ok=True)
-    output_file = raw_dir / f"telemetry-{target_date.isoformat()}.csv"
+    output_file = raw_dir / f"telemetry_{target_date.isoformat()}.csv"
 
     start = datetime.combine(
         target_date, datetime.min.time(), tzinfo=timezone.utc)

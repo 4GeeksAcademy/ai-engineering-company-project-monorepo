@@ -14,7 +14,7 @@
 - Ejecución bloqueada/idempotente: `blocked.log`
 - Ejecución fallida: `failed.log`
 - Primeras filas sintéticas del CSV: `csv-first-rows.csv`
-- CSV completo generado: `data/raw/telemetry-2030-01-02.csv`
+- CSV completo generado: `data/raw/telemetry_2030-01-02.csv`
 
 Todas las filas documentadas son sintéticas y contienen `synthetic=true`.
 

@@ -7,7 +7,7 @@ Esta carpeta contiene **scripts auxiliares** del monorepo: automatizaciones de d
 
 ## Exportación nocturna (DEV-53)
 
-`scripts/nightly_export.py` es un proceso independiente de FastAPI. Exporta la jornada anterior en UTC desde `telemetry_events` a `data/raw/telemetry-YYYY-MM-DD.csv`, registra el bloqueo y estado en `job_runs` y ejecuta el pipeline existente mediante un subprocess.
+`scripts/nightly_export.py` es un proceso independiente de FastAPI. Exporta la jornada anterior en UTC desde `telemetry_events` a `data/raw/telemetry_YYYY-MM-DD.csv`, registra el bloqueo y estado en `job_runs` y ejecuta el pipeline existente mediante un subprocess.
 
 ```bash
 TARGET_DATE=2026-12-04 python scripts/nightly_export.py

@@ -10,7 +10,7 @@ This folder contains **helper scripts** for the monorepo: development automation
 ## Nightly telemetry export (DEV-53)
 
 `scripts/nightly_export.py` is an independent background process, not a FastAPI endpoint.
-It exports the previous UTC day of `telemetry_events` to `data/raw/telemetry-YYYY-MM-DD.csv`,
+It exports the previous UTC day of `telemetry_events` to `data/raw/telemetry_YYYY-MM-DD.csv`,
 claims the job atomically in `job_runs`, and then executes the existing weekly pipeline as a subprocess.
 
 Run manually:

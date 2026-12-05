@@ -100,7 +100,7 @@ def test_export_csv_filters_target_day(tmp_path):
         ])
 
     path = export_telemetry_csv(engine, target, tmp_path)
-    assert path == tmp_path / "telemetry-2026-12-04.csv"
+    assert path == tmp_path / "telemetry_2026-12-04.csv"
 
     with path.open(newline="", encoding="utf-8") as csv_file:
         rows = list(csv.DictReader(csv_file))
