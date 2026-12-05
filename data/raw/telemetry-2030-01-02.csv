@@ -1,0 +1,3 @@
+timestamp,service,event_type,level,value,message,tags
+2030-01-02 08:00:00+00:00,api,inbound_order_created,info,10,,"{""synthetic"": true, ""location_id"": 1}"
+2030-01-02 09:30:00+00:00,backoffice,stock_threshold_triggered,warn,,synthetic check,"{""synthetic"": true, ""location_id"": 2}"

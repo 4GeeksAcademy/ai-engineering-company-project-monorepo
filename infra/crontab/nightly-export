@@ -1,0 +1,3 @@
+TZ=UTC
+CRON_TZ=UTC
+0 2 * * * cd /app && /usr/local/bin/python scripts/nightly_export.py >> /var/log/nightly-export.log 2>&1

@@ -20,6 +20,19 @@ services:
     networks:
       - brasaland
 
+  nightly-export:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.nightly-export
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/app
+      - ./data/raw:/app/data/raw
+    networks:
+      - brasaland
+
   backend:
     build:
       context: .
