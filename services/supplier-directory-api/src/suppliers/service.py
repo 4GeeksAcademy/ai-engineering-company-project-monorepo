@@ -101,8 +101,8 @@ class SuppliersService:
         if not updates:
             return existing  # Nothing to change
 
-        # If monthly_rate is changing, record updated_at for audit trail
-        if "monthly_rate" in updates:
+        # If monthly_rate or status is changing, record updated_at for audit trail
+        if "monthly_rate" in updates or "status" in updates:
             updates["updated_at"] = _now_iso()
 
         # Validate country/currency consistency if both are being updated

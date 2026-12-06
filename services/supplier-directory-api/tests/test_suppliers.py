@@ -20,7 +20,8 @@ from src.common.settings import settings
 from src.common.database import TinyDBWrapper, db
 from src.auth.service import bootstrap_admin, create_user, find_user_by_email
 from src.auth.security import ALGORITHM, create_access_token
-from src.auth.models import UserCreate
+from src.auth.models import User, UserCreate
+from uuid import uuid4
 from src.app import app
 import sys
 from pathlib import Path
@@ -50,12 +51,27 @@ def _reset_db(tmp_path):
     settings.jwt_secret_key = "test-secret-key-with-more-than-32-characters"
     settings.access_token_expire_minutes = 30
     settings.registration_secret = ""
-    test_user = create_user(UserCreate(
-        email="api-test@example.com", password="test-password-123"))
+    # create_user hardcodes role="user", so create an admin user directly
+    from passlib.hash import bcrypt as _bcrypt
+    test_user_id = str(uuid4())
+    admin_user = User(
+        id=test_user_id,
+        email="api-test@example.com",
+        hashed_password=_bcrypt.hash("test-password-123"),
+        role="admin",
+        is_active=True,
+    ).model_dump(mode="json")
+    db._db.table("users").insert(admin_user)
+    # Also create a matching profile
+    from src.auth.models import Profile
+    profile = Profile(
+        id=str(uuid4()), user_id=test_user_id, name="API Test Admin",
+    ).model_dump()
+    db._db.table("profiles").insert(profile)
     original_headers = dict(client.headers) if "client" in globals() else {}
     if "client" in globals():
         client.headers.update(
-            {"Authorization": f"Bearer {create_access_token(test_user['id'])}"})
+            {"Authorization": f"Bearer {create_access_token(test_user_id)}"})
     yield
     if "client" in globals():
         client.headers.clear()
@@ -517,6 +533,63 @@ class TestUpdateSupplier:
         # Actually the service only changes updated_at if monthly_rate is in updates
         assert data["notes"] == "Just a note update."
 
+    def test_patch_status_active_to_suspended(self):
+        """PATCH with status=suspended changes the status."""
+        create_resp = client.post("/suppliers", json=_valid_supplier())
+        created = create_resp.json()
+        supplier_id = created["id"]
+        assert created["status"] == "active"
+
+        response = client.patch(
+            f"/suppliers/{supplier_id}",
+            json={"status": "suspended"},
+        )
+        assert response.status_code == 200
+        assert response.json()["status"] == "suspended"
+
+    def test_patch_status_suspended_to_active(self):
+        """PATCH with status=active reactivates a suspended supplier."""
+        create_resp = client.post("/suppliers", json=_valid_supplier())
+        supplier_id = create_resp.json()["id"]
+        # Suspend via POST first
+        client.post(f"/suppliers/{supplier_id}/suspend")
+
+        response = client.patch(
+            f"/suppliers/{supplier_id}",
+            json={"status": "active"},
+        )
+        assert response.status_code == 200
+        assert response.json()["status"] == "active"
+
+    def test_patch_status_updates_timestamp(self):
+        """PATCH with status updates updated_at."""
+        import time
+        create_resp = client.post("/suppliers", json=_valid_supplier())
+        created = create_resp.json()
+        supplier_id = created["id"]
+
+        time.sleep(0.01)
+
+        response = client.patch(
+            f"/suppliers/{supplier_id}",
+            json={"status": "suspended"},
+        )
+        assert response.status_code == 200
+        data = response.json()
+        assert data["updated_at"] != created["updated_at"]  # Timestamp changed
+
+    def test_patch_invalid_status_rejected(self):
+        """PATCH with invalid status value returns 422."""
+        create_resp = client.post("/suppliers", json=_valid_supplier())
+        created = create_resp.json()
+        supplier_id = created["id"]
+
+        response = client.patch(
+            f"/suppliers/{supplier_id}",
+            json={"status": "archived"},
+        )
+        assert response.status_code == 422
+
 
 class TestActivateSuspend:
     """POST /suppliers/{id}/activate and /suspend."""
@@ -559,6 +632,43 @@ class TestActivateSuspend:
         hs = [s for s in data["suppliers"]
               if s["name"] == "Healthstream LMS"][0]
         assert hs["status"] == "suspended"
+
+
+class TestDeleteSupplier:
+    """DELETE /suppliers/{id} — permanently delete a supplier."""
+
+    def test_delete_supplier(self):
+        """Delete a supplier and verify it's gone."""
+        create_resp = client.post("/suppliers", json=_valid_supplier())
+        created = create_resp.json()
+        supplier_id = created["id"]
+
+        delete_resp = client.delete(f"/suppliers/{supplier_id}")
+        assert delete_resp.status_code == 204
+
+        # Verify it's gone
+        get_resp = client.get(f"/suppliers/{supplier_id}")
+        assert get_resp.status_code == 404
+
+    def test_delete_nonexistent(self):
+        """Deleting a non-existent supplier returns 404."""
+        response = client.delete("/suppliers/99999")
+        assert response.status_code == 404
+        data = response.json()
+        assert data["error"] == "not_found"
+
+    def test_delete_reduces_count(self):
+        """Deleting a supplier reduces the list count."""
+        client.get("/suppliers")  # seed 15
+        # Create two more
+        c1 = client.post("/suppliers", json=_valid_supplier(name="Delete Me A")).json()
+        c2 = client.post("/suppliers", json=_valid_supplier(name="Delete Me B")).json()
+        before = client.get("/suppliers").json()
+        count_before = before["count"]
+
+        client.delete(f"/suppliers/{c1['id']}")
+        after = client.get("/suppliers").json()
+        assert after["count"] == count_before - 1
 
 
 # =========================================================================

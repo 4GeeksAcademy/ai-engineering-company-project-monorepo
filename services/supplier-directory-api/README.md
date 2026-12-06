@@ -54,6 +54,7 @@ should not be committed as application source or treated as production backup.
 | `PATCH`  | `/suppliers/{id}`          | Update supplier fields                                                  |
 | `POST`   | `/suppliers/{id}/activate` | Activate a supplier                                                     |
 | `POST`   | `/suppliers/{id}/suspend`  | Suspend a supplier                                                      |
+| `DELETE`  | `/suppliers/{id}`         | Permanently delete a supplier (admin only)                              |
 | `POST`   | `/users`                   | Register a USER and linked TinyDB profile (invitation required)         |
 | `GET`    | `/users`                   | List users (ADMIN only)                                                 |
 | `GET`    | `/users/{id}`              | Read own account or any account as ADMIN                                |

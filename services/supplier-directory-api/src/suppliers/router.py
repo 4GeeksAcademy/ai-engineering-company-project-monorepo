@@ -13,7 +13,7 @@ POST   /suppliers/{id}/suspend    — Suspend a supplier
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from typing import Any
 
 from src.auth.security import get_current_user, require_admin
@@ -132,6 +132,17 @@ def suspend_supplier(
     """Suspend a supplier. Suppliers are never deleted — only suspended (audit requirement)."""
     record = service.set_status(supplier_id, "suspended")
     return _to_response(record)
+
+
+@router.delete("/{supplier_id}", status_code=204)
+def delete_supplier(
+    supplier_id: int,
+    service: SuppliersService = Depends(get_service),
+    _admin: dict[str, Any] = Depends(require_admin),
+):
+    """Permanently delete a supplier. Admin only. Use with caution — audit history is lost."""
+    service.delete(supplier_id)
+    return Response(status_code=204)
 
 
 # ── Internal helpers ───────────────────────────────────────

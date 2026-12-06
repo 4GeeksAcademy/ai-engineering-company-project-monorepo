@@ -50,4 +50,11 @@ const activateResponse = await fetch(`${baseUrl}/suppliers/${created.id}/activat
 assert.equal(activateResponse.status, 200, "Supplier should reactivate through backoffice proxy");
 assert.equal((await activateResponse.json()).status, "active");
 
-console.log("E2E smoke checks passed: dashboards, incident sample, supplier list/create/update/suspend/activate.");
+// DELETE — permanently remove the test supplier
+const deleteResponse = await fetch(`${baseUrl}/suppliers/${created.id}`, { method: "DELETE" });
+assert.equal(deleteResponse.status, 204, "Supplier should be deletable through backoffice proxy");
+// Verify it's gone
+const afterDelete = await fetch(`${baseUrl}/suppliers/${created.id}`);
+assert.equal(afterDelete.status, 404, "Deleted supplier should return 404");
+
+console.log("E2E smoke checks passed: dashboards, incident sample, supplier list/create/update/suspend/activate/delete.");

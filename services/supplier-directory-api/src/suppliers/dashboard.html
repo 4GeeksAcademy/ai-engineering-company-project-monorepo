@@ -124,7 +124,7 @@
   const registrationFields = document.querySelector("#registration-fields");
   const dashboard = document.querySelector("#dashboard");
   const accountLabel = document.querySelector("#account-label");
-  let accessToken = "";
+  let accessToken = localStorage.getItem("supplier_token") || "";
   let isRegistering = false;
   let suppliers = [];
   function categoryLabel(value) { return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
@@ -138,6 +138,7 @@
   function element(tag, text, className) { const node = document.createElement(tag); node.textContent = text || "—"; if (className) node.className = className; return node; }
   function showSignedOut(messageText = "") {
     accessToken = "";
+    localStorage.removeItem("supplier_token");
     suppliers = [];
     rows.replaceChildren();
     authCard.hidden = false;
@@ -152,6 +153,7 @@
     authCard.hidden = true;
     dashboard.hidden = false;
     accountLabel.textContent = `Signed in as ${email}`;
+    localStorage.setItem("supplier_token", accessToken);
   }
   async function request(path, options = {}) {
     const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
@@ -197,7 +199,14 @@
         catch (error) { window.alert(`Status update failed: ${error.message}`); }
         finally { toggle.disabled = false; }
       });
-      actions.append(rate, save, toggle); tr.append(actions); rows.append(tr);
+      const del = element("button", "Delete"); del.type = "button"; del.className = "secondary"; del.style.borderColor = "#a32929"; del.style.color = "#a32929"; del.addEventListener("click", async () => {
+        if (!window.confirm(`Permanently delete ${supplier.name}? This cannot be undone.`)) return;
+        del.disabled = true;
+        try { await request(`/suppliers/${supplier.id}`, { method: "DELETE" }); await loadSuppliers(); }
+        catch (error) { window.alert(`Delete failed: ${error.message}`); }
+        finally { del.disabled = false; }
+      });
+      actions.append(rate, save, toggle, del); tr.append(actions); rows.append(tr);
     }
     count.textContent = `${visible.length} of ${suppliers.length} suppliers`;
     message.hidden = visible.length > 0; message.classList.remove("error"); message.textContent = visible.length ? "" : "No suppliers match these filters.";
@@ -261,7 +270,13 @@
     finally { createButton.disabled = false; }
   });
   for (const control of [search, countryFilter, categoryFilter, statusFilter]) control.addEventListener(control === search ? "input" : "change", render);
-  showSignedOut();
+  if (accessToken) {
+    authCard.hidden = true;
+    dashboard.hidden = false;
+    loadSuppliers().catch(() => showSignedOut("Session expired. Please sign in again."));
+  } else {
+    showSignedOut();
+  }
 </script>
 </body>
 </html>
