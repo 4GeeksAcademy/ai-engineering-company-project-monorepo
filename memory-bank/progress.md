@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-04
+> **Last updated:** 2026-12-06
 
-> **This update:** Milestone 9 supplier API authentication hardening, plus Playwright browser smoke coverage for the public website and enquiry form (merged to `main`).
+> **This update:** Added explicit Milestone 5 (Skipped) placeholder to clarify numbering gap between Milestones 4 and 6.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -21,6 +21,14 @@
 - [x] `.agents/rules/` — at least one scoped, actionable rule file
 - [x] `.agents/skills/` — at least one skill with objective, documented inputs, verifiable acceptance criteria
 - [x] Folder mapping documented in `techContext.md` (where `/uis/website`, `/uis/backoffice`, `/services` go)
+
+---
+
+## ⏭️ Skipped
+
+### Milestone 5 — Telemetry
+
+This milestone was not implemented in this project track. The numbering jumps from Milestone 4 (Agent Infrastructure) to Milestone 6 (Incident File Analyzer). No deliverables exist for Milestone 5.
 
 ---
 
@@ -89,6 +97,7 @@
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
 - [ ] **Milestone 8 — Agents**: Support, onboarding, and training agents for HealthCore staff.
+- [ ] **Milestone 9 — Supplier Directory API** ✅ *Completed* (see above)
 - [ ] **Milestone 10 — Workflows**: Clinic operations automations and cross-system orchestration.
 - [ ] **Milestone 11 — Real-time**: Live dashboards, alerts, streaming for clinic monitoring.
 
@@ -110,3 +119,4 @@
 | 2026-12-03 | Integrated backoffice routes for Incident and Supplier APIs                              | Unified navigation and configurable Next.js proxies let the backoffice reach both independent services; added a repeatable smoke flow in `scripts/e2e-smoke.mjs`.                                                                        |
 | 2026-12-04 | Added and merged public website Playwright browser smoke tests                           | Five browser scenarios cover homepage content, localization, mobile layout, and enquiry-form workflows. Unit tests, typecheck, build, and test discovery passed; browser execution remains to be verified in an environment with compatible Chromium dependencies. |
 | 2026-12-04 | Reconciled planned milestone numbering                                                  | Supplier Directory API is completed Milestone 9; planned Workflows and Real-Time are now Milestones 10 and 11, respectively. RAG (7) and Agents (8) keep their existing numbers.                                                               |
+| 2026-12-06 | Added explicit Milestone 5 (Skipped) placeholder                                         | Milestone 5 (Telemetry / Backend) was not implemented in this project track. Added placeholder in progress.md and plan.md to clarify the numbering gap between Milestones 4 and 6.                                                           |

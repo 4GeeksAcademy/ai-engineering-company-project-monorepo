@@ -174,6 +174,10 @@ ai-engineering-company-project-monorepo/
 - **`.agents/skills/memory-bank-update/SKILL.md`** — Reusable skill for updating progress log
 - **`CONTEXT.md`** repurposed for Milestone 4; Milestone 1 content → `CONTEXT-healthcore-milestone1.md`
 
+### Milestone 5 — Telemetry *(Skipped)*
+
+This milestone was not implemented in this project track. The numbering continues from Milestone 4 (Agent Infrastructure) to Milestone 6 (Incident File Analyzer) with no deliverables for Milestone 5.
+
 ### Milestone 6 — Incident File Analyzer
 
 - **Shared validation module** (`packages/shared/`):
