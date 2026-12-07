@@ -245,7 +245,8 @@ class CompanyTools:
                 products = [products]
             sku_filter = sku.strip().casefold() if sku and sku.strip() else None
             country_filter = country.strip().upper() if country and country.strip() else None
-            category_filter = category.strip().casefold() if category and category.strip() else None
+            category_filter = category.strip().casefold(
+            ) if category and category.strip() else None
             filtered = [
                 product for product in products
                 if (sku_filter is None or product.get("sku", "").casefold() == sku_filter)

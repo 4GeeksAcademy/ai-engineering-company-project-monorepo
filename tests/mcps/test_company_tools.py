@@ -195,7 +195,8 @@ def test_inventory_read_treats_blank_optional_fields_as_unset():
         ])
 
     tools = CompanyTools(make_api(handler))
-    auth_info = SimpleNamespace(client_id="test-client", scopes=["inventory:read"])
+    auth_info = SimpleNamespace(
+        client_id="test-client", scopes=["inventory:read"])
     result = tools.query_inventory(
         auth_info,
         action="",
@@ -215,7 +216,8 @@ def test_inventory_write_fields_are_rejected_without_api_call():
         pytest.fail("Write-oriented input must not reach the inventory API")
 
     tools = CompanyTools(make_api(handler))
-    auth_info = SimpleNamespace(client_id="test-client", scopes=["inventory:read"])
+    auth_info = SimpleNamespace(
+        client_id="test-client", scopes=["inventory:read"])
     result = tools.query_inventory(auth_info, new_stock=3)
 
     assert result["error_code"] == "INVENTORY_WRITE_FORBIDDEN"
