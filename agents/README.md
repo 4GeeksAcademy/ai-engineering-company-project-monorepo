@@ -7,4 +7,8 @@ Each subfolder under `agents/` should represent **one concrete agent** (for exam
 - **Main purpose**: centralize reusable agent development for the company in one monorepo.
 - **Recommendation**: maintain a catalog of agents here as they are created and link to each agent’s README.
 
+## Agent catalog
+
+- [`support-agent/`](./support-agent/) — compiled LangGraph policy-support flow that reuses the HealthCore RAG retrieval and generation functions, records ordered traces and checkpoints, and exposes authenticated FastAPI/query-trace routes.
+
 > _Spanish version: [README.es.md](./README.es.md)._

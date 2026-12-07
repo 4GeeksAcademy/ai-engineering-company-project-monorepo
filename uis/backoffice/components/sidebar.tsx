@@ -13,7 +13,9 @@ export function Sidebar() {
   return (
     <aside className="sidebar">
       <Link className="brand" href="/" aria-label="HealthCore Digital home">
-        <span className="brand-mark" aria-hidden="true">+</span>
+        <span className="brand-mark" aria-hidden="true">
+          +
+        </span>
         <span>
           <strong>HealthCore</strong>
           <small>Digital workspace</small>
@@ -23,28 +25,46 @@ export function Sidebar() {
         <p className="sidebar-label">Patient experience</p>
         <nav className="side-nav" aria-label="Patient experience navigation">
           <Link href="/incidents" className="incident-nav-link">
-            <span className="nav-icon" aria-hidden="true">▤</span>
+            <span className="nav-icon" aria-hidden="true">
+              ▤
+            </span>
             Incident analysis
           </Link>
           <Link href="/incident-manager" className="incident-nav-link">
-            <span className="nav-icon" aria-hidden="true">▣</span>
+            <span className="nav-icon" aria-hidden="true">
+              ▣
+            </span>
             Incident manager
           </Link>
           <Link href="/operations" className="incident-nav-link">
-            <span className="nav-icon" aria-hidden="true">▥</span>
+            <span className="nav-icon" aria-hidden="true">
+              ▥
+            </span>
             Operations metrics
           </Link>
           <Link href="/suppliers" className="incident-nav-link">
-            <span className="nav-icon" aria-hidden="true">▦</span>
+            <span className="nav-icon" aria-hidden="true">
+              ▦
+            </span>
             Supplier directory
           </Link>
           <Link href="/inventory" className="incident-nav-link">
-            <span className="nav-icon" aria-hidden="true">▤</span>
+            <span className="nav-icon" aria-hidden="true">
+              ▤
+            </span>
             Medical inventory
           </Link>
           <Link href="/reporting" className="incident-nav-link">
-            <span className="nav-icon" aria-hidden="true">▥</span>
+            <span className="nav-icon" aria-hidden="true">
+              ▥
+            </span>
             Supply reporting
+          </Link>
+          <Link href="/knowledge" className="incident-nav-link">
+            <span className="nav-icon" aria-hidden="true">
+              ⌕
+            </span>
+            Policy assistant
           </Link>
         </nav>
       </div>
@@ -60,7 +80,9 @@ export function Sidebar() {
                 aria-current={activeId === link.id ? "location" : undefined}
                 onClick={() => setActiveId(link.id)}
               >
-                <span className="nav-icon" aria-hidden="true">{link.icon}</span>
+                <span className="nav-icon" aria-hidden="true">
+                  {link.icon}
+                </span>
                 {link.label}
                 {link.showPriorityCount && <b>{priorities.length}</b>}
               </a>
@@ -69,7 +91,19 @@ export function Sidebar() {
         </div>
       ))}
       <div className="sidebar-bottom">
-        <div className="sidebar-account"><Link href="/account/profile">Profile</Link><Link href="/account/change-password">Password</Link><button type="button" onClick={() => { clearToken(); router.push("/login"); }}>Log out</button></div>
+        <div className="sidebar-account">
+          <Link href="/account/profile">Profile</Link>
+          <Link href="/account/change-password">Password</Link>
+          <button
+            type="button"
+            onClick={() => {
+              clearToken();
+              router.push("/login");
+            }}
+          >
+            Log out
+          </button>
+        </div>
         <div className="compliance-note">
           <span aria-hidden="true">✓</span>
           <div>

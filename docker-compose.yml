@@ -34,7 +34,9 @@ services:
       - ./services/api:/app/services/api
       - ./services/reporting:/app/services/reporting:ro
       - ./data/pipelines:/app/data/pipelines:ro
+      - ./data/process:/app/data/process:ro
       - ./data/eval:/app/data/eval
+      - ./docs/company-knowledge-base:/app/docs/company-knowledge-base:ro
       - ./packages/incidents-analysis:/app/packages/incidents-analysis:ro
       - api-virtualenv:/app/services/api/.venv
       - tinydb-data:/app/services/api/data
@@ -47,15 +49,69 @@ services:
       BACKOFFICE_URL: ${BACKOFFICE_URL:-http://localhost:3001}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      RAG_QDRANT_URL: ${RAG_QDRANT_URL:-http://qdrant:6333}
     depends_on:
       redis:
         condition: service_healthy
+      qdrant:
+        condition: service_started
+    networks:
+      - healthcore
+
+  mcp:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command:
+      [
+        "uv",
+        "run",
+        "--project",
+        "/app/services/api",
+        "uvicorn",
+        "mcps.company_tools.server:create_app",
+        "--factory",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8765",
+      ]
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./mcps:/app/mcps:ro
+    environment:
+      PYTHONPATH: /app:/app/services/api
+      MCP_AUTH_ISSUER: ${MCP_AUTH_ISSUER:-https://flrs0i.logto.app/oidc}
+      MCP_AUTH_AUDIENCE: ${MCP_AUTH_AUDIENCE:?Set MCP_AUTH_AUDIENCE in the environment or root .env}
+      MCP_RESOURCE_URL: ${MCP_RESOURCE_URL:?Set MCP_RESOURCE_URL in the environment or root .env}
+      HEALTHCORE_API_URL: ${HEALTHCORE_API_URL:-http://api:8000}
+      HEALTHCORE_API_TOKEN: ${HEALTHCORE_API_TOKEN:?Set HEALTHCORE_API_TOKEN in the environment or root .env}
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      - healthcore
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.6
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
     networks:
       - healthcore
 
   redis:
     image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
     ports:
       - "6379:6379"
     volumes:
@@ -75,7 +131,20 @@ services:
       context: .
       dockerfile: services/Dockerfile
     working_dir: /app
-    command: ["uv", "run", "--project", "/app/services/api", "celery", "-A", "services.celery_app", "worker", "--loglevel=INFO", "--concurrency=2", "-E"]
+    command:
+      [
+        "uv",
+        "run",
+        "--project",
+        "/app/services/api",
+        "celery",
+        "-A",
+        "services.celery_app",
+        "worker",
+        "--loglevel=INFO",
+        "--concurrency=2",
+        "-E",
+      ]
     volumes:
       - ./services/api:/app/services/api
       - ./services/reporting:/app/services/reporting:ro
@@ -101,7 +170,19 @@ services:
       context: .
       dockerfile: services/Dockerfile
     working_dir: /app
-    command: ["uv", "run", "--project", "/app/services/api", "celery", "-A", "services.celery_app", "flower", "--address=0.0.0.0", "--port=5555"]
+    command:
+      [
+        "uv",
+        "run",
+        "--project",
+        "/app/services/api",
+        "celery",
+        "-A",
+        "services.celery_app",
+        "flower",
+        "--address=0.0.0.0",
+        "--port=5555",
+      ]
     ports:
       - "5555:5555"
     volumes:
@@ -128,3 +209,4 @@ volumes:
   api-virtualenv:
   tinydb-data:
   redis-data:
+  qdrant-data:

@@ -2,6 +2,14 @@
 
 FastAPI app includes PHI-free incident analysis endpoints, a persistent supplier directory, authenticated medical-supply inventory, and bearer-token authentication. HTTP caching behavior and tradeoffs are documented in [`../../CACHING_REPORT.md`](../../CACHING_REPORT.md). Users and linked profiles remain in TinyDB; inventory uses a separate SQLModel/PostgreSQL database and does not create a SQL user table. HTTP response contracts are audited in [`../../docs/serialization-audit.md`](../../docs/serialization-audit.md).
 
+## Policy knowledge assistant
+
+Authenticated coordinators can submit `{ "question": "..." }` to `POST /knowledge/query`; the response contains only `{ "answer": "..." }`. The endpoint calls the shared `data.pipelines.rag.query()` function and never exposes vector results or scores. The assistant indexes only the synthetic policy corpus in `docs/company-knowledge-base/` and must not be used with patient-identifying questions or data.
+
+Set distinct 4Geeks-provided model IDs and credentials in the ignored API `.env`: `RAG_EMBEDDING_MODEL`, `RAG_EMBEDDING_API_KEY`, optional `RAG_EMBEDDING_BASE_URL`, `RAG_GENERATION_MODEL`, `RAG_GENERATION_API_KEY`, and optional `RAG_GENERATION_BASE_URL`. Embedding and generation model IDs must differ. Compose starts local Qdrant at `http://qdrant:6333`; after the API and Qdrant are running, index from the API container with `docker compose exec api uv run --project /app/services/api python -c 'from data.process.rag import setup; print(setup())'`. The collection name is `healthcore_knowledge`; setup replaces the development collection and currently creates 32 chunks. See [`../../docs/rag/rag-design.md`](../../docs/rag/rag-design.md) for chunking, score threshold, evaluation, and limitations.
+
+Run the mocked regression tests with `uv run --project services/api python -m pytest services/api/tests/test_knowledge.py tests/pipelines/test_rag.py`. After indexing against configured models, measure retrieval with `uv run --project services/api python -m data.eval.evaluate_rag`.
+
 ## Telemetry capture
 
 `POST /telemetry/events` accepts `{ "events": [...] }` batches of standard telemetry envelopes and returns `{ "received": N, "stored": M, "rejected": R }`. Events are validated individually against the Phase 1 schema; valid events are inserted in one PostgreSQL bulk operation while invalid events are counted and skipped. The `telemetry_events` table is append-only and stores event time, service, type, severity, optional numeric value, and JSONB tags. Tags contain the validated event properties plus `eventId`, `sessionId`, `userId`, `schemaVersion`, and `requestId`; the user ID must remain pseudonymous. Never send email, names, passwords, tokens, medical record identifiers, diagnoses, clinical notes, or raw request data.

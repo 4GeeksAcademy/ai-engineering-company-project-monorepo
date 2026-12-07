@@ -1,0 +1,23 @@
+{
+  "run_id": "49d3d2e1-159a-4a8a-ba6c-dbe37454bcb1",
+  "answer": "For a private-pay patient, cancelling less than 24 hours before the appointment incurs a $50 fee in the U.S. or £40 in the U.K. (Source: appointment-policy, Cancellation policy)",
+  "error": "",
+  "trace": [
+    {
+      "node": "receive",
+      "produced": "valid question"
+    },
+    {
+      "node": "retrieve",
+      "produced": "retrieved 5 grounded chunk(s)"
+    },
+    {
+      "node": "generate",
+      "produced": "generated grounded answer"
+    }
+  ],
+  "checkpoint": {
+    "run_id": "49d3d2e1-159a-4a8a-ba6c-dbe37454bcb1",
+    "checkpoint_id": "1f1f010a-6127-6833-8003-5ae990c456f5"
+  }
+}

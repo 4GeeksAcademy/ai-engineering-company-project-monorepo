@@ -1,5 +1,6 @@
 {
   "python.analysis.extraPaths": [
     "${workspaceFolder}/packages/incidents-analysis"
-  ]
+  ],
+  "python-envs.defaultEnvManager": "ms-python.python:system"
 }

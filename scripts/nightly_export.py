@@ -2,6 +2,9 @@
 """Independent nightly telemetry export and pipeline trigger."""
 
 from __future__ import annotations
+from services import job_runner
+import database
+from sqlalchemy import text
 
 import csv
 import json
@@ -19,11 +22,6 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 if str(API_ROOT) not in sys.path:
     sys.path.insert(0, str(API_ROOT))
-
-from sqlalchemy import text
-
-import database
-from services import job_runner
 
 
 JOB_NAME = "nightly_export"

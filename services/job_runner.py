@@ -1,6 +1,7 @@
 """Status control for independent HealthCore background jobs."""
 
 from __future__ import annotations
+import database
 
 import logging
 import sys
@@ -17,7 +18,6 @@ if str(REPO_ROOT) not in sys.path:
 if str(API_ROOT) not in sys.path:
     sys.path.insert(0, str(API_ROOT))
 
-import database
 
 logger = logging.getLogger("healthcore.job_runner")
 

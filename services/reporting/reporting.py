@@ -1,6 +1,7 @@
 """HealthCore reporting API backed by data/pipelines."""
 
 from __future__ import annotations
+from services.queue_tasks import run_reporting_pipeline
 
 import sys
 from datetime import date
@@ -17,8 +18,6 @@ from auth.dependencies import get_current_user
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-
-from services.queue_tasks import run_reporting_pipeline
 
 
 router = APIRouter(prefix="/reporting", tags=["reporting"])

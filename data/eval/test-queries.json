@@ -1,0 +1,42 @@
+[
+  {
+    "question": "Which insurers do we accept?",
+    "source_document": "insurance-coverage",
+    "expected_phrases": ["Accepted commercial insurance", "Most UK patients pay privately"]
+  },
+  {
+    "question": "What should I tell someone asking about a plan that is not listed?",
+    "source_document": "insurance-coverage",
+    "expected_phrases": ["No coordinator should confirm coverage"]
+  },
+  {
+    "question": "Is there a private-pay fee for cancelling 12 hours before the visit?",
+    "source_document": "appointment-policy",
+    "expected_phrases": ["50 USD (or 40 GBP"]
+  },
+  {
+    "question": "Are Medicare or Medicaid patients charged a no-show fee?",
+    "source_document": "appointment-policy",
+    "expected_phrases": ["not charged a no-show fee"]
+  },
+  {
+    "question": "How long do internal referrals usually take?",
+    "source_document": "referral-process",
+    "expected_phrases": ["11 days from creation to confirmed appointment"]
+  },
+  {
+    "question": "When should I escalate a referral that has no appointment options?",
+    "source_document": "referral-process",
+    "expected_phrases": ["5 business days"]
+  },
+  {
+    "question": "What needs to be completed before a new patient's first appointment?",
+    "source_document": "new-patient-checklist",
+    "expected_phrases": ["Medical history form"]
+  },
+  {
+    "question": "What should a new patient bring to the appointment?",
+    "source_document": "new-patient-checklist",
+    "expected_phrases": ["A valid ID document"]
+  }
+]

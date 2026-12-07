@@ -5,6 +5,7 @@ description = "HealthCore sales forecasting experiment"
 requires-python = ">=3.12"
 dependencies = [
     "matplotlib>=3.11.2",
+    "mcpauth>=0.1.1",
     "pandas==2.3.3",
     "pytest>=9.2.0",
     "scikit-learn>=1.9.1",

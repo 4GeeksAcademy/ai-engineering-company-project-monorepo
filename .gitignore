@@ -22,3 +22,4 @@ node_modules/
 *.sqlite
 *.sqlite3
 *.db
+services/api/data/suppliers.json

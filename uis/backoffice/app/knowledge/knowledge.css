@@ -1,0 +1,137 @@
+.knowledge-page {
+  min-width: 0;
+}
+.knowledge-header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.knowledge-header h1 {
+  margin: 0;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 2.5rem;
+}
+.knowledge-header > div > p:last-child {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+.knowledge-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  gap: 44px;
+  padding: 32px 0;
+}
+.knowledge-question h2,
+.knowledge-response h2 {
+  margin: 0 0 18px;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 1.55rem;
+}
+.knowledge-question form {
+  display: grid;
+  gap: 10px;
+}
+.knowledge-question label {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.knowledge-question textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  padding: 12px;
+  line-height: 1.5;
+}
+.knowledge-question textarea:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+.knowledge-privacy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.knowledge-question form > button {
+  justify-self: start;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--deep);
+  color: #fff;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.knowledge-question form > button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.knowledge-examples {
+  display: grid;
+  gap: 8px;
+  margin-top: 32px;
+}
+.knowledge-examples h3 {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+.knowledge-examples button {
+  justify-self: start;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--deep);
+  padding: 5px 0;
+  text-align: left;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.knowledge-examples button:hover {
+  color: var(--teal);
+}
+.knowledge-response {
+  min-height: 240px;
+  padding-left: 28px;
+  border-left: 3px solid var(--coral);
+}
+.knowledge-answer {
+  white-space: pre-wrap;
+  line-height: 1.75;
+}
+.knowledge-empty {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.knowledge-error {
+  padding: 12px;
+  border: 1px solid #e3a391;
+  border-radius: 6px;
+  background: #fff0eb;
+  color: #8d3928;
+  font-size: 0.8rem;
+}
+@media (max-width: 760px) {
+  .knowledge-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .knowledge-response {
+    min-height: 150px;
+    padding: 22px 0 0;
+    border-left: 0;
+    border-top: 3px solid var(--coral);
+  }
+  .knowledge-header h1 {
+    font-size: 2.1rem;
+  }
+}

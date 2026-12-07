@@ -1,6 +1,9 @@
 """Celery tasks for long-running HealthCore operations."""
 
 from __future__ import annotations
+from services.celery_app import app
+import database
+from sqlalchemy import text
 
 import logging
 import sys
@@ -17,11 +20,6 @@ API_ROOT = REPO_ROOT / "services" / "api"
 for root in (REPO_ROOT, API_ROOT):
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
-
-from sqlalchemy import text
-
-import database
-from services.celery_app import app
 
 
 logger = logging.getLogger("healthcore.tasks")
