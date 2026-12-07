@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
+from uuid import UUID
 
 from agent_graph import (
     AgentGraphError,
@@ -16,6 +17,7 @@ router = APIRouter(prefix="/agent", tags=["agent"])
 
 class AgentQuestion(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
+    conversation_id: UUID | None = None
 
     @field_validator("question")
     @classmethod
@@ -28,17 +30,25 @@ class AgentQuestion(BaseModel):
 
 class AgentAnswer(BaseModel):
     run_id: str
+    conversation_id: str | None = None
     answer: str
     trace: list[dict]
+    memory_proposal: dict | None = None
 
 
 @router.post("/query", response_model=AgentAnswer)
 def query_agent(
     payload: AgentQuestion,
-    _current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ) -> AgentAnswer:
     try:
-        result = run_agent_graph(payload.question)
+        conversation_id = str(
+            payload.conversation_id or current_user["user_uuid"])
+        result = run_agent_graph(
+            payload.question,
+            owner_user_uuid=str(current_user["user_uuid"]),
+            conversation_id=conversation_id,
+        )
     except AgentGraphError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -49,8 +59,10 @@ def query_agent(
                             detail=result["error"])
     return AgentAnswer(
         run_id=result["run_id"],
+        conversation_id=result.get("conversation_id"),
         answer=result["answer"],
         trace=result["trace"],
+        memory_proposal=result.get("memory_proposal"),
     )
 
 
