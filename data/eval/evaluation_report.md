@@ -28,7 +28,6 @@ El error de entrenamiento es in-sample, con lags históricos observados; el erro
 MAE expresa el error mensual típico en USD; RMSE penaliza más los errores grandes que pueden afectar compras y planificación de las 14 ubicaciones. Se prioriza RMSE como indicador preventivo, sin afirmar una función de costes que el briefing no define.
 La [curva de aprendizaje](learning_curve.png) y la tabla deben revisarse junto con la variabilidad temporal antes de decidir si existe sobreajuste, subajuste o buen ajuste.
 
-**Diagnóstico y acción correctiva:** pendientes de revisión del equipo; no se ha definido un umbral de error aceptable ni una regla que permita clasificar automáticamente estos resultados. Evaluar primero la brecha y los errores por horizonte y mes, usando exclusivamente validación temporal antes de escoger cualquier cambio.
 
 ## Diagnóstico técnico
 
