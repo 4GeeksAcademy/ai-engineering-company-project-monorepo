@@ -11,6 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import normaltest
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error
 from statsmodels.tsa.seasonal import seasonal_decompose
@@ -117,14 +118,20 @@ def evaluate(train: pd.DataFrame, test: pd.DataFrame, forecast: pd.DataFrame) ->
     actual = test["revenue_usd"].to_numpy()
     predicted = forecast["prediction"].to_numpy()
     mse = float(mean_squared_error(actual, predicted))
+    residuals = actual - predicted
+    if len(residuals) < 8 or not np.isfinite(residuals).all() or np.ptp(residuals) == 0:
+        raise ValueError("K2 requiere al menos 8 residuos finitos y no constantes")
+    k2 = normaltest(residuals)
+    if not np.isfinite(k2.statistic) or not np.isfinite(k2.pvalue):
+        raise ValueError("No se pudo calcular K2 para los residuos")
     return {
         "mse_usd2": mse,
         "rmse_usd": float(np.sqrt(mse)),
         "mape_percent": float(np.mean(np.abs((actual - predicted) / actual)) * 100),
         "psi_train_vs_test_revenue": population_stability_index(train["revenue_usd"].to_numpy(), actual),
         "normalized_gini": normalized_gini(actual, predicted),
-        "k2_score": None,
-        "k2_status": "Pendiente: no se encontró una definición oficial verificable.",
+        "k2_score": float(k2.statistic),
+        "k2_pvalue": float(k2.pvalue),
     }
 
 

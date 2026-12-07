@@ -7,6 +7,7 @@ from sklearn.ensemble import RandomForestRegressor
 
 from scripts.sales_forecast import (
     FEATURES,
+    evaluate,
     load_sales,
     make_features,
     normalized_gini,
@@ -88,11 +89,32 @@ def test_metrics_have_meaningful_extremes():
     assert population_stability_index(actual, actual + 10) > 0
 
 
+def test_k2_on_test_residuals():
+    residuals = np.array([1, 2, 1, 3, 5, 2, 2, 4, 1, 8, 2, 3,
+                          2, 3, 1, 4, 1, 2, 6, 3, 2, 1, 3, 10])
+    actual = np.arange(100.0, 124.0)
+    train = pd.DataFrame({"revenue_usd": np.arange(50.0, 146.0)})
+    test = pd.DataFrame({"revenue_usd": actual})
+    forecast = pd.DataFrame({"prediction": actual - residuals})
+    metrics = evaluate(train, test, forecast)
+    assert metrics["k2_score"] == pytest.approx(16.395514805300678)
+    assert metrics["k2_pvalue"] == pytest.approx(0.000275270198506564)
+
+
+def test_k2_rejects_constant_residuals():
+    train = pd.DataFrame({"revenue_usd": np.arange(50.0, 146.0)})
+    test = pd.DataFrame({"revenue_usd": np.arange(100.0, 124.0)})
+    forecast = pd.DataFrame({"prediction": test["revenue_usd"] - 1})
+    with pytest.raises(ValueError, match="K2 requiere"):
+        evaluate(train, test, forecast)
+
+
 def test_end_to_end_produces_evidence(sales_file, tmp_path):
     output = tmp_path / "output"
     metrics = run(sales_file, output)
     assert metrics["mse_usd2"] > 0
-    assert metrics["k2_score"] is None
+    assert np.isfinite(metrics["k2_score"])
+    assert 0 <= metrics["k2_pvalue"] <= 1
     assert json.loads((output / "metricas.json").read_text()) == metrics
     predictions = pd.read_csv(output / "predicciones.csv")
     assert len(predictions) == 24
