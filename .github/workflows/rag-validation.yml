@@ -1,0 +1,48 @@
+name: RAG Validation
+
+on:
+  push:
+    branches:
+      - feature/rag-knowledge-base
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rag-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Setup Python
+        run: uv python install 3.11
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Run RAG tests
+        run: |
+          uv run python -m pytest tests/pipelines/test_rag.py \
+            --cov-reset \
+            --cov=data.pipelines.rag \
+            --cov-report=term-missing \
+            --cov-fail-under=70
+
+      - name: Validate Python syntax
+        run: |
+          uv run python -m py_compile \
+            data/process/rag.py \
+            data/pipelines/rag.py \
+            data/eval/evaluate_rag.py \
+            data/eval/evaluate_answers.py \
+            services/routers/knowledge.py

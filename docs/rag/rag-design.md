@@ -196,3 +196,26 @@ en el repositorio.
 La validacion numerica reduce el riesgo de
 inventar cifras, pero no garantiza por si sola
 la fidelidad completa de las respuestas.
+
+## Evaluacion avanzada de respuestas
+
+- 15 preguntas evaluadas.
+- 12 preguntas de negocio.
+- 3 casos adicionales de robustez y seguridad.
+- Coincidencia textual: 91.67%.
+- Fidelidad numerica medida: 100%.
+- Latencia media: 3.93 segundos.
+- Primera prueba de prompt injection superada.
+- Advertencia de contaminacion cruzada verificada.
+
+La coincidencia textual no equivale a precision
+semantica. La revision humana completa queda pendiente.
+
+## Mejoras de experiencia de usuario
+
+- Cuatro categorias de consulta.
+- Preguntas sugeridas interactivas.
+- Diseno responsive.
+- Estilos para modo claro y oscuro.
+- Estados de carga y error.
+- Comprobacion TypeScript superada.

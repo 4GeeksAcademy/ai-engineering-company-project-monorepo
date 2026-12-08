@@ -62,6 +62,29 @@ export default function KnowledgePage() {
       </p>
 
       <section className="rounded-xl border bg-white p-6 dark:bg-gray-900">
+
+        <div className="knowledge-categories">
+          {[
+            ["Programa de lealtad", "¿Cuántos puntos necesito para el nivel Oro?"],
+            ["Alérgenos del menú", "¿Qué alérgenos contienen las costillas BBQ?"],
+            ["Control de desperdicio", "¿Cuál es la meta mensual de desperdicio?"],
+            ["Pedidos a proveedores", "¿Cuándo debe realizarse el pedido semanal a proveedores?"],
+          ].map(([label, example]) => (
+            <button
+              key={label}
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                setQuestion(example);
+                setAnswer("");
+                setError("");
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <label htmlFor="question" className="font-semibold">
           ¿Qué necesitas consultar?
         </label>
