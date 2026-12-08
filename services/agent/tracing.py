@@ -1,6 +1,7 @@
 """Registro de ejecuciones del agente."""
 
 import json
+from time import perf_counter
 from pathlib import Path
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -11,6 +12,7 @@ TRACE_DIR = Path("data/eval/agent_traces")
 
 
 def run_agent(question: str):
+    started = perf_counter()
     run_id = str(uuid4())
 
     config = {
@@ -45,6 +47,10 @@ def run_agent(question: str):
 
         trace["answer"] = state.values.get("answer", "")
         trace["status"] = "completed"
+
+        trace['total_duration_ms'] = round(
+            (perf_counter() - started) * 1000, 3
+        )
 
         return trace
 

@@ -1,6 +1,8 @@
 """Agente de soporte de Brasaland."""
 
 import os
+from time import perf_counter
+from functools import wraps
 from typing import TypedDict
 
 from langgraph.graph import StateGraph, START, END
@@ -17,8 +19,23 @@ class AgentState(TypedDict, total=False):
     question: str
     context: list[dict]
     answer: str
+    node_duration_ms: float
 
 
+
+def timed_node(function):
+    @wraps(function)
+    def wrapper(state):
+        started = perf_counter()
+        result = function(state)
+        result["node_duration_ms"] = round(
+            (perf_counter() - started) * 1000, 3
+        )
+        return result
+    return wrapper
+
+
+@timed_node
 def receive_question(state: AgentState):
     return {"question": state["question"].strip()}
 
@@ -29,10 +46,12 @@ def route_question(state: AgentState):
     return "retrieve"
 
 
+@timed_node
 def invalid_question(state: AgentState):
     return {"answer": "La pregunta no puede estar vacia."}
 
 
+@timed_node
 def retrieve_node(state: AgentState):
     context = retrieve(
         state["question"],
@@ -48,6 +67,7 @@ def route_context(state: AgentState):
     return "no_context"
 
 
+@timed_node
 def generate_node(state: AgentState):
     return {
         "answer": generate_answer(
@@ -57,6 +77,7 @@ def generate_node(state: AgentState):
     }
 
 
+@timed_node
 def no_context_node(state: AgentState):
     return {"answer": NO_CONTEXT}
 
@@ -101,4 +122,6 @@ def build_graph(checkpointer=None):
     )
 
 
-agent_graph = build_graph()
+from services.agent.persistence import create_checkpointer
+
+agent_graph = build_graph(create_checkpointer())
