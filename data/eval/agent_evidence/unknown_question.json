@@ -1,0 +1,27 @@
+{
+  "run_id": "e92cf2bb-0738-4152-ab35-244e85718d6b",
+  "timestamp": "2026-12-08T11:58:06.853603+00:00",
+  "question": "¿Quien gano el Mundial de futbol?",
+  "steps": [
+    {
+      "node": "receive",
+      "output": {
+        "question": "¿Quien gano el Mundial de futbol?"
+      }
+    },
+    {
+      "node": "retrieve",
+      "output": {
+        "context": []
+      }
+    },
+    {
+      "node": "no_context",
+      "output": {
+        "answer": "No dispongo de informacion suficiente en los documentos oficiales de Brasaland para responder a esta consulta."
+      }
+    }
+  ],
+  "status": "completed",
+  "answer": "No dispongo de informacion suficiente en los documentos oficiales de Brasaland para responder a esta consulta."
+}

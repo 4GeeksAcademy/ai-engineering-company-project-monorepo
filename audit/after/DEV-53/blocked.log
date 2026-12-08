@@ -1,0 +1,2 @@
+2026-12-05 10:31:31,360 INFO job=nightly-telemetry-export status=pending target_date=2030-01-02
+2026-12-05 10:31:31,517 INFO job=nightly-telemetry-export status=skipped target_date=2030-01-02 detail=already processing or completed

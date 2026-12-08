@@ -30,6 +30,24 @@ This repository is the **starter template** for transversal projects. You will w
 
 ---
 
+## Task Worker
+
+Configure the database and apply the task migration described in [services/README.md](./services/README.md). Start the API, Redis, worker and Flower with:
+
+```bash
+docker compose up -d --build backend redis worker flower
+```
+
+Stop only the worker, leaving the API and Redis running:
+
+```bash
+docker compose stop worker
+```
+
+Flower is available at `http://localhost:5555`; keep the port private.
+
+---
+
 ## How to think about this monorepo
 
 You are building **one company** across many milestones and projects. Each top-level folder has a **single responsibility** — like a real engineering team repo.

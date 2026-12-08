@@ -1,0 +1,133 @@
+.knowledge-page {
+  max-width: 850px;
+  margin: 60px auto;
+  padding: 32px;
+  color: #292524;
+}
+
+.knowledge-page h1 {
+  font-size: 36px;
+  color: #9b3725;
+  margin-bottom: 8px;
+}
+
+.knowledge-page section {
+  background: #ffffff;
+  padding: 32px;
+  border: 1px solid #e7e0da;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px #0000000c;
+}
+
+.knowledge-page label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.knowledge-page textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid #d6d3d1;
+  border-radius: 12px;
+  font: inherit;
+  background: #fafaf9;
+  color: #292524;
+  resize: vertical;
+}
+
+.knowledge-page button {
+  display: block;
+  margin-top: 20px;
+  background: #9b3725;
+  color: white;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.knowledge-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.knowledge-page article {
+  margin-top: 28px;
+  padding: 24px;
+  background: #f5f0eb;
+  border-left: 4px solid #9b3725;
+  border-radius: 12px;
+}
+
+.knowledge-page article p {
+  white-space: pre-wrap;
+  line-height: 1.8;
+}
+
+.knowledge-page [role="alert"] {
+  color: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .knowledge-page {
+    color: #f5f5f4;
+    background: #1c1917;
+    border-radius: 20px;
+  }
+  .knowledge-page h1 {
+    color: #fb923c;
+  }
+  .knowledge-page section,
+  .knowledge-page textarea,
+  .knowledge-page article {
+    background: #292524;
+    color: #f5f5f4;
+    border-color: #57534e;
+  }
+  .knowledge-page [role="alert"] {
+    color: #fca5a5;
+  }
+}
+
+.knowledge-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.knowledge-categories button {
+  margin: 0;
+  padding: 20px;
+  background: #f5f0eb;
+  border: 1px solid #e7e0da;
+  color: #9b3725;
+  text-align: left;
+  border-radius: 12px;
+}
+
+.knowledge-categories button:hover:not(:disabled) {
+  background: #ead9cf;
+}
+
+@media (max-width: 600px) {
+  .knowledge-categories {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .knowledge-categories button {
+    background: #44403c;
+    color: #fed7aa;
+    border-color: #57534e;
+  }
+
+  .knowledge-categories button:hover:not(:disabled) {
+    background: #57534e;
+  }
+}
