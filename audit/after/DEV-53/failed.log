@@ -1,0 +1,5 @@
+2026-12-05 10:31:53,032 INFO job=nightly-telemetry-export status=pending target_date=2030-01-03
+2026-12-05 10:31:53,176 INFO job=nightly-telemetry-export status=processing target_date=2030-01-03
+2026-12-05 10:31:53,190 INFO job=nightly-telemetry-export status=exported target_date=2030-01-03 detail=/workspaces/ai-engineering-company-project-monorepo/data/raw/telemetry_2030-01-03.csv
+2026-12-05 10:31:53,230 INFO job=nightly-telemetry-export status=failed target_date=2030-01-03 detail=RuntimeError: synthetic subprocess failure
+2026-12-05 10:31:53,230 ERROR Nightly export failed

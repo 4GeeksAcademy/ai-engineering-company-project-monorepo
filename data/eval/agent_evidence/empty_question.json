@@ -1,0 +1,21 @@
+{
+  "run_id": "65669946-f960-4283-a4ad-7067954a7361",
+  "timestamp": "2026-12-08T11:58:06.849665+00:00",
+  "question": "",
+  "steps": [
+    {
+      "node": "receive",
+      "output": {
+        "question": ""
+      }
+    },
+    {
+      "node": "invalid_question",
+      "output": {
+        "answer": "La pregunta no puede estar vacia."
+      }
+    }
+  ],
+  "status": "completed",
+  "answer": "La pregunta no puede estar vacia."
+}

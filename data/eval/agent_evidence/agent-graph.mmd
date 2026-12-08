@@ -1,0 +1,24 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	receive(receive)
+	retrieve(retrieve)
+	generate(generate)
+	invalid_question(invalid_question)
+	no_context(no_context)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> receive;
+	receive -.-> invalid_question;
+	receive -.-> retrieve;
+	retrieve -.-> generate;
+	retrieve -.-> no_context;
+	generate --> __end__;
+	invalid_question --> __end__;
+	no_context --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

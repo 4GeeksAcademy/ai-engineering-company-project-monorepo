@@ -1,0 +1,28 @@
+name: Regression Model Evaluation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/regression-model-eval]
+
+permissions:
+  contents: read
+
+jobs:
+  regression-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --locked --python 3.12
+
+      - name: Run regression evaluation tests
+        run: uv run python -m pytest -o addopts= tests/pipelines/test_regression_model_eval.py -v

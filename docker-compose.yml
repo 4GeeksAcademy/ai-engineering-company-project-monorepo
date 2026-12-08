@@ -1,0 +1,116 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  interfaces:
+    build:
+      context: .
+      dockerfile: uis/Dockerfile
+    environment:
+      API_URL: http://backend:8000
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - .:/app
+      - website_modules:/app/uis/website/node_modules
+      - backoffice_modules:/app/uis/backoffice/node_modules
+      - website_next:/app/uis/website/.next
+      - backoffice_next:/app/uis/backoffice/.next
+    depends_on:
+      - backend
+    networks:
+      - brasaland
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - brasaland
+
+  nightly-export:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.nightly-export
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/app
+      - ./data/raw:/app/data/raw
+    networks:
+      - brasaland
+
+  worker:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command: ["celery", "-A", "services.celery_app.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PYTHONPATH: /app
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      redis:
+        condition: service_started
+    volumes:
+      - .:/app
+    networks:
+      - brasaland
+
+  flower:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command: ["celery", "-A", "services.celery_app.celery_app", "flower", "--port=5555"]
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:5555:5555"
+    depends_on:
+      redis:
+        condition: service_started
+    networks:
+      - brasaland
+
+  backend:
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/app
+    networks:
+      - brasaland
+
+networks:
+  brasaland:
+    driver: bridge
+
+volumes:
+  qdrant_data:
+  redis_data:
+  website_modules:
+  backoffice_modules:
+  website_next:
+  backoffice_next:

@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dev55_test
+      POSTGRES_USER: dev55_test
+      POSTGRES_PASSWORD: ${DEV55_TEST_DB_PASSWORD:?Set DEV55_TEST_DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev55_test -d dev55_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    networks:
+      - brasaland
+
+  backend:
+    env_file: !reset []
+    environment:
+      DATABASE_URL: postgresql+psycopg://dev55_test:${DEV55_TEST_DB_PASSWORD:?Set DEV55_TEST_DB_PASSWORD}@postgres:5432/dev55_test
+      JWT_SECRET_KEY: ${DEV55_TEST_JWT_SECRET:?Set DEV55_TEST_JWT_SECRET}
+      AUTH_DB_PATH: /tmp/dev55-auth.json
+      SUPPLIERS_DB_PATH: /tmp/dev55-suppliers.json
+    volumes:
+      - ./docs/evidence/dev55/isolation.conf:/app/.env:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    env_file: !reset []
+    environment:
+      DATABASE_URL: postgresql+psycopg://dev55_test:${DEV55_TEST_DB_PASSWORD:?Set DEV55_TEST_DB_PASSWORD}@postgres:5432/dev55_test
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+    volumes:
+      - dev55_eval:/app/data/eval
+      - ./docs/evidence/dev55/isolation.conf:/app/.env:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  flower:
+    env_file: !reset []
+
+
+volumes:
+  dev55_eval:

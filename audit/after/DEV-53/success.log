@@ -1,0 +1,4 @@
+2026-12-05 10:31:22,843 INFO job=nightly-telemetry-export status=pending target_date=2030-01-02
+2026-12-05 10:31:22,974 INFO job=nightly-telemetry-export status=processing target_date=2030-01-02
+2026-12-05 10:31:22,988 INFO job=nightly-telemetry-export status=exported target_date=2030-01-02 detail=/workspaces/ai-engineering-company-project-monorepo/data/raw/telemetry_2030-01-02.csv
+2026-12-05 10:31:23,014 INFO job=nightly-telemetry-export status=completed target_date=2030-01-02

@@ -1,0 +1,74 @@
+[
+  {
+    "question": "¿Cuantos puntos necesito para el nivel Oro?",
+    "source_document": "loyalty-program",
+    "chunk_index": 1,
+    "expected": "50"
+  },
+  {
+    "question": "¿Desde cuantos puntos puedo redimir premios?",
+    "source_document": "loyalty-program",
+    "chunk_index": 2,
+    "expected": "15 puntos"
+  },
+  {
+    "question": "¿Puedo utilizar mis puntos en domicilios?",
+    "source_document": "loyalty-program",
+    "chunk_index": 4,
+    "expected": "app"
+  },
+  {
+    "question": "¿Cuando es obligatoria una nota explicativa por desperdicio de carne?",
+    "source_document": "waste-protocol",
+    "chunk_index": 1,
+    "expected": "2 kg"
+  },
+  {
+    "question": "¿Cual es la meta mensual de desperdicio?",
+    "source_document": "waste-protocol",
+    "chunk_index": 4,
+    "expected": "4%"
+  },
+  {
+    "question": "¿Cuando debo escalar el desperdicio de proteina premium?",
+    "source_document": "waste-protocol",
+    "chunk_index": 3,
+    "expected": "5 kg"
+  },
+  {
+    "question": "¿Que alergenos tienen las costillas BBQ?",
+    "source_document": "menu-allergens",
+    "chunk_index": 1,
+    "expected": "soya"
+  },
+  {
+    "question": "¿Que debe hacer el camarero cuando un cliente informa de una alergia?",
+    "source_document": "menu-allergens",
+    "chunk_index": 2,
+    "expected": "informa a cocina"
+  },
+  {
+    "question": "¿Existe una version sin gluten certificada de la Costilla BBQ?",
+    "source_document": "menu-allergens",
+    "chunk_index": 3,
+    "expected": "No existe"
+  },
+  {
+    "question": "¿Cuando debe realizarse el pedido semanal a proveedores?",
+    "source_document": "supplier-ordering",
+    "chunk_index": 0,
+    "expected": "10:00"
+  },
+  {
+    "question": "¿Que recargo tiene un pedido de emergencia?",
+    "source_document": "supplier-ordering",
+    "chunk_index": 2,
+    "expected": "8%"
+  },
+  {
+    "question": "¿Que pedidos de emergencia requieren aprobacion de Compras?",
+    "source_document": "supplier-ordering",
+    "chunk_index": 3,
+    "expected": "500 USD"
+  }
+]
