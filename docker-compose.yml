@@ -33,6 +33,7 @@ services:
     volumes:
       - ./services/api:/app/services/api
       - ./services/reporting:/app/services/reporting:ro
+      - ./services/telemetry:/app/services/telemetry:ro
       - ./data/pipelines:/app/data/pipelines:ro
       - ./data/process:/app/data/process:ro
       - ./data/eval:/app/data/eval
@@ -49,6 +50,7 @@ services:
       BACKOFFICE_URL: ${BACKOFFICE_URL:-http://localhost:3001}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      TELEMETRY_ENDPOINT: ${TELEMETRY_ENDPOINT:-}
       RAG_QDRANT_URL: ${RAG_QDRANT_URL:-http://qdrant:6333}
     depends_on:
       redis:

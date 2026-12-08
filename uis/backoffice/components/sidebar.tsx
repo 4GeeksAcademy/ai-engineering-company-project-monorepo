@@ -54,6 +54,12 @@ export function Sidebar() {
             </span>
             Medical inventory
           </Link>
+          <Link href="/telemetry" className="incident-nav-link">
+            <span className="nav-icon" aria-hidden="true">
+              ▥
+            </span>
+            Telemetry report
+          </Link>
           <Link href="/reporting" className="incident-nav-link">
             <span className="nav-icon" aria-hidden="true">
               ▥
