@@ -1,0 +1,20 @@
+{
+  "train_months": 96,
+  "test_months": 24,
+  "mse_usd_squared": 7792816531.701062,
+  "rmse_usd": 88276.9309146,
+  "rmse_percent_of_mean_revenue": 2.622093494628063,
+  "mae_usd": 70936.46351920541,
+  "wape_percent": 2.10702884206033,
+  "seasonal_naive_mae_usd": 206632.52416666667,
+  "seasonal_naive_wape_percent": 6.137614796782468,
+  "revenue_psi_train_vs_test": 1.618833554394957,
+  "normalized_revenue_gini": 0.9338000892981883,
+  "r2_score": 0.9384197329461449,
+  "regional_visit_mix_psi": null,
+  "regional_visit_mix_note": "Not available: the dataset contains only consolidated rows.",
+  "calibration_relative_error_90th_percentile": 0.12516422535314795,
+  "test_interval_coverage": 1.0,
+  "seasonal_factor_oct_dec_mean": 1.1343412090284695,
+  "seasonal_factor_jul_aug_mean": 0.8286040075589238
+}

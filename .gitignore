@@ -1,0 +1,25 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+**/.venv/
+
+# JavaScript
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+
+# Logs and local data
+*.log
+**/*.log
+*.sqlite
+*.sqlite3
+*.db
+services/api/data/suppliers.json

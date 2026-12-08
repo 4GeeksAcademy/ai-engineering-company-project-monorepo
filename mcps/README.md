@@ -7,4 +7,7 @@ Each subfolder inside `mcps/` must correspond to **one specific MCP server** (fo
 - **Main purpose**: to centralize the servers that bridge the gap between AI models and the company's internal systems or data sources.
 - **Recommendation**: document the tools and resources exposed by each MCP server.
 
-> _Spanish version: [README.es.md](./README.es.md)._
+## Implemented servers
+
+- [`company-tools/`](./company_tools/) — authenticated Streamable HTTP MCP server for HealthCore incident status/create/update operations and read-only inventory queries.
+  > _Spanish version: [README.es.md](./README.es.md)._

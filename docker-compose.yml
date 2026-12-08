@@ -1,0 +1,214 @@
+name: healthcore
+
+services:
+  uis:
+    build:
+      context: ./uis
+    command: ["/bin/sh", "/app/start.sh"]
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    volumes:
+      - ./uis/website:/app/website
+      - ./uis/backoffice:/app/backoffice
+      - website-node-modules:/app/website/node_modules
+      - backoffice-node-modules:/app/backoffice/node_modules
+    environment:
+      API_SERVER_URL: http://api:8000
+      WATCHPACK_POLLING: "true"
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      - healthcore
+
+  api:
+    env_file:
+      - ./services/api/.env
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./services/api:/app/services/api
+      - ./services/reporting:/app/services/reporting:ro
+      - ./services/telemetry:/app/services/telemetry:ro
+      - ./data/pipelines:/app/data/pipelines:ro
+      - ./data/process:/app/data/process:ro
+      - ./data/eval:/app/data/eval
+      - ./docs/company-knowledge-base:/app/docs/company-knowledge-base:ro
+      - ./packages/incidents-analysis:/app/packages/incidents-analysis:ro
+      - api-virtualenv:/app/services/api/.venv
+      - tinydb-data:/app/services/api/data
+    environment:
+      PYTHONPATH: /app:/app/services/api
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the environment or root .env before starting Compose}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      TINYDB_PATH: ${TINYDB_PATH:-/app/services/api/data/healthcore.json}
+      BACKOFFICE_URL: ${BACKOFFICE_URL:-http://localhost:3001}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      TELEMETRY_ENDPOINT: ${TELEMETRY_ENDPOINT:-}
+      RAG_QDRANT_URL: ${RAG_QDRANT_URL:-http://qdrant:6333}
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    networks:
+      - healthcore
+
+  mcp:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    command:
+      [
+        "uv",
+        "run",
+        "--project",
+        "/app/services/api",
+        "uvicorn",
+        "mcps.company_tools.server:create_app",
+        "--factory",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8765",
+      ]
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./mcps:/app/mcps:ro
+    environment:
+      PYTHONPATH: /app:/app/services/api
+      MCP_AUTH_ISSUER: ${MCP_AUTH_ISSUER:-https://flrs0i.logto.app/oidc}
+      MCP_AUTH_AUDIENCE: ${MCP_AUTH_AUDIENCE:?Set MCP_AUTH_AUDIENCE in the environment or root .env}
+      MCP_RESOURCE_URL: ${MCP_RESOURCE_URL:?Set MCP_RESOURCE_URL in the environment or root .env}
+      HEALTHCORE_API_URL: ${HEALTHCORE_API_URL:-http://api:8000}
+      HEALTHCORE_API_TOKEN: ${HEALTHCORE_API_TOKEN:?Set HEALTHCORE_API_TOKEN in the environment or root .env}
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      - healthcore
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.6
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks:
+      - healthcore
+
+  redis:
+    image: redis:7-alpine
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - healthcore
+
+  worker:
+    env_file:
+      - ./services/api/.env
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    working_dir: /app
+    command:
+      [
+        "uv",
+        "run",
+        "--project",
+        "/app/services/api",
+        "celery",
+        "-A",
+        "services.celery_app",
+        "worker",
+        "--loglevel=INFO",
+        "--concurrency=2",
+        "-E",
+      ]
+    volumes:
+      - ./services/api:/app/services/api
+      - ./services/reporting:/app/services/reporting:ro
+      - ./data/pipelines:/app/data/pipelines:ro
+      - ./data/eval:/app/data/eval
+      - ./packages/incidents-analysis:/app/packages/incidents-analysis:ro
+      - api-virtualenv:/app/services/api/.venv
+    environment:
+      PYTHONPATH: /app:/app/services/api
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+      DO_NOT_TRACK: "1"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - healthcore
+
+  flower:
+    env_file:
+      - ./services/api/.env
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    working_dir: /app
+    command:
+      [
+        "uv",
+        "run",
+        "--project",
+        "/app/services/api",
+        "celery",
+        "-A",
+        "services.celery_app",
+        "flower",
+        "--address=0.0.0.0",
+        "--port=5555",
+      ]
+    ports:
+      - "5555:5555"
+    volumes:
+      - ./services/api:/app/services/api
+      - api-virtualenv:/app/services/api/.venv
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      FLOWER_UNAUTHENTICATED_API: "1"
+    depends_on:
+      redis:
+        condition: service_healthy
+      worker:
+        condition: service_started
+    networks:
+      - healthcore
+
+networks:
+  healthcore:
+    name: healthcore-network
+
+volumes:
+  website-node-modules:
+  backoffice-node-modules:
+  api-virtualenv:
+  tinydb-data:
+  redis-data:
+  qdrant-data:
