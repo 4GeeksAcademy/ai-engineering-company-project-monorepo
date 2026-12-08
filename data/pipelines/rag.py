@@ -84,7 +84,12 @@ def generate_answer(
                 "role": "user",
                 "content": json.dumps({
                     "context": context,
-                    "question": question,
+                    "question": (
+                    question
+                    + "\nResponde con viñetas sin numerar. "
+                    + "Utiliza únicamente cifras presentes "
+                    + "en los documentos proporcionados."
+                ),
                 }, ensure_ascii=False),
             },
         ],

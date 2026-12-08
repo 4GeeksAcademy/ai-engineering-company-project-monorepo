@@ -1,0 +1,59 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	receive(receive)
+	retrieve(retrieve)
+	generate(generate)
+	invalid_question(invalid_question)
+	no_context(no_context)
+	ticket_lookup(ticket_lookup)
+	ticket_response(ticket_response)
+	ticket_fallback(ticket_fallback)
+	inventory_lookup(inventory_lookup)
+	inventory_response(inventory_response)
+	inventory_fallback(inventory_fallback)
+	prepare_sources(prepare_sources)
+	collect_answer(collect_answer)
+	combined_response(combined_response)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> receive;
+	collect_answer -.-> combined_response;
+	collect_answer -.-> inventory_lookup;
+	collect_answer -.-> retrieve;
+	collect_answer -.-> ticket_lookup;
+	generate -.-> __end__;
+	generate -.-> collect_answer;
+	inventory_fallback -.-> __end__;
+	inventory_fallback -.-> collect_answer;
+	inventory_lookup -.-> inventory_fallback;
+	inventory_lookup -.-> inventory_response;
+	inventory_response -.-> __end__;
+	inventory_response -.-> collect_answer;
+	no_context -.-> __end__;
+	no_context -.-> collect_answer;
+	prepare_sources -.-> combined_response;
+	prepare_sources -.-> inventory_lookup;
+	prepare_sources -.-> retrieve;
+	prepare_sources -.-> ticket_lookup;
+	receive -.-> invalid_question;
+	receive -.-> inventory_lookup;
+	receive -.-> prepare_sources;
+	receive -.-> retrieve;
+	receive -.-> ticket_lookup;
+	retrieve -.-> generate;
+	retrieve -.-> no_context;
+	ticket_fallback -.-> __end__;
+	ticket_fallback -.-> collect_answer;
+	ticket_lookup -.-> ticket_fallback;
+	ticket_lookup -.-> ticket_response;
+	ticket_response -.-> __end__;
+	ticket_response -.-> collect_answer;
+	combined_response --> __end__;
+	invalid_question --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

@@ -1,0 +1,109 @@
+{
+  "run_id": "8a6e541f-d854-4bc3-a228-785273f0e7aa",
+  "timestamp": "2026-12-08T18:26:45.650397+00:00",
+  "question": "Estado del ticket 1 y beneficios del nivel Oro",
+  "steps": [
+    {
+      "node": "receive",
+      "output": {
+        "question": "Estado del ticket 1 y beneficios del nivel Oro",
+        "node_duration_ms": 0.001
+      }
+    },
+    {
+      "node": "prepare_sources",
+      "output": {
+        "pending_sources": [
+          "tickets",
+          "rag"
+        ],
+        "partial_answers": [],
+        "node_duration_ms": 0.026
+      }
+    },
+    {
+      "node": "ticket_lookup",
+      "output": {
+        "ticket_result": {
+          "status": "ok",
+          "ticket": {
+            "title": "Porción servida menor a la estándar del menú",
+            "description": "Porción servida menor a la estándar del menú",
+            "category": "customer_complaint",
+            "status": "resolved",
+            "origin": "customer",
+            "branch": "bogota_usaquen",
+            "id": 1,
+            "created_at": "2024-01-14T00:00:00Z",
+            "updated_at": "2024-01-14T00:00:00Z"
+          },
+          "message": "Ticket recuperado correctamente."
+        },
+        "node_duration_ms": 33.495
+      }
+    },
+    {
+      "node": "ticket_response",
+      "output": {
+        "answer": "Ticket #1\nEstado: resolved\nCategoria: customer_complaint\nOrigen: customer\nSucursal: bogota_usaquen\nCreado: 2024-01-14T00:00:00Z\nActualizado: 2024-01-14T00:00:00Z\nFuente: Gestor de incidentes de Brasaland.",
+        "node_duration_ms": 0.003
+      }
+    },
+    {
+      "node": "collect_answer",
+      "output": {
+        "partial_answers": [
+          "Ticket #1\nEstado: resolved\nCategoria: customer_complaint\nOrigen: customer\nSucursal: bogota_usaquen\nCreado: 2024-01-14T00:00:00Z\nActualizado: 2024-01-14T00:00:00Z\nFuente: Gestor de incidentes de Brasaland."
+        ],
+        "pending_sources": [
+          "rag"
+        ],
+        "node_duration_ms": 0.003
+      }
+    },
+    {
+      "node": "retrieve",
+      "output": {
+        "context": [
+          {
+            "company": "brasaland",
+            "source_document": "loyalty-program",
+            "section": "Niveles del programa",
+            "language": "es",
+            "chunk_index": 1,
+            "text": "Niveles del programa:\n- Bronce (0-19 puntos): 5% de descuento en bebidas los martes.\n- Plata (20-49 puntos): 10% de descuento en el plato principal, una vez al mes.\n- Oro (50+ puntos): 15% de descuento permanente y acceso a menú de temporada\n  antes que el público general."
+          }
+        ],
+        "node_duration_ms": 528.246
+      }
+    },
+    {
+      "node": "generate",
+      "output": {
+        "answer": "- 15% de descuento permanente en toda su compra.\n- Acceso al menú de temporada antes que el público general.\n\nFuente: programa de fidelidad, sección Niveles del programa.",
+        "node_duration_ms": 6484.533
+      }
+    },
+    {
+      "node": "collect_answer",
+      "output": {
+        "partial_answers": [
+          "Ticket #1\nEstado: resolved\nCategoria: customer_complaint\nOrigen: customer\nSucursal: bogota_usaquen\nCreado: 2024-01-14T00:00:00Z\nActualizado: 2024-01-14T00:00:00Z\nFuente: Gestor de incidentes de Brasaland.",
+          "- 15% de descuento permanente en toda su compra.\n- Acceso al menú de temporada antes que el público general.\n\nFuente: programa de fidelidad, sección Niveles del programa."
+        ],
+        "pending_sources": [],
+        "node_duration_ms": 0.003
+      }
+    },
+    {
+      "node": "combined_response",
+      "output": {
+        "answer": "Ticket #1\nEstado: resolved\nCategoria: customer_complaint\nOrigen: customer\nSucursal: bogota_usaquen\nCreado: 2024-01-14T00:00:00Z\nActualizado: 2024-01-14T00:00:00Z\nFuente: Gestor de incidentes de Brasaland.\n\n- 15% de descuento permanente en toda su compra.\n- Acceso al menú de temporada antes que el público general.\n\nFuente: programa de fidelidad, sección Niveles del programa.",
+        "node_duration_ms": 0.003
+      }
+    }
+  ],
+  "status": "completed",
+  "answer": "Ticket #1\nEstado: resolved\nCategoria: customer_complaint\nOrigen: customer\nSucursal: bogota_usaquen\nCreado: 2024-01-14T00:00:00Z\nActualizado: 2024-01-14T00:00:00Z\nFuente: Gestor de incidentes de Brasaland.\n\n- 15% de descuento permanente en toda su compra.\n- Acceso al menú de temporada antes que el público general.\n\nFuente: programa de fidelidad, sección Niveles del programa.",
+  "total_duration_ms": 7068.74
+}

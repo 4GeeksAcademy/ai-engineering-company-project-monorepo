@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.6.0 -- /workspaces/ai-engineering-company-project-monorepo/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/ai-engineering-company-project-monorepo
+configfile: pyproject.toml
+plugins: cov-7.1.0, langsmith-0.16.10, anyio-4.15.1, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 26 items
+
+tests/pipelines/test_external_tools_evals.py::test_ticket_routing PASSED [  3%]
+tests/pipelines/test_external_tools_evals.py::test_rag_routing PASSED    [  7%]
+tests/pipelines/test_external_tools_evals.py::test_inventory_routing PASSED [ 11%]
+tests/pipelines/test_external_tools_evals.py::test_combined_routing PASSED [ 15%]
+tests/pipelines/test_external_tools_evals.py::test_rag_question_separation PASSED [ 19%]
+tests/pipelines/test_external_tools_evals.py::test_inventory_without_credentials PASSED [ 23%]
+tests/pipelines/test_external_tools_evals.py::test_combined_source_order PASSED [ 26%]
+tests/pipelines/test_external_tools_evals.py::test_ticket_timeout_fallback PASSED [ 30%]
+tests/pipelines/test_external_tools_evals.py::test_real_ticket_trace PASSED [ 34%]
+tests/pipelines/test_external_tools_evals.py::test_real_rag_trace PASSED [ 38%]
+tests/pipelines/test_external_tools_evals.py::test_real_combined_trace PASSED [ 42%]
+tests/pipelines/test_agent_runtime.py::test_empty_question PASSED        [ 46%]
+tests/pipelines/test_agent_runtime.py::test_successful_generation PASSED [ 50%]
+tests/pipelines/test_agent_runtime.py::test_no_context PASSED            [ 53%]
+tests/pipelines/test_agent_runtime.py::test_persistent_checkpoints PASSED [ 57%]
+tests/pipelines/test_agent_runtime.py::test_node_metrics PASSED          [ 61%]
+tests/pipelines/test_agent_evals.py::test_valid_question_routing PASSED  [ 65%]
+tests/pipelines/test_agent_evals.py::test_empty_question_routing PASSED  [ 69%]
+tests/pipelines/test_agent_evals.py::test_unknown_question_routing PASSED [ 73%]
+tests/pipelines/test_agent_evals.py::test_answer_grounding PASSED        [ 76%]
+tests/pipelines/test_agent_evals.py::test_unique_run_ids PASSED          [ 80%]
+tests/pipelines/test_rag.py::test_retrieve_filters_low_scores PASSED     [ 84%]
+tests/pipelines/test_rag.py::test_retrieve_empty PASSED                  [ 88%]
+tests/pipelines/test_rag.py::test_query_returns_generated_answer PASSED  [ 92%]
+tests/pipelines/test_rag.py::test_query_without_context PASSED           [ 96%]
+tests/pipelines/test_rag.py::test_reject_invented_numbers PASSED         [100%]
+
+============================== 26 passed in 2.12s ==============================

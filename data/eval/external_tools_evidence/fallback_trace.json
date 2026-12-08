@@ -1,0 +1,35 @@
+{
+  "run_id": "b202bac7-0ff1-4b11-9b0c-da9f0dcca486",
+  "timestamp": "2026-12-08T18:26:52.719792+00:00",
+  "question": "Estado del ticket 999999999",
+  "steps": [
+    {
+      "node": "receive",
+      "output": {
+        "question": "Estado del ticket 999999999",
+        "node_duration_ms": 0.002
+      }
+    },
+    {
+      "node": "ticket_lookup",
+      "output": {
+        "ticket_result": {
+          "status": "not_found",
+          "ticket": null,
+          "message": "No se encontro el ticket solicitado."
+        },
+        "node_duration_ms": 24.078
+      }
+    },
+    {
+      "node": "ticket_fallback",
+      "output": {
+        "answer": "No se encontro el ticket solicitado.",
+        "node_duration_ms": 0.001
+      }
+    }
+  ],
+  "status": "completed",
+  "answer": "No se encontro el ticket solicitado.",
+  "total_duration_ms": 38.529
+}

@@ -1,0 +1,45 @@
+{
+  "run_id": "7ebd3e0a-f460-4297-8b41-f0663c8bd100",
+  "timestamp": "2026-12-08T18:26:40.939046+00:00",
+  "question": "Estado del ticket 1",
+  "steps": [
+    {
+      "node": "receive",
+      "output": {
+        "question": "Estado del ticket 1",
+        "node_duration_ms": 0.002
+      }
+    },
+    {
+      "node": "ticket_lookup",
+      "output": {
+        "ticket_result": {
+          "status": "ok",
+          "ticket": {
+            "title": "Porción servida menor a la estándar del menú",
+            "description": "Porción servida menor a la estándar del menú",
+            "category": "customer_complaint",
+            "status": "resolved",
+            "origin": "customer",
+            "branch": "bogota_usaquen",
+            "id": 1,
+            "created_at": "2024-01-14T00:00:00Z",
+            "updated_at": "2024-01-14T00:00:00Z"
+          },
+          "message": "Ticket recuperado correctamente."
+        },
+        "node_duration_ms": 81.274
+      }
+    },
+    {
+      "node": "ticket_response",
+      "output": {
+        "answer": "Ticket #1\nEstado: resolved\nCategoria: customer_complaint\nOrigen: customer\nSucursal: bogota_usaquen\nCreado: 2024-01-14T00:00:00Z\nActualizado: 2024-01-14T00:00:00Z\nFuente: Gestor de incidentes de Brasaland.",
+        "node_duration_ms": 0.006
+      }
+    }
+  ],
+  "status": "completed",
+  "answer": "Ticket #1\nEstado: resolved\nCategoria: customer_complaint\nOrigen: customer\nSucursal: bogota_usaquen\nCreado: 2024-01-14T00:00:00Z\nActualizado: 2024-01-14T00:00:00Z\nFuente: Gestor de incidentes de Brasaland.",
+  "total_duration_ms": 98.509
+}
