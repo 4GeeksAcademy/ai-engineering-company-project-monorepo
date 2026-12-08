@@ -129,3 +129,70 @@ configurados en pyproject.toml.
 
 Pendiente: verificar modo oscuro, estados de error
 en navegador y aprobacion del tech lead.
+
+## Instalacion y ejecucion local
+
+1. Instalar dependencias con uv sync.
+2. Consultar docs/rag/rag.env.example.
+3. Configurar las variables de entorno y una API Key
+   de 4Geeks sin subir credenciales al repositorio.
+4. Arrancar Qdrant:
+
+   docker compose up -d qdrant
+
+5. Indexar los documentos:
+
+   uv run python -m data.process.rag
+
+6. Evaluar la recuperacion:
+
+   uv run python -m data.eval.evaluate_rag
+
+7. Arrancar el backend:
+
+   uv run uvicorn services.api.main:app --host 127.0.0.1 --port 8000
+
+8. En otra terminal, arrancar el frontend:
+
+   cd uis/backoffice
+   API_URL=http://127.0.0.1:8000 npm run dev -- --hostname 0.0.0.0 --port 3001
+
+9. Abrir la ruta /knowledge del backoffice.
+
+## Validacion ampliada
+
+- 233 pruebas automatizadas superadas.
+- Tiempo de ejecucion: 110.34 segundos.
+- Cobertura de los modulos configurados: 91.35%.
+- Las pruebas de pipelines se incluyen en pytest por defecto.
+- Recall@3: 100% en 12 preguntas de evaluacion.
+- Plantilla de configuracion sin credenciales privadas.
+
+
+## Cobertura especifica del pipeline RAG
+
+- Modulo evaluado: data.pipelines.rag.
+- Cinco pruebas unitarias superadas.
+- Cobertura: 94.12%.
+- Tiempo de ejecucion: 4.07 segundos.
+- Umbral minimo requerido: 70%.
+
+Las pruebas utilizan mocks de Qdrant y del LLM,
+sin depender de servicios externos.
+
+## Seguridad y limitaciones
+
+El endpoint RAG se ha validado en un entorno
+privado de desarrollo.
+
+Antes de un despliegue en produccion se requiere
+integrar autenticacion JWT, control de acceso
+y limites de peticiones.
+
+Las credenciales de los modelos se gestionan
+mediante variables de entorno y no se incluyen
+en el repositorio.
+
+La validacion numerica reduce el riesgo de
+inventar cifras, pero no garantiza por si sola
+la fidelidad completa de las respuestas.

@@ -44,7 +44,7 @@ build-backend = "hatchling.build"
 packages = ["services"]
 
 [tool.pytest.ini_options]
-testpaths = ["services/api/tests"]
+testpaths = ["services/api/tests", "tests/pipelines"]
 addopts = "--cov=services.api --cov=packages.shared --cov-report=term-missing --cov-report=html --cov-report=json --cov-fail-under=70"
 
 [tool.coverage.run]
