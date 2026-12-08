@@ -1,0 +1,40 @@
+{
+  "run_id": "f2a0b0ee-e6f3-47a6-b0fb-324c5e367f7e",
+  "timestamp": "2026-12-08T13:32:39.249923+00:00",
+  "question": "¿Cuantos puntos necesito para el nivel Oro?",
+  "steps": [
+    {
+      "node": "receive",
+      "output": {
+        "question": "¿Cuantos puntos necesito para el nivel Oro?",
+        "node_duration_ms": 0.002
+      }
+    },
+    {
+      "node": "retrieve",
+      "output": {
+        "context": [
+          {
+            "company": "brasaland",
+            "source_document": "loyalty-program",
+            "section": "Niveles del programa",
+            "language": "es",
+            "chunk_index": 1,
+            "text": "Niveles del programa:\n- Bronce (0-19 puntos): 5% de descuento en bebidas los martes.\n- Plata (20-49 puntos): 10% de descuento en el plato principal, una vez al mes.\n- Oro (50+ puntos): 15% de descuento permanente y acceso a menú de temporada\n  antes que el público general."
+          }
+        ],
+        "node_duration_ms": 1069.721
+      }
+    },
+    {
+      "node": "generate",
+      "output": {
+        "answer": "Para alcanzar el nivel **Oro** en el programa de fidelidad de Brasaland, necesitas acumular **50 puntos o más**.\n\nEste nivel te otorga un **15% de descuento permanente** y acceso anticipado al menú de temporada.\n\n*Fuente: Documento oficial del programa de fidelidad (Loyalty Program).*",
+        "node_duration_ms": 1716.84
+      }
+    }
+  ],
+  "status": "completed",
+  "answer": "Para alcanzar el nivel **Oro** en el programa de fidelidad de Brasaland, necesitas acumular **50 puntos o más**.\n\nEste nivel te otorga un **15% de descuento permanente** y acceso anticipado al menú de temporada.\n\n*Fuente: Documento oficial del programa de fidelidad (Loyalty Program).*",
+  "total_duration_ms": 2798.579
+}
