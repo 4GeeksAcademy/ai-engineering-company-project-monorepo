@@ -40,7 +40,8 @@ def test_json_routes_have_openapi_response_schemas(client):
             if method not in {"get", "post", "put", "patch", "delete"}:
                 continue
             if path == "/api/incidents/results/export":
-                assert operation["responses"]["200"].get("content", {}).get("text/csv")
+                assert operation["responses"]["200"].get(
+                    "content", {}).get("text/csv")
                 continue
             if method == "delete":
                 assert "204" in operation["responses"]
@@ -73,7 +74,8 @@ def test_incident_analysis_response_is_typed_and_aggregate_only(client):
     response = client.post(
         "/api/incidents/analyze",
         headers=headers,
-        files={"file": ("incidents.csv", b"clinic_id,incident_id,country,date,category,description,patient_id,status,satisfaction_score\n")},
+        files={"file": (
+            "incidents.csv", b"clinic_id,incident_id,country,date,category,description,patient_id,status,satisfaction_score\n")},
     )
     assert response.status_code == 200
     payload = response.json()

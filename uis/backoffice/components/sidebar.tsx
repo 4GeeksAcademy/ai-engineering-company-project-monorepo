@@ -42,6 +42,10 @@ export function Sidebar() {
             <span className="nav-icon" aria-hidden="true">▤</span>
             Medical inventory
           </Link>
+          <Link href="/telemetry" className="incident-nav-link">
+            <span className="nav-icon" aria-hidden="true">▥</span>
+            Telemetry report
+          </Link>
         </nav>
       </div>
       {workspaceNav.map((section) => (

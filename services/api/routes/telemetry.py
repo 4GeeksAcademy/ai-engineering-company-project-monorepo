@@ -5,18 +5,30 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import date, datetime, timezone
+import sys
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, ValidationInfo, field_validator
 from sqlalchemy import insert
 from sqlmodel import Session
 
 import database
+from cache import cache_get, cache_set
 from models import TelemetryRecord
+
+SERVICES_DIR = Path(__file__).resolve().parents[2]
+if str(SERVICES_DIR) not in sys.path:
+    sys.path.insert(0, str(SERVICES_DIR))
+
+from telemetry.analysis import (  # noqa: E402
+    error_rate_by_type,
+    event_volume_by_day,
+    latency_by_day,
+)
 
 
 router = APIRouter(prefix="/telemetry", tags=["telemetry"])
@@ -169,6 +181,73 @@ def persist_telemetry_events(session: Session, raw_events: list[Any]) -> Telemet
     logger.info("telemetry_batch_processed received=%d stored=%d rejected=%d",
                 received, len(rows), rejected)
     return TelemetryReceived(received=received, stored=len(rows), rejected=rejected)
+
+
+REPORT_CACHE_TTL_SECONDS = 60
+
+
+def _parse_report_timestamp(value: str | None, name: str) -> datetime:
+    if value is None:
+        return datetime.now(timezone.utc)
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"{name} must be a valid ISO 8601 UTC timestamp",
+        ) from exc
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _build_telemetry_report(
+    session: Session,
+    start_date: datetime,
+    end_date: datetime,
+) -> dict[str, Any]:
+    return {
+        "period": {
+            "from": start_date.isoformat().replace("+00:00", "Z"),
+            "to": end_date.isoformat().replace("+00:00", "Z"),
+        },
+        "metrics": {
+            "events_per_day": event_volume_by_day(session, start_date, end_date),
+            "error_rate_by_type": error_rate_by_type(session, start_date, end_date),
+            "latency_by_day": latency_by_day(session, start_date, end_date),
+        },
+    }
+
+
+@router.get("/report")
+def telemetry_report(
+    start_date: str | None = Query(default=None),
+    end_date: str | None = Query(default=None),
+    session: Session = Depends(database.get_db),
+) -> dict[str, Any]:
+    """Serve cached operational telemetry metrics for an explicit UTC period."""
+    parsed_end = _parse_report_timestamp(end_date, "end_date")
+    parsed_start = (
+        _parse_report_timestamp(start_date, "start_date")
+        if start_date is not None
+        else parsed_end - timedelta(days=7)
+    )
+    if parsed_start >= parsed_end:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="start_date must be before end_date",
+        )
+
+    start_key = parsed_start.isoformat()
+    end_key = parsed_end.isoformat()
+    cache_key = f"telemetry:report:{start_key}:{end_key}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return cached
+
+    report = _build_telemetry_report(session, parsed_start, parsed_end)
+    cache_set(cache_key, report, REPORT_CACHE_TTL_SECONDS)
+    return report
 
 
 @router.post("/events", response_model=TelemetryReceived)
