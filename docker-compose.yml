@@ -1,4 +1,11 @@
 services:
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
   interfaces:
     build:
       context: .
@@ -101,6 +108,7 @@ networks:
     driver: bridge
 
 volumes:
+  qdrant_data:
   redis_data:
   website_modules:
   backoffice_modules:

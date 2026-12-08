@@ -1,0 +1,131 @@
+# Diseño RAG — Brasaland
+
+## Objetivo
+
+Proporcionar un asistente de conocimiento interno para
+los gerentes de local, basado exclusivamente en los
+documentos oficiales de Brasaland.
+
+## Arquitectura
+
+Documentos oficiales → setup() → chunking → embed()
+→ Qdrant → retrieve() → generate_answer() → query()
+→ FastAPI → interfaz Next.js.
+
+## Estrategia de chunking
+
+Fragmentación semántica por párrafos y bloques completos.
+Se conservan las listas, condiciones y reglas operativas
+sin dividir frases ni instrucciones por la mitad.
+
+Documentos indexados:
+
+- Programa de lealtad: 5 chunks.
+- Control de desperdicio: 5 chunks.
+- Alérgenos del menú: 4 chunks.
+- Pedidos a proveedores: 4 chunks.
+
+Total: 18 chunks.
+
+## Embeddings y generación
+
+Modelos proporcionados por 4Geeks:
+
+- Embeddings: madrid-spain/openrouter/perplexity/pplx-embed-v1-0.6b
+- Generación: madrid-spain/openrouter/deepseek/deepseek-v4-flash
+- Dimensión vectorial: 1024.
+- Métrica de distancia: coseno.
+- Colección: brasaland_knowledge.
+- Umbral de similitud: 0.45.
+
+Se utiliza la misma función embed() para indexar
+documentos y transformar las preguntas del usuario.
+
+El preprocesamiento elimina espacios exteriores y
+separa los bloques Markdown por líneas en blanco.
+
+El umbral inicial de 0.45 se mantuvo tras obtener
+un Recall@3 del 100% en las 12 preguntas evaluadas.
+No se ha demostrado que sea el umbral óptimo.
+
+## Idempotencia
+
+Se utilizan identificadores UUID deterministas y una
+estrategia de limpiar y recargar la colección.
+
+La segunda ejecución mantuvo exactamente 18 puntos
+en Qdrant, sin duplicados.
+
+Esta estrategia está destinada a desarrollo.
+
+## Recuperación y generación
+
+retrieve() recupera los vecinos más próximos y
+descarta resultados inferiores al umbral.
+
+generate_answer() construye el prompt y llama al LLM.
+
+query() combina ambas responsabilidades sin duplicarlas.
+
+Cuando no existe contexto suficiente, el asistente
+devuelve una respuesta de abstención.
+
+## Restricciones de negocio
+
+- Respuestas en español.
+- Voz profesional de un vendedor entrenado.
+- Información limitada a los documentos oficiales.
+- Prohibición de convertir monedas automáticamente.
+- Prohibición de garantizar ausencia de riesgo de alergia.
+- Validación adicional contra cifras no recuperadas.
+
+## Integración
+
+Endpoint: POST /knowledge/query
+
+Petición: {"question": "..."}
+Respuesta: {"answer": "..."}
+
+La API reutiliza el pipeline sin exponer los vectores,
+chunks ni puntuaciones de similitud.
+
+La interfaz Next.js incorpora estados de carga,
+errores y estilos para modo claro y oscuro.
+
+## Resultados verificados
+
+- Cuatro documentos oficiales indexados.
+- 18 chunks y vectores de 1024 dimensiones.
+- Recall@3: 100% (12/12 preguntas).
+- Objetivo requerido: 80%.
+- Endpoint FastAPI probado con HTTP 200.
+- Respuesta de abstención ante una consulta externa.
+- Idempotencia: 18 puntos tras repetir la indexación.
+
+El Recall@3 mide recuperación, no garantiza que todas
+las respuestas generadas sean correctas.
+
+## Validaciones pendientes
+
+- Confirmación de las pruebas unitarias.
+- Prueba de la interfaz en el navegador.
+- Validación específica de respuestas sobre alérgenos.
+- Revisión y aprobación del Pull Request.
+
+## Validacion final - 8 de diciembre de 2026
+
+- Cinco pruebas unitarias RAG superadas.
+- 203 pruebas generales superadas.
+- Cobertura global: 91.35%.
+- Recall@3: 100% (12/12 preguntas).
+- Idempotencia confirmada: 18 puntos.
+- Interfaz Next.js validada en navegador.
+- Consulta de alergenos validada.
+- Integracion completa entre frontend, FastAPI,
+  Qdrant y los modelos de IA.
+
+La cobertura global corresponde a los modulos
+configurados en pyproject.toml.
+
+Pendiente: verificar modo oscuro, estados de error
+en navegador y aprobacion del tech lead.

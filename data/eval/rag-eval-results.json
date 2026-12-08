@@ -1,0 +1,56 @@
+{
+  "questions": 12,
+  "hits": 12,
+  "recall_at_3": 1.0,
+  "min_score": 0.45,
+  "results": [
+    {
+      "question": "¿Cuantos puntos necesito para el nivel Oro?",
+      "hit": true
+    },
+    {
+      "question": "¿Desde cuantos puntos puedo redimir premios?",
+      "hit": true
+    },
+    {
+      "question": "¿Puedo utilizar mis puntos en domicilios?",
+      "hit": true
+    },
+    {
+      "question": "¿Cuando es obligatoria una nota explicativa por desperdicio de carne?",
+      "hit": true
+    },
+    {
+      "question": "¿Cual es la meta mensual de desperdicio?",
+      "hit": true
+    },
+    {
+      "question": "¿Cuando debo escalar el desperdicio de proteina premium?",
+      "hit": true
+    },
+    {
+      "question": "¿Que alergenos tienen las costillas BBQ?",
+      "hit": true
+    },
+    {
+      "question": "¿Que debe hacer el camarero cuando un cliente informa de una alergia?",
+      "hit": true
+    },
+    {
+      "question": "¿Existe una version sin gluten certificada de la Costilla BBQ?",
+      "hit": true
+    },
+    {
+      "question": "¿Cuando debe realizarse el pedido semanal a proveedores?",
+      "hit": true
+    },
+    {
+      "question": "¿Que recargo tiene un pedido de emergencia?",
+      "hit": true
+    },
+    {
+      "question": "¿Que pedidos de emergencia requieren aprobacion de Compras?",
+      "hit": true
+    }
+  ]
+}

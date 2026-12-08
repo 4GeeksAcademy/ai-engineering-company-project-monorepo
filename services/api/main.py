@@ -145,3 +145,7 @@ app.include_router(telemetry_router)
 
 app.include_router(reporting_router)
 app.include_router(tasks_router)
+
+
+from services.routers.knowledge import router as knowledge_router
+app.include_router(knowledge_router)
