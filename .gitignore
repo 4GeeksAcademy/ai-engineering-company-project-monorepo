@@ -21,3 +21,4 @@ test-results/
 playwright-report/
 
 .env.auth
+data/eval/agent_traces/

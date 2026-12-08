@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.6.0 -- /workspaces/ai-engineering-company-project-monorepo/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/ai-engineering-company-project-monorepo
+configfile: pyproject.toml
+plugins: cov-7.1.0, langsmith-0.16.10, anyio-4.15.1, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 10 items
+
+tests/pipelines/test_agent_evals.py::test_valid_question_routing PASSED  [ 10%]
+tests/pipelines/test_agent_evals.py::test_empty_question_routing PASSED  [ 20%]
+tests/pipelines/test_agent_evals.py::test_unknown_question_routing PASSED [ 30%]
+tests/pipelines/test_agent_evals.py::test_answer_grounding PASSED        [ 40%]
+tests/pipelines/test_agent_evals.py::test_unique_run_ids PASSED          [ 50%]
+tests/pipelines/test_rag.py::test_retrieve_filters_low_scores PASSED     [ 60%]
+tests/pipelines/test_rag.py::test_retrieve_empty PASSED                  [ 70%]
+tests/pipelines/test_rag.py::test_query_returns_generated_answer PASSED  [ 80%]
+tests/pipelines/test_rag.py::test_query_without_context PASSED           [ 90%]
+tests/pipelines/test_rag.py::test_reject_invented_numbers PASSED         [100%]
+
+============================== 10 passed in 1.38s ==============================

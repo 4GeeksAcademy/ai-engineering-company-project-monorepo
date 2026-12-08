@@ -149,3 +149,9 @@ app.include_router(tasks_router)
 
 from services.routers.knowledge import router as knowledge_router
 app.include_router(knowledge_router)
+
+
+# Agente de soporte LangGraph
+from services.agent.routes import router as agent_router
+
+app.include_router(agent_router)
