@@ -25,9 +25,9 @@ def test_no_context_routes_to_honest_answer(monkeypatch):
     called = {"generate": False}
     monkeypatch.setattr(
         agent_graph,
-        "generate_answer",
-        lambda question, context: called.update(
-            generate=True) or "should not generate",
+        "generate_agent_response",
+        lambda question, context, memory: called.update(generate=True) or {
+            "answer": "should not generate", "memory_proposal": None},
     )
 
     result = agent_graph.run_agent_graph("What is an unknown policy?")
@@ -46,6 +46,8 @@ def test_incident_id_routes_to_mcp_and_skips_rag(monkeypatch):
     )
     monkeypatch.setattr(agent_graph, "retrieve", lambda _: pytest.fail(
         "Incident lookup must not use RAG"))
+    monkeypatch.setattr(agent_graph, "generate_agent_response", lambda question, context, memory: {
+        "answer": "Incident 42 is currently open.", "memory_proposal": None})
 
     result = agent_graph.run_agent_graph("What is the status of incident #42?")
 
@@ -63,7 +65,7 @@ def test_incident_lookup_failure_returns_safe_fallback(monkeypatch):
 
     result = agent_graph.run_agent_graph("Check ticket 17 status")
 
-    assert result["answer"] == "I could not retrieve that incident status right now. Please try again later."
+    assert result["answer"] == "I could not retrieve that incident status safely right now. Please try again later."
     assert "private token" not in result["answer"]
     assert result["trace"][-1]["node"] == "mcp_incident"
 
@@ -79,9 +81,12 @@ def test_grounded_answer_trace_reuses_separate_rag_steps(monkeypatch):
         ("retrieve", question)) or context)
     monkeypatch.setattr(
         agent_graph,
-        "generate_answer",
-        lambda question, retrieved: calls.append(
-            ("generate", question, retrieved)) or "Medicare and Medicaid patients are not charged a no-show fee.",
+        "generate_agent_response",
+        lambda question, retrieved, memory: calls.append(
+            ("generate", question, retrieved, memory)) or {
+                "answer": "Medicare and Medicaid patients are not charged a no-show fee.",
+                "memory_proposal": None,
+        },
     )
 
     result = agent_graph.run_agent_graph(
@@ -106,8 +111,11 @@ def test_two_additional_grounding_paths(question, monkeypatch):
     context = [{"source_document": "policy",
                 "text": "Grounded HealthCore policy fact"}]
     monkeypatch.setattr(agent_graph, "retrieve", lambda _: context)
-    monkeypatch.setattr(agent_graph, "generate_answer",
-                        lambda _, __: "Grounded HealthCore policy answer")
+    monkeypatch.setattr(agent_graph, "generate_agent_response",
+                        lambda _, __, ___: {
+                            "answer": "Grounded HealthCore policy answer",
+                            "memory_proposal": None,
+                        })
 
     result = agent_graph.run_agent_graph(question)
 
