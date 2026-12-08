@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import BackofficeNav from "../components/BackofficeNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "HealthCore — Incident File Analyzer",
+  title: "HealthCore Digital Backoffice",
   description:
-    "Upload patient incident CSV files for analysis and download results.",
+    "Internal tools for incident analysis, supplier management, and talent pipeline tracking.",
 };
 
 export default function RootLayout({
@@ -16,17 +17,17 @@ export default function RootLayout({
     <html lang="en">
       <body className="min-h-screen flex flex-col">
         <header className="border-b border-[var(--color-border)] bg-[var(--color-card)] px-6 py-4 shadow-sm">
-          <div className="max-w-5xl mx-auto flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center justify-center text-white font-bold text-sm">
+          <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-3">
+            <a
+              href="/backoffice"
+              className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center justify-center text-white font-bold text-sm no-underline"
+            >
               HC
-            </div>
-            <h1 className="text-lg font-semibold">
+            </a>
+            <a href="/backoffice" className="text-lg font-semibold no-underline">
               HealthCore Digital
-            </h1>
-            <nav aria-label="Backoffice tools" className="ml-auto flex gap-4 text-sm font-medium">
-              <a className="hover:underline" href="/">Incident Analyzer</a>
-              <a className="hover:underline" href="/supplier-directory.html">Supplier Directory</a>
-            </nav>
+            </a>
+            <BackofficeNav />
           </div>
         </header>
         <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-8">

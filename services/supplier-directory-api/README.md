@@ -24,15 +24,31 @@ open http://localhost:8002/docs
 
 ## Backoffice integration
 
-The Next.js backoffice serves the management dashboard at
-`/supplier-directory.html` and proxies `/suppliers/*` to this API. Start the
-supplier service on port 8002 and the Incident API on port 8001, then run the
-backoffice from `uis/backoffice` with `npm run dev`. Override the API targets
-with `SUPPLIER_API_PROXY_TARGET` and `INCIDENT_API_PROXY_TARGET` when the
-services run elsewhere. The older `API_PROXY_TARGET` remains supported for the
-Incident API. With both APIs and the backoffice running, execute
-`node scripts/e2e-smoke.mjs` from the repository root to verify dashboard
-loading and incident/supplier API flows through the backoffice proxy.
+The Next.js backoffice (`uis/backoffice/`) has a native React/TSX supplier
+management page at `/suppliers`. The separate `/supplier-api/` prefix forwards
+requests to this service: `/supplier-api/suppliers` returns JSON and
+`/supplier-api/auth/login` handles sign-in. Start the supplier service on port 8002 and the Incident API on port
+8001, then run the backoffice with `npm run dev` from `uis/backoffice`.
+Override the API targets with `SUPPLIER_API_PROXY_TARGET` and
+`INCIDENT_API_PROXY_TARGET` when the services run elsewhere. The older
+`API_PROXY_TARGET` remains supported for the Incident API. Leave the login
+form's API URL blank to use the proxy; an absolute URL overrides it.
+
+Run the smoke check only against an isolated, seeded Supplier API. Before
+starting it, point `SUPPLIER_DB_PATH` at a new temporary database and configure
+`JWT_SECRET_KEY`, `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, and
+`IDENTITY_SERVICE_TOKEN`. On the Incident API set `HC_INCIDENT_IDENTITY_API_URL`
+to this supplier service and `HC_INCIDENT_IDENTITY_SERVICE_TOKEN` to the same
+service token. With both APIs and the backoffice running, run from the repo root:
+
+```bash
+SMOKE_ADMIN_EMAIL="$BOOTSTRAP_ADMIN_EMAIL" SMOKE_ADMIN_PASSWORD="$BOOTSTRAP_ADMIN_PASSWORD" \
+  node scripts/e2e-smoke.mjs
+```
+
+`BACKOFFICE_URL` defaults to `http://127.0.0.1:3000`. The check verifies HTML
+versus JSON routing, authentication, incident sample access, and creates,
+updates, suspends, reactivates, and deletes its own supplier record.
 
 To use pip rather than uv, install with `pip install -r requirements.txt`.
 
@@ -81,7 +97,7 @@ registration → login → `/auth/me` → profile workflow.
 
 - **Currency by country:** USA → USD, UK → GBP. Inconsistent combinations are rejected.
 - **Rate traceability:** Every `monthly_rate` update records a new `updated_at` timestamp for audit trail (Claire's compliance requirement).
-- **Suspension, not deletion:** Suppliers are never hard-deleted — only suspended. This preserves audit history.
+- **Suspension versus deletion:** Suspend a supplier to preserve its history. Admin-only deletion permanently removes the record.
 - **Auto-seeding:** When `SEED_ON_STARTUP=true` (the default), API requests seed the 15 initial suppliers only when the database is empty. Set it to `false` to disable automatic seeding. Existing data is never overwritten. `uv run seed` writes to the same persistent store and reports its current contents.
 
 ## Seed Data

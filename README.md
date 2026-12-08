@@ -112,6 +112,19 @@ Read the linked `README.md` inside each folder before you start coding there.
 - Internal admin / backoffice (`backoffice/`)
 - Customer portals, loyalty apps, Streamlit/Gradio tools, dashboards with a UI
 
+The backoffice Talent Pipeline screen uses `https://playground.4geeks.com/tracker/api/v1`
+by default. To use a different tracker, set `NEXT_PUBLIC_TALENT_TRACKER_API_URL`
+before starting the dev server or building the backoffice.
+
+With the backoffice running, run the deterministic list check from the repository root:
+
+```bash
+BACKOFFICE_URL=http://localhost:3000 npm run test:browser -- backoffice-talent.spec.cjs -g "without pages"
+```
+
+The test intercepts the list request; no live tracker or candidate data is needed.
+Omit `-g "without pages"` to also run the read-only live list-to-detail smoke test.
+
 **Examples:** corporate landing page, operations backoffice, loyalty portal, telemetry dashboard UI
 
 → See [`uis/README.md`](./uis/README.md)
