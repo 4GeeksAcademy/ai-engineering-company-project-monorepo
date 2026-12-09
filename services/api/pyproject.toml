@@ -1,0 +1,31 @@
+[project]
+name = "brasaland-supplier-api"
+version = "0.1.0"
+description = "Lightweight API for the Brasaland Supplier Directory"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "pydantic>=2",
+    "tinydb",
+    "uvicorn",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = [
+    "httpx",
+    "pytest",
+]
+
+[project.scripts]
+seed = "seed:main"
+
+[tool.setuptools]
+py-modules = ["database", "main", "models", "seed"]
+packages = ["routes"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
