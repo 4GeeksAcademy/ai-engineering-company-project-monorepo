@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-06
+> **Last updated:** 2026-12-07
 
-> **This update:** Added explicit Milestone 5 (Skipped) placeholder to clarify numbering gap between Milestones 4 and 6.
+> **This update:** Shared the candidate-list contract between tracker clients and verified the production backoffice against both a typed fixture and the live API.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -36,7 +36,7 @@ This milestone was not implemented in this project track. The numbering jumps fr
 
 ### Milestone 6 — HealthCore Incident File Analyzer (Incident API + Frontend)
 
-- [x] **Incident Analysis API** (`services/incident-api/`) — FastAPI service for CSV upload, row-by-row validation, summary stats, satisfaction scoring, CSV download
+- [x] **Incident Analysis API** (`services/api/`) — FastAPI service for CSV upload, row-by-row validation, summary stats, satisfaction scoring, CSV download
 - [x] **Backoffice UI** (`uis/backoffice/`) — Next.js-based internal dashboard for incident analytics, file upload, results visualization
 - [x] **Shared types** (`packages/shared/types/index.ts`) — `BaseEntity`, `Id` type for cross-project use
 - [x] **TypeScript compilation** — Clean pass (`tsc --noEmit` exit 0)
@@ -68,7 +68,7 @@ This milestone was not implemented in this project track. The numbering jumps fr
 
 ### Milestone 6b — Incident API Hardening & Improvements
 
-- [x] **33 Incident API tests** (`services/incident-api/tests/test_incidents.py`) — covers health check, file validation (empty, no file, non-CSV), valid CSV, invalid records, satisfaction scoring, export before/during/after analysis, plus 18 unit test cases for `ValidateRecord`, 4 for `ComputeMetrics`/`percent_str`/`LoadRecords`
+- [x] **33 Incident API tests** (`services/api/tests/test_incidents.py`) — covers health check, file validation (empty, no file, non-CSV), valid CSV, invalid records, satisfaction scoring, export before/during/after analysis, plus 18 unit test cases for `ValidateRecord`, 4 for `ComputeMetrics`/`percent_str`/`LoadRecords`
 - [x] **File upload hardening** — 50MB max file size limit, empty file rejection with clear error message
 - [x] **Fixed fragile `sys.path.insert`** — Imports now come AFTER path setup; path deduplication (checks `sys.path` before inserting); cleaner path resolution using `parents[4]`
 - [x] **CORS config normalised** — Both APIs now use `List[str]` for `cors_origins` instead of comma-separated string hack
@@ -90,6 +90,31 @@ This milestone was not implemented in this project track. The numbering jumps fr
 - [x] **Documentation and ignores** — Documented browser-test setup in `README.md`; ignored Playwright reports and test artifacts.
 - [x] **Validation** — Existing monorepo tests pass (31 tests), root TypeScript typecheck and production build pass, and Playwright discovers all five scenarios. Browser assertions could not be run in the Alpine workspace because Chromium's required system libraries are unavailable and cannot be installed without elevated permissions.
 - [x] **Published** — Feature commit `8881a4d` merged to `main` in `17be236`, pushed to `origin/main`; working tree is clean.
+
+---
+
+### Phase 4 — Backoffice Consolidation Refactoring
+
+- Shared navigation now wraps on narrow screens and marks the active page (or parent section on candidate detail pages). Confirmed that all four link destinations and the nested candidate detail have App Router pages.
+- `/suppliers` serves HTML; `/supplier-api/suppliers`, `/supplier-api/auth/login`, and `/supplier-api/users` proxy to the supplier service. Supplier and incident sign-in use the same proxy by default.
+- **Local verification:** Built an isolated copy of the backoffice for production (including type checks). The smoke script passed against live incident and supplier services with a disposable seeded database: authentication, incident sample, supplier list/create/rate/suspend/activate/delete and post-delete 404. Both Chromium tests passed: navigation at 320px, and supplier sign-in, reload, create, rate edit, suspend and delete through the UI.
+- **Talent Tracker live API verification:** Ran the backoffice API client with `NEXT_PUBLIC_TALENT_TRACKER_API_URL=https://playground.4geeks.com/tracker/api/v1` supplied for the check. Candidate list, pagination, detail, search, status/stage filters, create, replace, status/stage update, and note create/list/delete passed. Only an authorized synthetic candidate was changed; deleting it returned 204 and reading it afterward returned 404. Browser CORS preflight allowed `http://localhost:3000`.
+- **Talent Tracker UI:** `uis/backoffice/lib/talent-api.ts` defaults to the 4Geeks API and still accepts a build-time override. The backoffice and standalone tracker list types now match the live envelope (`data`, `total`, `page`, `limit`). On a production build with no override, `browser-tests/backoffice-talent.spec.cjs` verified the live count, a candidate row, and navigation to its detail view in Chromium without writing to the API.
+- **Remaining:** CI, PR review and merge have not been verified.
+- **Contract regression check:** Both tracker apps consume `packages/shared/types/talent-tracker.ts`. A type-checked candidate-list fixture without `pages` drives the deterministic Chromium test. It verifies the displayed total (three, despite one row on the page), readable status/stage labels, and the detail link. Both app type-checks, the production backoffice build, and the deterministic and live browser tests passed locally.
+
+- [x] **Directory structure** — Created `app/backoffice/`, `app/incidents/`, `app/suppliers/`, `app/talent-pipeline-tracker/`, `app/talent-pipeline-tracker/candidates/[id]/` for clear route separation
+- [x] **Supporting library files** — Created shared `lib/colors.ts`, `types/index.ts` (Candidate, Note, API types), `hooks/useRecordsFilters.ts`, `lib/talent-api.ts` (typed API client for Talent Tracker API)
+- [x] **Components** — Migrated 6 shared components from talent-pipeline-tracker: `CandidateRow`, `StatusBanners`, `NoteItem`, `CandidateForm`, `NoteForm`, `FilterBar`
+- [x] **Backoffice landing page** (`app/backoffice/page.tsx`) — New landing page with tool cards for Incident Analyzer, Supplier Directory, and Talent Pipeline Tracker, plus service status indicators
+- [x] **Incidents page** (`app/incidents/page.tsx`) — Moved existing Incident Analyzer from `app/page.tsx` to its own route. Same full functionality: auth via Supplier API, CSV upload (drag-drop + picker), summary cards, breakdowns by category/status/country, satisfaction scoring with bar charts, records table, CSV download
+- [x] **Suppliers page** (`app/suppliers/page.tsx`) — Full React/TSX replacement of the API-served dashboard HTML. Supports auth (login + registration), create supplier form, search/filter by category/country/status, inline rate editing, activate/suspend, delete with confirmation
+- [x] **Talent Pipeline Tracker pages** — List page (`app/talent-pipeline-tracker/page.tsx`) with candidate list, filters, and create form; Detail page (`app/talent-pipeline-tracker/candidates/[id]/page.tsx`) with candidate info, status/stage controls, notes CRUD
+- [x] **Layout update** (`app/layout.tsx`) — Updated nav bar with Home, Incident Analyzer, Supplier Directory, and Talent Pipeline links; home link redirects to `/backoffice`
+- [x] **globals.css** (`app/globals.css`) — Merged talent-pipeline-tracker styles (`.btn`, `.input`, `.select`, `.banner`, `.spinner`, `.card`) into backoffice theme with CSS variable support
+- [x] **next.config.js** — Added `NEXT_PUBLIC_INCIDENT_API_URL`, `NEXT_PUBLIC_SUPPLIER_API_URL`, `NEXT_PUBLIC_TALENT_TRACKER_API_URL` env vars; added `/talent-api/` proxy rule; added `/auth/` proxy rule for Supplier API auth
+- [x] **Old `app/page.tsx`** — Replaced with redirect to `/backoffice` (the former full Incident Analyzer moved to `/incidents`)
+- [x] **Cleanup** — Removed dead `public/supplier-directory.html` static file (superseded by React `/suppliers` page); removed stale `lib/hooks/` (moved to root `hooks/`)
 
 ---
 
@@ -118,5 +143,8 @@ This milestone was not implemented in this project track. The numbering jumps fr
 | 2026-12-02 | Implemented `services/supplier-directory-api/` — Supplier Directory API                  | Lightweight FastAPI service for centralised supplier registry. 7 endpoints, 15 seed suppliers, 46 tests. Business rules: currency/country validation, rate audit trail, suspension over deletion. PR #5 squashed and merged into `main`. |
 | 2026-12-03 | Integrated backoffice routes for Incident and Supplier APIs                              | Unified navigation and configurable Next.js proxies let the backoffice reach both independent services; added a repeatable smoke flow in `scripts/e2e-smoke.mjs`.                                                                        |
 | 2026-12-04 | Added and merged public website Playwright browser smoke tests                           | Five browser scenarios cover homepage content, localization, mobile layout, and enquiry-form workflows. Unit tests, typecheck, build, and test discovery passed; browser execution remains to be verified in an environment with compatible Chromium dependencies. |
+| 2026-12-07 | Completed Phase 1 structural hygiene                                                  | Moved the incident CSV to `data/raw/` and its briefing to `docs/`, updated CLI/API/docs references, removed unused npm metadata for Python utilities, and cleaned generated artifacts. Local virtual environments and the modified supplier database were preserved. |
 | 2026-12-04 | Reconciled planned milestone numbering                                                  | Supplier Directory API is completed Milestone 9; planned Workflows and Real-Time are now Milestones 10 and 11, respectively. RAG (7) and Agents (8) keep their existing numbers.                                                               |
 | 2026-12-06 | Added explicit Milestone 5 (Skipped) placeholder                                         | Milestone 5 (Telemetry / Backend) was not implemented in this project track. Added placeholder in progress.md and plan.md to clarify the numbering gap between Milestones 4 and 6.                                                           |
+| 2026-12-07 | Phase 4 — Backoffice consolidation implemented; verification in progress | Consolidated the staff tools under unified navigation at `/backoffice`, `/incidents`, `/suppliers`, and `/talent-pipeline-tracker`. Removed the obsolete static backoffice supplier page and merged shared component styles. |
+| 2026-12-07 | Default the backoffice tracker client to the course API | The tracker works without manual setup; a build-time URL override remains available for other deployments. |

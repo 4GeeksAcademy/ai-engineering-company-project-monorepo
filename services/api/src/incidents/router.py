@@ -297,7 +297,7 @@ async def export_results(admin: dict[str, str] = Depends(get_current_admin)) -> 
 # Sample CSV helper
 # ---------------------------------------------------------------------------
 
-SAMPLE_CSV_PATH = _REPO_ROOT / "scripts" / "incidents-healthcore.csv"
+SAMPLE_CSV_PATH = _REPO_ROOT / "data" / "raw" / "incidents-healthcore.csv"
 
 
 def _run_sample_analysis(admin_id: str) -> AnalysisResponse:
@@ -353,7 +353,7 @@ def _run_sample_analysis(admin_id: str) -> AnalysisResponse:
 )
 async def analyse_sample(admin: dict[str, str] = Depends(get_current_admin)) -> AnalysisResponse:
     """
-    Analyse the bundled sample CSV file (``scripts/incidents-healthcore.csv``)
+    Analyse the bundled sample CSV file (``data/raw/incidents-healthcore.csv``)
     and return the full analysis summary as JSON. This endpoint requires no
     file upload — it works with the pre-loaded sample data.
     """

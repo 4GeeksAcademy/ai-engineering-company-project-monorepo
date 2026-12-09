@@ -19,6 +19,9 @@ __pycache__/
 uis/backoffice/out/
 uis/backoffice/.next/
 
+# TinyDB runtime data — these files are created at runtime and should not be committed
+supplier_directory.json
+
 # Next.js build output
 .next/
 uis/*/.next/

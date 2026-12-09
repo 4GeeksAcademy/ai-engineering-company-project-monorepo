@@ -83,10 +83,10 @@ You are building **one company** across many milestones and projects. Each top-l
 
 > The HealthCore public website is runnable as a static site. Build it with `npm run build` and preview the generated `dist/` folder with `npx http-server dist -p 8080`.
 >
-> - `CONTEXT.md` contains the HealthCore Milestone 1 specification.
+> - `CONTEXT.md` contains the current agent-governance context; Milestone 1 website specifications are preserved in `CONTEXT-healthcore-milestone1.md`.
 > - The enquiry form is a local demo: it validates input but does not transmit or store patient information.
-> - There is no root `AGENTS.md` yet.
-> - Shared package metadata exists in `packages/shared/package.json` (`@repo/shared-types`); no workspace runner is configured for the monorepo.
+> - The root `AGENTS.md` defines the agent workflow and repository conventions.
+> - Shared Python utilities live in `packages/shared/`; they are not an npm package. Root package scripts build the public site and TypeScript utilities.
 
 ---
 
@@ -111,6 +111,19 @@ Read the linked `README.md` inside each folder before you start coding there.
 - Public website (`website/`)
 - Internal admin / backoffice (`backoffice/`)
 - Customer portals, loyalty apps, Streamlit/Gradio tools, dashboards with a UI
+
+The backoffice Talent Pipeline screen uses `https://playground.4geeks.com/tracker/api/v1`
+by default. To use a different tracker, set `NEXT_PUBLIC_TALENT_TRACKER_API_URL`
+before starting the dev server or building the backoffice.
+
+With the backoffice running, run the deterministic list check from the repository root:
+
+```bash
+BACKOFFICE_URL=http://localhost:3000 npm run test:browser -- backoffice-talent.spec.cjs -g "without pages"
+```
+
+The test intercepts the list request; no live tracker or candidate data is needed.
+Omit `-g "without pages"` to also run the read-only live list-to-detail smoke test.
 
 **Examples:** corporate landing page, operations backoffice, loyalty portal, telemetry dashboard UI
 

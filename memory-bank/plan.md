@@ -95,11 +95,10 @@ ai-engineering-company-project-monorepo/
 │
 ├── 📜 Scripts (scripts/)
 │   ├── analyze.py               # CLI incident analyzer (Milestone 6)
-│   ├── briefing-healthcore.md   # Milestone 2 data-analysis briefing
-│   └── incidents-healthcore.csv # Sample incident data (ignored by Copilot)
+│   └── e2e-smoke.mjs             # Backoffice/API smoke test
 │
 ├── 📊 Data pipelines (data/)
-│   ├── raw/                     # Untouched source data
+│   ├── raw/                     # Untouched source data, including incident sample CSV
 │   ├── pipelines/               # ETL/ELT jobs
 │   ├── process/                 # Clean / intermediate outputs
 │   └── eval/                    # Golden sets, evaluation datasets
@@ -129,6 +128,7 @@ ai-engineering-company-project-monorepo/
 │   └── (empty — future internal CLIs)
 │
 ├── 📚 Documentation (docs/)
+│   └── briefing-healthcore.md   # Milestone 2 data-analysis briefing
 │
 ├── 📸 Screenshots (screenshots/)
 │   └── company_screenshots/     # Dashboard review screenshots (Milestone 6c)
@@ -209,7 +209,7 @@ This milestone was not implemented in this project track. The numbering continue
 - Fixed fragile `sys.path.insert` patterns with deduplication
 - CORS config normalised to `List[str]`
 - Environment config system for both APIs (`.env.example`, settings)
-- Cleaned up unused imports, fixed `packages/shared/package.json`
+- Cleaned up unused imports and removed misleading npm metadata from the Python-only `packages/shared/` directory
 
 ### Milestone 6c — Repository Verification
 
@@ -235,6 +235,28 @@ This milestone was not implemented in this project track. The numbering continue
 
 - **Next.js App Router** for all frontend apps under `uis/`
 - API calls should use app-level request utilities where defined.
+
+### Refactoring Plan — Backoffice Consolidation
+
+The refactor must preserve the capabilities already delivered while making the staff tools available through one navigable React/Next.js backoffice. Treat the following as implementation steps and acceptance checks, not just cleanup suggestions.
+
+1. **Inventory before moving code.** Record the existing pages, forms, API calls, route behavior, and relevant files for the Incident Analyzer, Supplier Directory, and Talent Pipeline Tracker. Confirm each referenced API is running and document its expected URL, authentication, and environment configuration.
+2. **Consolidate the staff UI in `uis/backoffice/`.** Move or adapt the Talent Pipeline Tracker into the backoffice as a Next.js App Router section. Build the user-facing pages with React components in `.tsx` files; migrate the supplier dashboard from the API-served standalone HTML instead of leaving a second UI implementation behind. Keep service APIs in `services/`.
+3. **Provide the required backoffice routes.** Make these paths directly navigable and refresh-safe: `/backoffice`, `/incidents`, `/suppliers`, and `/talent-pipeline-tracker`. Use `/backoffice` as the staff-tools landing page, and keep the other paths focused on their respective tools. If deployment requires a base path, document and test the public URL mapping.
+4. **Wire navigation across all sections.** Add a consistent backoffice navigation with working links to all four paths, clear current-page state, and usable mobile behavior. Verify navigation from each section and direct loading of each URL.
+5. **Preserve behavior and handle unavailable APIs.** Keep existing workflows, validation, filters, create/update actions, and authentication. Show a clear loading, empty, or service-unavailable state when an API cannot be reached; do not make a feature appear complete when its required API is unavailable.
+6. **Check the file structure and regression surface.** Update imports, links, proxy configuration, and documentation when relocating files. Compare the result against the initial inventory so previously working pages/features and required files are not silently dropped. Remove duplicate or obsolete implementations only after their replacement is verified.
+7. **Maintain project history.** Update `memory-bank/progress.md` with the refactor scope, completed work, verification results, and remaining work. Preserve prior milestone history; do not replace the progress log with only the latest milestone. Record the PR reference and final state when available.
+8. **Use a PR completion gate.** Before declaring the refactor complete, verify the PR contains the intended files and changes, CI/build/type checks and relevant tests pass, all four routes render and link correctly, APIs are reachable/configured for the workflows being claimed, and no existing feature regressed. Record review/merge status rather than treating an unmerged or unverified change as finished.
+
+**Acceptance checks:**
+
+- All four required paths load directly and are reachable from backoffice navigation.
+- Backoffice pages and the migrated Talent Pipeline/Supplier interfaces are React components in `.tsx` files.
+- Existing incident analysis, supplier management, and candidate-tracking workflows remain available and their API dependencies are explicit.
+- Missing/unavailable APIs produce a visible actionable state, not a blank page or a false success.
+- Required source files and previous project history remain present; progress records this work without erasing earlier milestones.
+- The PR has passing relevant checks and a documented final review/merge state.
 
 ### Key Conventions
 
