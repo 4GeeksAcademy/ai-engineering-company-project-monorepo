@@ -148,6 +148,15 @@ This milestone was not implemented in this project track. The numbering jumps fr
 - [x] **Phase 12: Navigation links** — "Forgot your password?" on login and register pages; "Change Password" in dashboard quick actions
 - [x] **Validation** — All 90 supplier tests + 16 password reset tests pass (106 total); supplier API test suite clean
 
+### 🌟 Extension — Audit Log for Password Events
+
+- [x] **`AuditLogEntry` model** (`models.py`) — Pydantic model with `event_type`, `email`, `user_id`, `ip_address`, `success`, `detail`, `timestamp`; stored in TinyDB `audit_log` table
+- [x] **`record_audit_event()` function** (`service.py`) — Records security-audit events; integrated into `initiate_password_reset()` and `change_password()`
+- [x] **Audit logging in all 3 endpoints** (`router.py`) — Records events for forgot/reset/change with client IP from `Request`
+- [x] **Events tracked** — `password_reset_requested`, `password_reset_completed`, `password_reset_failed`, `password_changed`, `password_change_failed` (includes rate-limit blocks and wrong-current-password)
+- [x] **5 new audit log tests** — Verifies audit entries for forgot-password, successful reset, failed reset, successful change, failed change
+- [x] **Validation** — All 95 supplier API tests pass (including 5 new audit log tests)
+
 ## 🔜 Next Steps
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
