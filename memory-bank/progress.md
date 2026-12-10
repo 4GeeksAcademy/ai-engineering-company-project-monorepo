@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-07
+> **Last updated:** 2026-12-10
 
-> **This update:** Shared the candidate-list contract between tracker clients and verified the production backoffice against both a typed fixture and the live API.
+> **This update:** Extracted a shared `uis/next-base.tsconfig.json` for all three Next.js UIs, eliminating duplicated compiler settings and fixing a missing `noEmit` flag in the public-website config.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -118,6 +118,17 @@ This milestone was not implemented in this project track. The numbering jumps fr
 
 ---
 
+---
+
+### Cross-cutting — Shared Next.js TypeScript config base
+
+- [x] **`uis/next-base.tsconfig.json` created** — Shared base config with common compiler options (`strict`, `noEmit`, `esModuleInterop`, `skipLibCheck`, `moduleResolution: bundler`, `jsx: preserve`, `incremental`, `paths`, etc.)
+- [x] **3 UIs refactored to extend base** — `uis/backoffice/`, `uis/public-website/`, `uis/talent-pipeline-tracker/` each now only override project-specific settings (target, lib, plugins, strictness flags)
+- [x] **Fixed missing `noEmit`** — Public-website had `allowImportingTsExtensions` without the required companion flag; now inherited from base
+- [x] **-57 lines of duplication removed** across the three config files
+- [x] **All downstream tsconfigs verified** — No other configs had this issue; root and test configs are unrelated
+- [x] **PR #8 merged** — Merged via `feature/public-website-react-migration` into `main`
+
 ## 🔜 Next Steps
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
@@ -148,3 +159,4 @@ This milestone was not implemented in this project track. The numbering jumps fr
 | 2026-12-06 | Added explicit Milestone 5 (Skipped) placeholder                                         | Milestone 5 (Telemetry / Backend) was not implemented in this project track. Added placeholder in progress.md and plan.md to clarify the numbering gap between Milestones 4 and 6.                                                           |
 | 2026-12-07 | Phase 4 — Backoffice consolidation implemented; verification in progress | Consolidated the staff tools under unified navigation at `/backoffice`, `/incidents`, `/suppliers`, and `/talent-pipeline-tracker`. Removed the obsolete static backoffice supplier page and merged shared component styles. |
 | 2026-12-07 | Default the backoffice tracker client to the course API | The tracker works without manual setup; a build-time URL override remains available for other deployments. |
+| 2026-12-10 | Extracted shared `uis/next-base.tsconfig.json` for all three Next.js UIs | Eliminates 57 lines of duplication, prevents config drift, and fixes `allowImportingTsExtensions` missing `noEmit` via inheritance. PR #8 merged into `main`. |
