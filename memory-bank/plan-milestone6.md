@@ -23,7 +23,8 @@ Both phases **share a single validation/metrics module** (`packages/shared/`).
 ```
 scripts/
   analyze.py                          # Phase 1 — CLI entry point
-  incidents-healthcore.csv            # Official sample CSV (to be obtained)
+data/raw/
+  incidents-healthcore.csv            # Bundled sample CSV for CLI and API
 packages/
   shared/
     __init__.py
@@ -58,7 +59,7 @@ uis/
 ### Command
 
 ```bash
-python scripts/analyze.py scripts/incidents-healthcore.csv
+python scripts/analyze.py data/raw/incidents-healthcore.csv
 ```
 
 ### Functional Decomposition
@@ -164,9 +165,7 @@ A Next.js app with:
 
 ## Data File
 
-The official sample CSV (`incidents-healthcore.csv`) must match the BRIEFING expected counts exactly.
-
-**Need to obtain:** The CSV file from the 4Geeks syllabus content at `content/contexts/incidents-file-analysis/`. The file is expected to be named `incidents-healthcore.csv` for this HealthCore version.
+The bundled sample CSV at `data/raw/incidents-healthcore.csv` must match the BRIEFING expected counts exactly.
 
 ---
 
@@ -213,7 +212,7 @@ The official sample CSV (`incidents-healthcore.csv`) must match the BRIEFING exp
 
 ### CLI
 
-- [ ] `python scripts/analyze.py scripts/incidents-healthcore.csv` works without code edits
+- [ ] `python scripts/analyze.py data/raw/incidents-healthcore.csv` works without code edits
 - [ ] Invalid records classified and shown with reasons
 - [ ] Five required metric sections present (totals, category, status, satisfaction)
 - [ ] Official CSV matches BRIEFING expected counts exactly
@@ -257,7 +256,7 @@ The official sample CSV (`incidents-healthcore.csv`) must match the BRIEFING exp
 
 ## Open Questions
 
-1. **CSV file** — Need the actual `incidents-healthcore.csv` from the 4Geeks syllabus. The column names and allowed category/status values depend on it.
+1. **CSV file** — Confirm `data/raw/incidents-healthcore.csv` matches the canonical 4Geeks syllabus counts and expected columns.
 2. **Backoffice UI** — The incident analyzer is a standalone Next.js app under `uis/backoffice/`.
 3. **Design system** — Does the backoffice need a shared component library, or is standalone CSS sufficient?
 

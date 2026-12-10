@@ -22,7 +22,7 @@ or UK GDPR compliance.
 
 - [Supplier Directory API](./services/supplier-directory-api/) provides
   supplier management routes and persists supplier records in TinyDB.
-- [Incident Analysis API](./services/incident-api/) analyzes uploaded or
+- [Incident Analysis API](./services/api/) analyzes uploaded or
   sample CSV data and exports the latest analysis. It currently stores that
   analysis in a single process-global cache, shared by callers.
 - Both services run independently and currently expose their domain routes

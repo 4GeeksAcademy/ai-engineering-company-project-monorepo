@@ -36,7 +36,7 @@ This milestone was not implemented in this project track. The numbering jumps fr
 
 ### Milestone 6 — HealthCore Incident File Analyzer (Incident API + Frontend)
 
-- [x] **Incident Analysis API** (`services/incident-api/`) — FastAPI service for CSV upload, row-by-row validation, summary stats, satisfaction scoring, CSV download
+- [x] **Incident Analysis API** (`services/api/`) — FastAPI service for CSV upload, row-by-row validation, summary stats, satisfaction scoring, CSV download
 - [x] **Backoffice UI** (`uis/backoffice/`) — Next.js-based internal dashboard for incident analytics, file upload, results visualization
 - [x] **Shared types** (`packages/shared/types/index.ts`) — `BaseEntity`, `Id` type for cross-project use
 - [x] **TypeScript compilation** — Clean pass (`tsc --noEmit` exit 0)
@@ -68,7 +68,7 @@ This milestone was not implemented in this project track. The numbering jumps fr
 
 ### Milestone 6b — Incident API Hardening & Improvements
 
-- [x] **33 Incident API tests** (`services/incident-api/tests/test_incidents.py`) — covers health check, file validation (empty, no file, non-CSV), valid CSV, invalid records, satisfaction scoring, export before/during/after analysis, plus 18 unit test cases for `ValidateRecord`, 4 for `ComputeMetrics`/`percent_str`/`LoadRecords`
+- [x] **33 Incident API tests** (`services/api/tests/test_incidents.py`) — covers health check, file validation (empty, no file, non-CSV), valid CSV, invalid records, satisfaction scoring, export before/during/after analysis, plus 18 unit test cases for `ValidateRecord`, 4 for `ComputeMetrics`/`percent_str`/`LoadRecords`
 - [x] **File upload hardening** — 50MB max file size limit, empty file rejection with clear error message
 - [x] **Fixed fragile `sys.path.insert`** — Imports now come AFTER path setup; path deduplication (checks `sys.path` before inserting); cleaner path resolution using `parents[4]`
 - [x] **CORS config normalised** — Both APIs now use `List[str]` for `cors_origins` instead of comma-separated string hack
@@ -143,6 +143,7 @@ This milestone was not implemented in this project track. The numbering jumps fr
 | 2026-12-02 | Implemented `services/supplier-directory-api/` — Supplier Directory API                  | Lightweight FastAPI service for centralised supplier registry. 7 endpoints, 15 seed suppliers, 46 tests. Business rules: currency/country validation, rate audit trail, suspension over deletion. PR #5 squashed and merged into `main`. |
 | 2026-12-03 | Integrated backoffice routes for Incident and Supplier APIs                              | Unified navigation and configurable Next.js proxies let the backoffice reach both independent services; added a repeatable smoke flow in `scripts/e2e-smoke.mjs`.                                                                        |
 | 2026-12-04 | Added and merged public website Playwright browser smoke tests                           | Five browser scenarios cover homepage content, localization, mobile layout, and enquiry-form workflows. Unit tests, typecheck, build, and test discovery passed; browser execution remains to be verified in an environment with compatible Chromium dependencies. |
+| 2026-12-07 | Completed Phase 1 structural hygiene                                                  | Moved the incident CSV to `data/raw/` and its briefing to `docs/`, updated CLI/API/docs references, removed unused npm metadata for Python utilities, and cleaned generated artifacts. Local virtual environments and the modified supplier database were preserved. |
 | 2026-12-04 | Reconciled planned milestone numbering                                                  | Supplier Directory API is completed Milestone 9; planned Workflows and Real-Time are now Milestones 10 and 11, respectively. RAG (7) and Agents (8) keep their existing numbers.                                                               |
 | 2026-12-06 | Added explicit Milestone 5 (Skipped) placeholder                                         | Milestone 5 (Telemetry / Backend) was not implemented in this project track. Added placeholder in progress.md and plan.md to clarify the numbering gap between Milestones 4 and 6.                                                           |
 | 2026-12-07 | Phase 4 — Backoffice consolidation implemented; verification in progress | Consolidated the staff tools under unified navigation at `/backoffice`, `/incidents`, `/suppliers`, and `/talent-pipeline-tracker`. Removed the obsolete static backoffice supplier page and merged shared component styles. |

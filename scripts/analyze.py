@@ -3,7 +3,7 @@
 HealthCore — Patient Incident Report Analysis (CLI)
 
 Usage:
-    python scripts/analyze.py scripts/incidents-healthcore.csv
+    python scripts/analyze.py data/raw/incidents-healthcore.csv
 
 Reads a CSV of patient incident records, validates each row against HealthCore
 BRIEFING rules, computes summary metrics, and prints a formatted report.

@@ -83,10 +83,10 @@ You are building **one company** across many milestones and projects. Each top-l
 
 > The HealthCore public website is runnable as a static site. Build it with `npm run build` and preview the generated `dist/` folder with `npx http-server dist -p 8080`.
 >
-> - `CONTEXT.md` contains the HealthCore Milestone 1 specification.
+> - `CONTEXT.md` contains the current agent-governance context; Milestone 1 website specifications are preserved in `CONTEXT-healthcore-milestone1.md`.
 > - The enquiry form is a local demo: it validates input but does not transmit or store patient information.
-> - There is no root `AGENTS.md` yet.
-> - Shared package metadata exists in `packages/shared/package.json` (`@repo/shared-types`); no workspace runner is configured for the monorepo.
+> - The root `AGENTS.md` defines the agent workflow and repository conventions.
+> - Shared Python utilities live in `packages/shared/`; they are not an npm package. Root package scripts build the public site and TypeScript utilities.
 
 ---
 
