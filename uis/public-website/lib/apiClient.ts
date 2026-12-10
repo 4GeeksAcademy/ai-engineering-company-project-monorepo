@@ -1,9 +1,9 @@
 import { getToken, removeToken } from './auth';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8002').replace(/\/$/, '');
 
 interface RequestOptions extends RequestInit {
-  headers?: HeadersInit;
+  publicRequest?: boolean;
 }
 
 export const apiClient = {
@@ -11,32 +11,36 @@ export const apiClient = {
     endpoint: string,
     options: RequestOptions = {}
   ): Promise<T> {
-    const token = getToken();
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    };
+    const { publicRequest, ...init } = options;
+    const token = publicRequest ? null : getToken();
+    const headers = new Headers(init.headers);
+    if (init.body) headers.set('Content-Type', 'application/json');
 
     if (token) {
-      headers.Authorization = `Bearer ${token}`;
+      headers.set('Authorization', `Bearer ${token}`);
     }
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
+      ...init,
       headers,
     });
 
-    if (response.status === 401) {
+    if (response.status === 401 && !publicRequest) {
       removeToken();
       if (typeof window !== 'undefined') {
-        window.location.href = '/login';
+        window.location.replace('/login');
       }
       throw new Error('Unauthorized');
     }
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || `HTTP ${response.status}`);
+      const error = response.headers.get('content-type')?.includes('application/json')
+        ? await response.json() : null;
+      const detail = error?.detail;
+      const message = Array.isArray(detail)
+        ? detail.map(issue => `${issue.loc?.at(-1) || 'Field'}: ${issue.msg}`).join('; ')
+        : typeof detail === 'string' ? detail : error?.message;
+      throw new Error(message || `Request failed (HTTP ${response.status})`);
     }
 
     return response.json();
@@ -46,8 +50,9 @@ export const apiClient = {
     return this.request<T>(endpoint, { method: 'GET' });
   },
 
-  post<T>(endpoint: string, body: unknown): Promise<T> {
+  post<T>(endpoint: string, body: unknown, options: RequestOptions = {}): Promise<T> {
     return this.request<T>(endpoint, {
+      ...options,
       method: 'POST',
       body: JSON.stringify(body),
     });

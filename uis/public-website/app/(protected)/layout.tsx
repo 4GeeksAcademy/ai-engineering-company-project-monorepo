@@ -1,6 +1,7 @@
 'use client';
 
 import { AuthGuard } from '@/components/AuthGuard';
+import { AuthProvider } from '@/context/AuthContext';
 
 export default function ProtectedLayout({
   children,
@@ -8,8 +9,8 @@ export default function ProtectedLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthGuard>
-      {children}
-    </AuthGuard>
+    <AuthProvider restoreSession>
+      <AuthGuard>{children}</AuthGuard>
+    </AuthProvider>
   );
 }

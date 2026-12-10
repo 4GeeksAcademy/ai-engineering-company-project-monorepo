@@ -44,8 +44,8 @@ export default function ProfilePage() {
         phone: formData.phone,
         address: formData.address,
       });
-      setSuccess('Profile updated successfully');
       await refreshUser();
+      setSuccess('Profile updated successfully');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Update failed');
     } finally {

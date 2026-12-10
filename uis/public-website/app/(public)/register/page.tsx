@@ -11,6 +11,7 @@ export default function RegisterPage() {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
+    invitation: '',
     name: '',
     phone: '',
     address: '',
@@ -35,6 +36,7 @@ export default function RegisterPage() {
         formData.email,
         formData.password,
         formData.name,
+        formData.invitation,
         formData.phone,
         formData.address
       );
@@ -70,11 +72,18 @@ export default function RegisterPage() {
               id="password"
               name="password"
               type="password"
+              minLength={8}
+              maxLength={128}
               required
               value={formData.password}
               onChange={handleChange}
               disabled={isSubmitting}
             />
+          </div>
+          <div className="form-group">
+            <label htmlFor="invitation">Invitation code</label>
+            <input id="invitation" name="invitation" type="password" autoComplete="off"
+              required value={formData.invitation} onChange={handleChange} disabled={isSubmitting} />
           </div>
           <div className="form-group">
             <label htmlFor="name">Full Name</label>
