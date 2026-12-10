@@ -274,7 +274,7 @@ export default function IncidentsPage() {
             </label>
             {loginError && <p className="text-sm text-red-700" role="alert">{loginError}</p>}
             <button
-              className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 font-medium text-white hover:brightness-110 disabled:opacity-60"
+              className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 font-medium text-white hover:opacity-90 disabled:opacity-60"
               type="submit"
               disabled={loginPending}
             >
@@ -503,7 +503,7 @@ export default function IncidentsPage() {
           <div className="text-center">
             <button
               onClick={handleDownload}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-primary)] text-white rounded-lg font-medium hover:brightness-110 transition"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-primary)] text-white rounded-lg font-medium hover:opacity-90 transition"
             >
               ⬇ Download Results CSV
             </button>

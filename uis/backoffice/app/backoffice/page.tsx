@@ -25,7 +25,7 @@ export default function BackofficeLandingPage() {
         {/* Incident Analyzer */}
         <a
           href="/incidents"
-          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm transition hover:border-[var(--color-primary)] hover:brightness-105 no-underline block"
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm transition hover:border-[var(--color-primary)] hover:opacity-85 no-underline block"
         >
           <div className="text-4xl mb-2">📋</div>
           <h3 className="text-lg font-semibold mb-1">Incident Analyzer</h3>
@@ -41,7 +41,7 @@ export default function BackofficeLandingPage() {
         {/* Supplier Directory */}
         <a
           href="/suppliers"
-          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm transition hover:border-[var(--color-primary)] hover:brightness-105 no-underline block"
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm transition hover:border-[var(--color-primary)] hover:opacity-85 no-underline block"
         >
           <div className="text-4xl mb-2">🏢</div>
           <h3 className="text-lg font-semibold mb-1">Supplier Directory</h3>
@@ -57,7 +57,7 @@ export default function BackofficeLandingPage() {
         {/* Talent Pipeline Tracker */}
         <a
           href="/talent-pipeline-tracker"
-          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm transition hover:border-[var(--color-primary)] hover:brightness-105 no-underline block"
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm transition hover:border-[var(--color-primary)] hover:opacity-85 no-underline block"
         >
           <div className="text-4xl mb-2">👥</div>
           <h3 className="text-lg font-semibold mb-1">Talent Pipeline Tracker</h3>
