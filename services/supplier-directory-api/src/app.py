@@ -16,11 +16,32 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
+from contextlib import asynccontextmanager
+
 from src.common.exceptions import AppError, NotFoundError, ValidationError
 from src.common.settings import settings
 from src.auth.router import auth_router, profiles_router, users_router
 from src.auth.service import bootstrap_admin
 from src.suppliers.router import router as suppliers_router
+from src.auth.service import clean_expired_tokens
+
+
+# ── Lifespan handler ────────────────────────────────────────
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Validate auth configuration and optionally create the first admin on startup."""
+    if len(settings.jwt_secret_key) < 32:
+        raise RuntimeError(
+            "JWT_SECRET_KEY must be configured with at least 32 characters")
+    if not settings.password_reset_secret:
+        print("⚠ PASSWORD_RESET_SECRET is not set — password reset flow will be disabled")
+    bootstrap_admin(settings.bootstrap_admin_email,
+                    settings.bootstrap_admin_password)
+    clean_expired_tokens()
+    yield
+
 
 # ── Application factory ─────────────────────────────────────
 
@@ -30,6 +51,7 @@ app = FastAPI(
     version=settings.api_version,
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 # ── CORS ────────────────────────────────────────────────────
@@ -48,16 +70,6 @@ app.include_router(suppliers_router)
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(profiles_router)
-
-
-@app.on_event("startup")
-def initialize_identity() -> None:
-    """Validate auth configuration and optionally create the first admin."""
-    if len(settings.jwt_secret_key) < 32:
-        raise RuntimeError(
-            "JWT_SECRET_KEY must be configured with at least 32 characters")
-    bootstrap_admin(settings.bootstrap_admin_email,
-                    settings.bootstrap_admin_password)
 
 
 # ── Health-check ────────────────────────────────────────────

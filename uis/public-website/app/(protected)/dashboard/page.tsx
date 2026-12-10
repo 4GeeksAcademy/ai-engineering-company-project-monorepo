@@ -49,6 +49,7 @@ export default function DashboardPage() {
             <li><a href="#history">View Appointment History</a></li>
             <li><a href="#prescriptions">View Prescriptions</a></li>
             <li><a href="#messages">Messages</a></li>
+            <li><a href="/change-password">Change Password</a></li>
           </ul>
         </div>
       </section>

@@ -10,12 +10,19 @@ from pydantic import ValidationError
 from src.auth.models import (
     LoginRequest, ProfileResponse, ProfileUpdate, UserCreate, UserResponse, UserUpdate,
 )
+from src.auth.schemas_password_reset import (
+    ChangePasswordRequest, ForgotPasswordRequest, PasswordResetResponse,
+    ResetPasswordRequest,
+)
 from src.auth.security import (
     authenticate_password, create_access_token, get_current_user, require_admin,
 )
 from src.auth.service import (
-    create_user, delete_user, find_user_by_email, get_profile, get_user,
-    list_users, update_profile, update_user,
+    change_password, check_ip_rate_limit, check_password_reset_rate_limit,
+    clean_expired_tokens, create_user, delete_user, find_user_by_email,
+    get_profile, get_user, initiate_password_reset, list_users,
+    update_profile, update_user, verify_password_reset_token,
+    _change_password_limits, _password_reset_ip_limits,
 )
 from src.common.settings import settings
 
@@ -172,3 +179,58 @@ def validate_identity(
         raise HTTPException(
             status_code=403, detail="Service authentication failed")
     return {"id": current_user["id"], "email": current_user["email"], "role": current_user["role"]}
+
+
+# ── Password Reset & Change ─────────────────────────────────
+
+
+@auth_router.post(
+    "/forgot-password",
+    response_model=PasswordResetResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def forgot_password(data: ForgotPasswordRequest) -> PasswordResetResponse:
+    """Request a password reset email.
+
+    Always returns 202 Accepted to prevent user enumeration.
+    """
+    if not check_password_reset_rate_limit(str(data.email)):
+        raise HTTPException(status_code=429, detail="Too many requests. Please try again later.")
+    initiate_password_reset(str(data.email))
+    return PasswordResetResponse()
+
+
+@auth_router.post("/reset-password")
+def reset_password(
+    data: ResetPasswordRequest,
+    request: Request,
+) -> dict[str, str]:
+    """Reset a password using a token from the email link."""
+    # Per-IP rate limit: 5 attempts per 15 minutes
+    client_ip = request.client.host if request.client else "unknown"
+    if not check_ip_rate_limit(client_ip, _password_reset_ip_limits, 15, 5):
+        raise HTTPException(status_code=429, detail="Too many attempts. Please try again later.")
+
+    user_id = verify_password_reset_token(data.token)
+    if not user_id:
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid or expired reset token. Please request a new password reset link.",
+        )
+    update_user(user_id, UserUpdate(password=data.new_password))
+    return {"message": "Password updated successfully."}
+
+
+@auth_router.post("/change-password")
+def change_password_endpoint(
+    data: ChangePasswordRequest,
+    current_user: dict[str, Any] = Depends(get_current_user),
+) -> dict[str, str]:
+    """Change the authenticated user's password."""
+    # Per-user rate limit: 3 changes per 5 minutes
+    if not check_ip_rate_limit(
+        current_user["id"], _change_password_limits, 5, 3
+    ):
+        raise HTTPException(status_code=429, detail="Too many attempts. Please try again later.")
+    change_password(current_user["id"], data.current_password, data.new_password)
+    return {"message": "Password changed successfully."}

@@ -21,6 +21,9 @@ interface AuthContextType {
   logout: () => void;
   refreshUser: () => Promise<void>;
   register: (email: string, password: string, name: string, invitation: string, phone?: string, address?: string) => Promise<void>;
+  forgotPassword: (email: string) => Promise<void>;
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -77,6 +80,22 @@ export function AuthProvider({ children, restoreSession = false }: { children: R
     await login(email, password);
   };
 
+  const forgotPassword = async (email: string) => {
+    await apiClient.post('/auth/forgot-password', { email }, { publicRequest: true });
+    // Always succeeds — no error thrown even if email not found (anti-enumeration)
+  };
+
+  const resetPassword = async (token: string, newPassword: string) => {
+    await apiClient.post('/auth/reset-password', { token, new_password: newPassword }, { publicRequest: true });
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    await apiClient.post('/auth/change-password', {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+  };
+
   const logout = () => {
     removeToken();
     setUser(null);
@@ -96,6 +115,9 @@ export function AuthProvider({ children, restoreSession = false }: { children: R
         logout,
         refreshUser,
         register,
+        forgotPassword,
+        resetPassword,
+        changePassword,
       }}
     >
       {children}

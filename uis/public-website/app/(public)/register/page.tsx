@@ -126,6 +126,9 @@ export default function RegisterPage() {
         <p>
           Already have an account? <Link href="/login">Login here</Link>
         </p>
+        <p>
+          <Link href="/forgot-password">Forgot your password?</Link>
+        </p>
       </div>
 
       <style jsx>{`

@@ -52,12 +52,12 @@ def _reset_db(tmp_path):
     settings.access_token_expire_minutes = 30
     settings.registration_secret = ""
     # create_user hardcodes role="user", so create an admin user directly
-    from passlib.hash import bcrypt as _bcrypt
+    from passlib.hash import pbkdf2_sha256 as _hasher
     test_user_id = str(uuid4())
     admin_user = User(
         id=test_user_id,
         email="api-test@example.com",
-        hashed_password=_bcrypt.hash("test-password-123"),
+        hashed_password=_hasher.hash("test-password-123"),
         role="admin",
         is_active=True,
     ).model_dump(mode="json")
@@ -171,13 +171,17 @@ class TestAuthenticationAndProfiles:
             bootstrap_admin("admin@example.com", "short")
 
     def test_startup_rejects_short_jwt_secret(self):
-        from src.app import initialize_identity
+        from src.app import lifespan
 
         original_secret = settings.jwt_secret_key
         settings.jwt_secret_key = "too-short"
         try:
             with pytest.raises(RuntimeError, match="at least 32 characters"):
-                initialize_identity()
+                import asyncio
+                async def _run():
+                    async with lifespan(None):  # type: ignore[arg-type]
+                        pass
+                asyncio.run(_run())
         finally:
             settings.jwt_secret_key = original_secret
 

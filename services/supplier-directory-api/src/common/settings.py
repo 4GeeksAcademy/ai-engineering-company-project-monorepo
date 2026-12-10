@@ -113,5 +113,35 @@ class Settings:
     bootstrap_admin_password: str = field(
         default_factory=lambda: os.getenv("BOOTSTRAP_ADMIN_PASSWORD", ""))
 
+    # ── Password Reset ──────────────────────────────────────
+    password_reset_secret: str = field(
+        default_factory=lambda: os.getenv("PASSWORD_RESET_SECRET", ""))
+    password_reset_expire_minutes: int = field(
+        default_factory=lambda: int(
+            os.getenv("PASSWORD_RESET_EXPIRE_MINUTES", "15"))
+    )
+    password_reset_rate_limit_minutes: int = field(
+        default_factory=lambda: int(
+            os.getenv("PASSWORD_RESET_RATE_LIMIT_MINUTES", "5"))
+    )
+    password_reset_rate_limit_max: int = field(
+        default_factory=lambda: int(
+            os.getenv("PASSWORD_RESET_RATE_LIMIT_MAX", "3"))
+    )
+
+    # ── Email (Resend) ──────────────────────────────────────
+    resend_api_key: str = field(
+        default_factory=lambda: os.getenv("RESEND_API_KEY", ""))
+    email_from: str = field(
+        default_factory=lambda: os.getenv("EMAIL_FROM", "noreply@healthcore.com"))
+    email_from_name: str = field(
+        default_factory=lambda: os.getenv("EMAIL_FROM_NAME", "HealthCore"))
+
+    # ── Frontend ────────────────────────────────────────────
+    frontend_base_url: str = field(
+        default_factory=lambda: os.getenv(
+            "FRONTEND_BASE_URL", "http://localhost:3001")
+    )
+
 
 settings = Settings()

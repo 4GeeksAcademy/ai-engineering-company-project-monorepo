@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-10
 
-> **This update:** Extracted a shared `uis/next-base.tsconfig.json` for all three Next.js UIs, eliminating duplicated compiler settings and fixing a missing `noEmit` flag in the public-website config.
+> **This update:** Implemented the password reset flow (forgot/reset/change) across backend API, AuthContext, and three new frontend pages; migrated from bcrypt to pbkdf2_sha256 for Alpine/musl compatibility; added 16 new tests all passing.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -129,6 +129,25 @@ This milestone was not implemented in this project track. The numbering jumps fr
 - [x] **All downstream tsconfigs verified** — No other configs had this issue; root and test configs are unrelated
 - [x] **PR #8 merged** — Merged via `feature/public-website-react-migration` into `main`
 
+---
+
+### ⚡ The Missing Piece — Password Reset Flow (Backend + Frontend)
+
+- [x] **Phase 0: bcrypt → pbkdf2_sha256 migration** — Replaced `passlib.hash.bcrypt` with `passlib.hash.pbkdf2_sha256` in `security.py` and `service.py` to fix Alpine/musl incompatibility; removed `libpass[bcrypt]` and `bcrypt` from `pyproject.toml`; migrated `app.py` from deprecated `@app.on_event("startup")` to modern lifespan handler
+- [x] **Phase 1: Token model** (`password_reset_token.py`) — Pydantic `PasswordResetToken` with SHA-256 hashed tokens, expiry, single-use consumption, and validity helpers
+- [x] **Phase 2: Email service** (`email_service.py`) — Abstract `EmailBackend` with `ConsoleEmailBackend` (development) and `ResendEmailBackend` (production via Resend API); auto-selects backend based on settings
+- [x] **Phase 3: Settings** (`settings.py`) — Added 8 new env vars for password reset expiry, rate limits, Resend API key, email defaults, and frontend base URL
+- [x] **Phase 4: Service layer** (`service.py`) — `create_password_reset_token`, `verify_password_reset_token` (consume-on-use), `check_password_reset_rate_limit` (3/5min per-email), `check_ip_rate_limit` (5/15min per-IP), `change_password` (3/5min per-user), `initiate_password_reset` (silent anti-enumeration)
+- [x] **Phase 5: Routes** (`router.py`) — `POST /auth/forgot-password` (202 Accepted, anti-enumeration), `POST /auth/reset-password` (token consumption, 422 for invalid/expired/used), `POST /auth/change-password` (authenticated, 403 for wrong current password)
+- [x] **Phase 6: TinyDB integration** — Auto-creates `password_reset_tokens` table; `clean_expired_tokens` called on startup
+- [x] **Phase 7: 16 comprehensive tests** — 9 reset tests (existing email, unknown email, rate limit, valid/expired/used/invalid token, login with new/old password) + 7 change tests (valid, wrong current, unauthenticated, short new, login with new/old, rate limited) — all passing
+- [x] **Phase 8: AuthContext** (`context/AuthContext.tsx`) — Added `forgotPassword()`, `resetPassword()`, `changePassword()` methods to `AuthProvider` with public request support
+- [x] **Phase 9: Forgot Password page** (`app/(public)/forgot-password/page.tsx`) — Email input, always-shows-success UX, rate-limit and network error handling; links to login
+- [x] **Phase 10: Reset Password page** (`app/(public)/reset-password/page.tsx`) — Reads token from searchParams, new password + confirm, handles expired/used/invalid/missing token states
+- [x] **Phase 11: Change Password page** (`app/(protected)/change-password/page.tsx`) — Auth-guarded, current + new + confirm password, handles wrong current/short/rate-limit errors
+- [x] **Phase 12: Navigation links** — "Forgot your password?" on login and register pages; "Change Password" in dashboard quick actions
+- [x] **Validation** — All 90 supplier tests + 16 password reset tests pass (106 total); supplier API test suite clean
+
 ## 🔜 Next Steps
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
@@ -160,3 +179,4 @@ This milestone was not implemented in this project track. The numbering jumps fr
 | 2026-12-07 | Phase 4 — Backoffice consolidation implemented; verification in progress | Consolidated the staff tools under unified navigation at `/backoffice`, `/incidents`, `/suppliers`, and `/talent-pipeline-tracker`. Removed the obsolete static backoffice supplier page and merged shared component styles. |
 | 2026-12-07 | Default the backoffice tracker client to the course API | The tracker works without manual setup; a build-time URL override remains available for other deployments. |
 | 2026-12-10 | Extracted shared `uis/next-base.tsconfig.json` for all three Next.js UIs | Eliminates 57 lines of duplication, prevents config drift, and fixes `allowImportingTsExtensions` missing `noEmit` via inheritance. PR #8 merged into `main`. |
+| 2026-12-10 | Implemented password reset flow on `feature/The-Missing-Piece-Password-Reset-Flow` branch | Password reset (forgot/reset/change) across backend and frontend. Migrated from bcrypt to pbkdf2_sha256 for Alpine/musl compatibility. 16 new backend tests + 3 new frontend pages. All 106 tests passing. Awaiting PR merge. |

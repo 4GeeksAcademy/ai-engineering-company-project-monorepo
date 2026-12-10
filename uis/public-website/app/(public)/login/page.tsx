@@ -59,6 +59,9 @@ export default function LoginPage() {
           <button type="submit" disabled={isSubmitting || loading}>
             {isSubmitting ? 'Logging in...' : 'Login'}
           </button>
+          <p className="forgot-link">
+            <Link href="/forgot-password">Forgot your password?</Link>
+          </p>
         </form>
         <p>
           Don&apos;t have an account? <Link href="/register">Register here</Link>

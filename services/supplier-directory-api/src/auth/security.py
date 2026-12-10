@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
-from passlib.hash import bcrypt
+from passlib.hash import pbkdf2_sha256
 
 from src.auth.service import get_user
 from src.common.settings import settings
@@ -28,7 +28,7 @@ def create_access_token(user_id: str) -> str:
 
 def authenticate_password(plain_password: str, hashed_password: str) -> bool:
     try:
-        return bcrypt.verify(plain_password, hashed_password)
+        return pbkdf2_sha256.verify(plain_password, hashed_password)
     except (ValueError, TypeError):
         return False
 

@@ -28,7 +28,7 @@ export const apiClient = {
     if (response.status === 401 && !publicRequest) {
       removeToken();
       if (typeof window !== 'undefined') {
-        window.location.replace('/login');
+        window.location.href = '/login';
       }
       throw new Error('Unauthorized');
     }
