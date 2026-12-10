@@ -69,3 +69,28 @@ class ProfileResponse(BaseModel):
     name: str
     phone: str
     address: str
+
+
+# ── Audit Log ───────────────────────────────────────────────
+
+AuditEventType = Literal[
+    "password_reset_requested",
+    "password_reset_completed",
+    "password_reset_failed",
+    "password_changed",
+    "password_change_failed",
+]
+
+
+class AuditLogEntry(BaseModel):
+    """A single auditable security event recorded in the database."""
+
+    id: str
+    event_type: AuditEventType
+    email: str = ""
+    user_id: str = ""
+    ip_address: str = ""
+    success: bool = True
+    detail: str = ""
+    timestamp: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc))

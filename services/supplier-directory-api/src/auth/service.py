@@ -14,7 +14,9 @@ from fastapi import HTTPException
 from passlib.hash import pbkdf2_sha256
 from tinydb import Query
 
-from src.auth.models import Profile, ProfileUpdate, User, UserCreate, UserUpdate
+from src.auth.models import (
+    AuditEventType, AuditLogEntry, Profile, ProfileUpdate, User, UserCreate, UserUpdate,
+)
 from src.auth.password_reset_token import PasswordResetToken
 from src.common.database import db
 
@@ -252,7 +254,35 @@ def check_ip_rate_limit(client_ip: str, limits: dict[str, list[datetime]],
     return True
 
 
-def change_password(user_id: str, current_password: str, new_password: str) -> None:
+# ── Audit Log ───────────────────────────────────────────────
+
+
+def record_audit_event(
+    event_type: AuditEventType,
+    email: str = "",
+    user_id: str = "",
+    ip_address: str = "",
+    success: bool = True,
+    detail: str = "",
+) -> None:
+    """Record a security-audit event in the database."""
+    entry = AuditLogEntry(
+        id=str(uuid.uuid4()),
+        event_type=event_type,
+        email=email,
+        user_id=user_id,
+        ip_address=ip_address,
+        success=success,
+        detail=detail,
+    ).model_dump(mode="json")
+    db._db.table("audit_log").insert(entry)
+    logger.info("Audit: %s | email=%s user_id=%s ip=%s success=%s | %s",
+                event_type, email, user_id, ip_address, success, detail)
+
+
+def change_password(
+    user_id: str, current_password: str, new_password: str, client_ip: str = "",
+) -> None:
     """
     Change a user's password after verifying the current password.
     Raises HTTPException(403) if current password is wrong.
@@ -265,11 +295,27 @@ def change_password(user_id: str, current_password: str, new_password: str) -> N
     if not authenticate_password(
         current_password, user.get("hashed_password", "")
     ):
+        record_audit_event(
+            event_type="password_change_failed",
+            user_id=user_id,
+            email=user.get("email", ""),
+            ip_address=client_ip,
+            success=False,
+            detail="Incorrect current password",
+        )
         raise HTTPException(status_code=403, detail="Current password is incorrect")
     update_user(user_id, UserUpdate(password=new_password))
+    record_audit_event(
+        event_type="password_changed",
+        user_id=user_id,
+        email=user.get("email", ""),
+        ip_address=client_ip,
+        success=True,
+        detail="Password changed successfully",
+    )
 
 
-def initiate_password_reset(email: str) -> None:
+def initiate_password_reset(email: str, client_ip: str = "") -> None:
     """
     Initiate a password reset for the given email.
     Always succeeds silently to prevent user enumeration.
@@ -283,15 +329,38 @@ def initiate_password_reset(email: str) -> None:
             "Password reset requested for unknown email (silently ignored): %s",
             email,
         )
+        record_audit_event(
+            event_type="password_reset_requested",
+            email=email,
+            ip_address=client_ip,
+            success=True,
+            detail="Password reset requested for unknown email (silently ignored — anti-enumeration)",
+        )
         return  # No user — silent success (anti-enumeration)
 
     raw_token = create_password_reset_token(user["id"])
     reset_url = f"{settings.frontend_base_url}/reset-password?token={raw_token}"
+    record_audit_event(
+        event_type="password_reset_requested",
+        email=email,
+        user_id=user["id"],
+        ip_address=client_ip,
+        success=True,
+        detail="Password reset token generated and email queued",
+    )
     try:
         backend = get_email_backend()
         backend.send_password_reset(to_email=email, reset_url=reset_url)
     except Exception:
         logger.exception("Failed to send password reset email to %s", email)
+        record_audit_event(
+            event_type="password_reset_requested",
+            email=email,
+            user_id=user["id"],
+            ip_address=client_ip,
+            success=False,
+            detail="Password reset token generated but email delivery failed",
+        )
 
 
 def clean_expired_tokens() -> None:

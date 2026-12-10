@@ -21,7 +21,7 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def clean_tables():
-    for table in ("users", "profiles", "suppliers", "password_reset_tokens"):
+    for table in ("users", "profiles", "suppliers", "password_reset_tokens", "audit_log"):
         for record in db.list_(table):
             db.delete(table, record["id"])
     app.dependency_overrides.clear()
@@ -157,3 +157,34 @@ def test_change_password_rate_limited(user_headers, monkeypatch):
         headers=user_headers,
     )
     assert resp.status_code == 429
+
+
+# ── Audit Log Tests ────────────────────────────────────────
+
+
+def test_audit_log_records_change_password(user_headers):
+    """A successful password change creates an audit log entry."""
+    client.post(
+        "/auth/change-password",
+        json={"current_password": "current-password-123", "new_password": "new-password-456"},
+        headers=user_headers,
+    )
+
+    audit_records = db.list_("audit_log")
+    entries = [r for r in audit_records if r.get("event_type") == "password_changed"]
+    assert len(entries) >= 1
+    assert entries[0]["success"] is True
+
+
+def test_audit_log_records_change_password_failure(user_headers):
+    """A failed password change (wrong current password) creates an audit log entry."""
+    client.post(
+        "/auth/change-password",
+        json={"current_password": "wrong-current-password", "new_password": "new-password-456"},
+        headers=user_headers,
+    )
+
+    audit_records = db.list_("audit_log")
+    entries = [r for r in audit_records if r.get("event_type") == "password_change_failed"]
+    assert len(entries) >= 1
+    assert entries[0]["success"] is False

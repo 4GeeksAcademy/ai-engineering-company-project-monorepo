@@ -26,7 +26,7 @@ client = TestClient(app)
 @pytest.fixture(autouse=True)
 def clean_tables():
     """Clean all tables used in these tests."""
-    for table in ("users", "profiles", "suppliers", "password_reset_tokens"):
+    for table in ("users", "profiles", "suppliers", "password_reset_tokens", "audit_log"):
         for record in db.list_(table):
             db.delete(table, record["id"])
     app.dependency_overrides.clear()
@@ -229,3 +229,53 @@ def test_reset_password_old_password_fails(monkeypatch):
         "password": "safe-password-123",
     })
     assert resp.status_code == 401
+
+
+# ── Audit Log Tests ────────────────────────────────────────
+
+
+def test_audit_log_records_forgot_password(monkeypatch):
+    """A forgot-password request creates an audit log entry."""
+    user = _create_test_user(monkeypatch)
+    client.post("/auth/forgot-password", json={"email": user["email"]})
+
+    audit_records = db.list_("audit_log")
+    entries = [r for r in audit_records if r.get("event_type") == "password_reset_requested"]
+    assert len(entries) >= 1
+    assert entries[0]["success"] is True
+    assert entries[0]["email"] == user["email"]
+
+
+def test_audit_log_records_reset_password(monkeypatch):
+    """A completed password reset creates an audit log entry."""
+    monkeypatch.setattr(settings, "jwt_secret_key", "test-signing-key-that-is-long-enough-123")
+    monkeypatch.setattr(settings, "password_reset_expire_minutes", 60)
+    user = _create_test_user(monkeypatch)
+
+    raw_token = _create_valid_reset_token(user["id"])
+    client.post("/auth/reset-password", json={
+        "token": raw_token,
+        "new_password": "brand-new-password-999",
+    })
+
+    audit_records = db.list_("audit_log")
+    completed = [r for r in audit_records if r.get("event_type") == "password_reset_completed"]
+    assert len(completed) >= 1
+    assert completed[0]["success"] is True
+    assert completed[0]["user_id"] == user["id"]
+
+
+def test_audit_log_records_failed_reset(monkeypatch):
+    """An invalid token reset creates a failure audit log entry."""
+    monkeypatch.setattr(settings, "jwt_secret_key", "test-signing-key-that-is-long-enough-123")
+    _create_test_user(monkeypatch)
+
+    client.post("/auth/reset-password", json={
+        "token": "invalid-token-that-does-not-exist",
+        "new_password": "new-password-999",
+    })
+
+    audit_records = db.list_("audit_log")
+    failed = [r for r in audit_records if r.get("event_type") == "password_reset_failed"]
+    assert len(failed) >= 1
+    assert failed[0]["success"] is False
