@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-10
 
-> **This update:** Implemented the password reset flow (forgot/reset/change) across backend API, AuthContext, and three new frontend pages; migrated from bcrypt to pbkdf2_sha256 for Alpine/musl compatibility; added 16 new tests all passing.
+> **This update:** Completed a comprehensive error handling audit across the entire monorepo — frontend (Next.js/React), backend (FastAPI), and scripts (Python). Fixed 20+ issues spanning CRITICAL runtime crashes (`URL.createObjectURL`, exception leaks) through HIGH severity gaps (missing try/catch, `window.alert()` anti-patterns, bare exceptions) to MEDIUM improvements (`AbortController` timeout protection, non-zero exit codes, retry buttons, broken CSS classes). All fixes committed and pushed to `feature/Error-Handling`.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -157,6 +157,28 @@ This milestone was not implemented in this project track. The numbering jumps fr
 - [x] **5 new audit log tests** — Verifies audit entries for forgot-password, successful reset, failed reset, successful change, failed change
 - [x] **Validation** — All 95 supplier API tests pass (including 5 new audit log tests)
 
+---
+
+### 🛡️ Error Handling Audit — `feature/Error-Handling`
+
+- [x] **Audit document created** (`docs/error-handling-audit.md`) — Full scan of all frontend, backend, and script files documenting severity, location, and fix strategy for every issue
+- [x] **CRITICAL: `URL.createObjectURL(blob)` fixed** (`uis/backoffice/app/incidents/page.tsx`) — Replaced non-existent static `URL.createObjectURL()` call with data URL approach (`data:text/csv;charset=utf-8,${encodeURIComponent(csvText)}`)
+- [x] **CRITICAL: `catch (err: any)` fixed** (`uis/backoffice/app/incidents/page.tsx`) — Replaced TypeScript `any` anti-pattern with `catch (err)` + `err instanceof Error` guard
+- [x] **CRITICAL: Backend exception leak sealed** (`services/api/src/app.py`) — Global exception handler no longer exposes `{exc}` to clients; uses `logger.exception()` + generic `"Internal server error"`
+- [x] **HIGH: `window.alert()` replaced** (`uis/backoffice/app/suppliers/page.tsx`) — 3 CRUD error handlers migrated to in-page `crudError` notification (auto-dismisses after 8s)
+- [x] **HIGH: Missing retry buttons added** (incidents + suppliers pages) — Error states now include "Try again" / "Retry" buttons with contact-support guidance
+- [x] **HIGH: `refreshUser()` wrapped in try/catch** (`uis/public-website/context/AuthContext.tsx`) — Catches errors, connects to `sessionError` state, re-throws for callers
+- [x] **HIGH: Bare `except Exception` narrowed** (`services/api/src/incidents/router.py`) — Changed to `except csv.Error` with `from exc` chaining
+- [x] **HIGH: File I/O protected in `_run_sample_analysis()`** (`services/api/src/incidents/router.py`) — Wrapped `load_records_from_file()` in try/except with proper HTTPException
+- [x] **HIGH: File I/O protected in `loader.py`** (`packages/shared/loader.py`) — `load_records_from_file()` and `_parse_csv()` wrapped in try/except for OSError/csv.Error
+- [x] **HIGH: Script exit codes and file protection** (`scripts/analyze.py`) — `main()` returns non-zero on failure; `export_csv()` wrapped in try/except OSError
+- [x] **MEDIUM: `AbortController` timeout protection** — Added 15s timeout to all 4 frontend fetch clients (`incidents/page.tsx`, `talent-api.ts`, `api.ts`, `apiClient.ts`)
+- [x] **MEDIUM: Unused dead imports removed** (`services/api/src/incidents/router.py`) — Removed `import os` and `from typing import Any`
+- [x] **MEDIUM: Duplicate dependency removed** (`services/api/requirements.txt`) — Removed duplicate `httpx>=0.27.0` from testing section
+- [x] **MEDIUM: Broken CSS classes fixed** (backoffice dashboard + incidents) — Replaced non-standard `hover:brightness-105`/`hover:brightness-110` with standard Tailwind `hover:opacity-85`/`hover:opacity-90`
+- [x] **Final reviewer checklist signed off** — Loading/success/error states, friendly error copy, retry/support CTAs, no traceback exposure, narrow exception scopes, consistent patterns
+- [x] **Pushed** (`30f1db5`) — 2 commits, 13 files changed, 341 insertions, 116 deletions; zero lint/syntax errors
+
 ## 🔜 Next Steps
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
@@ -189,3 +211,4 @@ This milestone was not implemented in this project track. The numbering jumps fr
 | 2026-12-07 | Default the backoffice tracker client to the course API | The tracker works without manual setup; a build-time URL override remains available for other deployments. |
 | 2026-12-10 | Extracted shared `uis/next-base.tsconfig.json` for all three Next.js UIs | Eliminates 57 lines of duplication, prevents config drift, and fixes `allowImportingTsExtensions` missing `noEmit` via inheritance. PR #8 merged into `main`. |
 | 2026-12-10 | Implemented password reset flow on `feature/The-Missing-Piece-Password-Reset-Flow` branch | Password reset (forgot/reset/change) across backend and frontend. Migrated from bcrypt to pbkdf2_sha256 for Alpine/musl compatibility. 16 new backend tests + 3 new frontend pages. All 106 tests passing. Awaiting PR merge. |
+| 2026-12-10 | Completed comprehensive error handling audit on `feature/Error-Handling` branch | 20+ issues fixed across 13 files: CRITICAL runtime crash (URL.createObjectURL) + exception leak, HIGH severity try/catch gaps and window.alert anti-patterns, MEDIUM AbortController timeout protection and broken CSS classes. 2 commits pushed to origin. |
