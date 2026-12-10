@@ -165,11 +165,15 @@ def build_export_rows(metrics) -> list[list[str]]:
 
 def export_csv(rows: list[list[str]], path: str = "results.csv") -> None:
     """Write export rows to a CSV file."""
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["metric", "value", "percentage"])
-        writer.writerows(rows)
-    print(f"Results exported to {path}")
+    try:
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["metric", "value", "percentage"])
+            writer.writerows(rows)
+        print(f"Results exported to {path}")
+    except OSError as exc:
+        print(f"Error: could not write to '{path}': {exc}", file=sys.stderr)
+        raise
 
 
 def prompt_export(rows: list[list[str]]) -> None:
@@ -210,7 +214,14 @@ def main(argv: list[str] | None = None) -> int:
     csv_path = args.csv_path
 
     # Load
-    records = load_records_from_file(csv_path)
+    try:
+        records = load_records_from_file(csv_path)
+    except (FileNotFoundError, PermissionError) as exc:
+        print(f"Error: cannot read file '{csv_path}': {exc}", file=sys.stderr)
+        return 1
+    except RuntimeError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
     # Validate
     errors_map: dict[str, list] = {}

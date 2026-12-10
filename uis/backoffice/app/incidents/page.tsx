@@ -78,14 +78,21 @@ export default function IncidentsPage() {
   const authenticatedFetch = useCallback(async (url: string, init: RequestInit = {}) => {
     const headers = new Headers(init.headers);
     headers.set("Authorization", `Bearer ${accessToken}`);
-    const response = await fetch(url, { ...init, headers });
-    if (response.status === 401) {
-      setAccessToken("");
-      setResult(null);
-      setState("idle");
-      setLoginError("Your sign-in expired or was revoked. Please sign in again.");
+    // Add timeout protection
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(url, { ...init, headers, signal: controller.signal });
+      if (response.status === 401) {
+        setAccessToken("");
+        setResult(null);
+        setState("idle");
+        setLoginError("Your sign-in expired or was revoked. Please sign in again.");
+      }
+      return response;
+    } finally {
+      clearTimeout(timeoutId);
     }
-    return response;
   }, [accessToken]);
 
   const handleLogin = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
@@ -171,8 +178,8 @@ export default function IncidentsPage() {
       const data: AnalysisResult = await res.json();
       setResult(data);
       setState("done");
-    } catch (err: any) {
-      setErrorMsg(err.message || "An unexpected error occurred.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "An unexpected error occurred.");
       setState("error");
     }
   }, [accessToken, authenticatedFetch]);
@@ -203,13 +210,16 @@ export default function IncidentsPage() {
         const body = await res.json().catch(() => null);
         throw new Error(body?.detail || `Download failed (${res.status})`);
       }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
+      const csvText = await res.text();
+      // Use a universally-supported data URL approach to trigger download
+      const dataUrl = `data:text/csv;charset=utf-8,${encodeURIComponent(csvText)}`;
       const a = document.createElement("a");
-      a.href = url;
+      a.href = dataUrl;
       a.download = "incident-analysis-results.csv";
+      a.style.display = "none";
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      document.body.removeChild(a);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not download results.");
       setState("error");
@@ -264,7 +274,7 @@ export default function IncidentsPage() {
             </label>
             {loginError && <p className="text-sm text-red-700" role="alert">{loginError}</p>}
             <button
-              className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 font-medium text-white hover:brightness-110 disabled:opacity-60"
+              className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 font-medium text-white hover:opacity-90 disabled:opacity-60"
               type="submit"
               disabled={loginPending}
             >
@@ -318,6 +328,18 @@ export default function IncidentsPage() {
       {state === "error" && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 text-red-700 dark:text-red-300">
           <strong>Error:</strong> {errorMsg}
+          <div className="mt-2 flex gap-2">
+            <button
+              className="rounded-md border border-[var(--color-border)] px-3 py-1 text-sm"
+              onClick={() => { setState("idle"); setErrorMsg(""); }}
+              type="button"
+            >
+              Try again
+            </button>
+            <span className="text-xs text-[var(--color-text-muted)]">
+              If the problem persists, contact support.
+            </span>
+          </div>
         </div>
       )}
 
@@ -481,7 +503,7 @@ export default function IncidentsPage() {
           <div className="text-center">
             <button
               onClick={handleDownload}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-primary)] text-white rounded-lg font-medium hover:brightness-110 transition"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--color-primary)] text-white rounded-lg font-medium hover:opacity-90 transition"
             >
               ⬇ Download Results CSV
             </button>

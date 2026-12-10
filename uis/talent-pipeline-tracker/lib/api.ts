@@ -34,28 +34,35 @@ function baseUrl(): string {
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const url = `${baseUrl()}${path}`;
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(url, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...init?.headers,
+      },
+    });
 
-  if (!res.ok) {
-    let detail: string;
-    try {
-      detail = await res.text();
-    } catch {
-      detail = res.statusText;
+    if (!res.ok) {
+      let detail: string;
+      try {
+        detail = await res.text();
+      } catch {
+        detail = res.statusText;
+      }
+      throw new Error(detail || res.statusText);
     }
-    throw new Error(detail || res.statusText);
+
+    // 204 No Content — return undefined
+    if (res.status === 204) return undefined as T;
+
+    return res.json() as Promise<T>;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  // 204 No Content — return undefined
-  if (res.status === 204) return undefined as T;
-
-  return res.json() as Promise<T>;
 }
 
 // ---------------------------------------------------------------------------

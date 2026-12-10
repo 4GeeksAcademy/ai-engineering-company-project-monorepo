@@ -15,12 +15,16 @@ Environment:
 
 from __future__ import annotations
 
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from src.common.settings import settings
 from src.incidents.router import router as incidents_router
+
+logger = logging.getLogger(__name__)
 
 # ── Application factory ─────────────────────────────────────
 
@@ -51,9 +55,10 @@ app.include_router(incidents_router)
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """Catch unhandled exceptions and return a JSON error response."""
+    logger.exception("Unhandled exception processing request: %s %s", request.method, request.url.path)
     return JSONResponse(
         status_code=500,
-        content={"detail": f"Internal server error: {exc}"},
+        content={"detail": "Internal server error"},
     )
 
 

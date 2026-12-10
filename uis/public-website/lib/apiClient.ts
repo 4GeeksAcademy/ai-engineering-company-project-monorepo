@@ -20,30 +20,37 @@ export const apiClient = {
       headers.set('Authorization', `Bearer ${token}`);
     }
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...init,
-      headers,
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...init,
+        headers,
+        signal: controller.signal,
+      });
 
-    if (response.status === 401 && !publicRequest) {
-      removeToken();
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login';
+      if (response.status === 401 && !publicRequest) {
+        removeToken();
+        if (typeof window !== 'undefined') {
+          window.location.href = '/login';
+        }
+        throw new Error('Unauthorized');
       }
-      throw new Error('Unauthorized');
-    }
 
-    if (!response.ok) {
-      const error = response.headers.get('content-type')?.includes('application/json')
-        ? await response.json() : null;
-      const detail = error?.detail;
-      const message = Array.isArray(detail)
-        ? detail.map(issue => `${issue.loc?.at(-1) || 'Field'}: ${issue.msg}`).join('; ')
-        : typeof detail === 'string' ? detail : error?.message;
-      throw new Error(message || `Request failed (HTTP ${response.status})`);
-    }
+      if (!response.ok) {
+        const error = response.headers.get('content-type')?.includes('application/json')
+          ? await response.json() : null;
+        const detail = error?.detail;
+        const message = Array.isArray(detail)
+          ? detail.map(issue => `${issue.loc?.at(-1) || 'Field'}: ${issue.msg}`).join('; ')
+          : typeof detail === 'string' ? detail : error?.message;
+        throw new Error(message || `Request failed (HTTP ${response.status})`);
+      }
 
-    return response.json();
+      return response.json();
+    } finally {
+      clearTimeout(timeoutId);
+    }
   },
 
   get<T>(endpoint: string): Promise<T> {
