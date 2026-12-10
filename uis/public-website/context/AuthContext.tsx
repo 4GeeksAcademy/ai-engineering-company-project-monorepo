@@ -50,10 +50,18 @@ export function AuthProvider({ children, restoreSession = false }: { children: R
   }, [restoreSession]);
 
   const refreshUser = async () => {
-    const { id, email, profile } = await apiClient.get<{
-      id: string; email: string; profile: Pick<User, 'name' | 'phone' | 'address'> | null;
-    }>('/auth/me');
-    setUser({ id, email, name: profile?.name ?? '', phone: profile?.phone, address: profile?.address });
+    try {
+      const { id, email, profile } = await apiClient.get<{
+        id: string; email: string; profile: Pick<User, 'name' | 'phone' | 'address'> | null;
+      }>('/auth/me');
+      setUser({ id, email, name: profile?.name ?? '', phone: profile?.phone, address: profile?.address });
+    } catch (error) {
+      if (getToken()) {
+        // Token present but refresh failed — could be server issue
+        setSessionError(error instanceof Error ? error.message : 'Unable to load your session.');
+      }
+      throw error; // Re-throw so caller knows
+    }
   };
 
   const login = async (email: string, password: string) => {

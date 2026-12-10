@@ -200,11 +200,11 @@ async def analyze_incidents(file: UploadFile = File(...), admin: dict[str, str] 
     # ── Parse ──
     try:
         records = load_records_from_text(text)
-    except Exception as exc:
+    except csv.Error as exc:
         raise HTTPException(
             status_code=400,
-            detail=f"Could not parse CSV: {exc}",
-        )
+            detail="Could not parse CSV: invalid format",
+        ) from exc
 
     if not records:
         raise HTTPException(
@@ -302,7 +302,13 @@ SAMPLE_CSV_PATH = _REPO_ROOT / "data" / "raw" / "incidents-healthcore.csv"
 
 def _run_sample_analysis(admin_id: str) -> AnalysisResponse:
     """Load and analyse the bundled sample CSV, returning an AnalysisResponse."""
-    records = load_records_from_file(str(SAMPLE_CSV_PATH))
+    try:
+        records = load_records_from_file(str(SAMPLE_CSV_PATH))
+    except (FileNotFoundError, PermissionError, csv.Error) as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to read the sample CSV file. Check server logs for details.",
+        ) from exc
 
     errors_map: dict[str, list] = {}
     for rec in records:

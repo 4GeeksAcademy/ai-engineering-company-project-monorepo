@@ -68,6 +68,9 @@ export default function SuppliersPage() {
   const [formMessage, setFormMessage] = useState("");
   const [formError, setFormError] = useState(false);
 
+  // Inline CRUD errors (replaces window.alert)
+  const [crudError, setCrudError] = useState("");
+
   // ── Helpers ──────────────────────────────────────────────
 
   const apiRequest = useCallback(async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -182,6 +185,11 @@ export default function SuppliersPage() {
     }
   }
 
+  function showCrudError(message: string) {
+    setCrudError(message);
+    setTimeout(() => setCrudError(""), 8000);
+  }
+
   async function handleUpdateRate(supplierId: number, rate: number) {
     try {
       await apiRequest(`/suppliers/${supplierId}`, {
@@ -190,7 +198,7 @@ export default function SuppliersPage() {
       });
       loadSuppliers();
     } catch (err) {
-      window.alert(`Rate update failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+      showCrudError(`Rate update failed: ${err instanceof Error ? err.message : "Unknown error"}`);
     }
   }
 
@@ -200,17 +208,17 @@ export default function SuppliersPage() {
       await apiRequest(`/suppliers/${supplier.id}/${action}`, { method: "POST" });
       loadSuppliers();
     } catch (err) {
-      window.alert(`Status change failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+      showCrudError(`Status change failed: ${err instanceof Error ? err.message : "Unknown error"}`);
     }
   }
 
   async function handleDelete(supplier: Supplier) {
-    if (!window.confirm(`Permanently delete ${supplier.name}? This cannot be undone.`)) return;
+    if (!confirm(`Permanently delete ${supplier.name}? This cannot be undone.`)) return;
     try {
       await apiRequest(`/suppliers/${supplier.id}`, { method: "DELETE" });
       loadSuppliers();
     } catch (err) {
-      window.alert(`Delete failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+      showCrudError(`Delete failed: ${err instanceof Error ? err.message : "Unknown error"}`);
     }
   }
 
@@ -402,6 +410,13 @@ export default function SuppliersPage() {
             </span>
           </div>
 
+          {/* ── CRUD error notification ── */}
+          {crudError && (
+            <div className="rounded-xl border border-red-200 p-4 text-red-700" role="alert">
+              <strong>Error:</strong> {crudError}
+            </div>
+          )}
+
           {/* ── Error state ── */}
           {error && !loading && (
             <div className="rounded-xl border border-red-200 p-4 text-red-700">
@@ -410,6 +425,13 @@ export default function SuppliersPage() {
                 Make sure the Supplier API is running and reachable at{" "}
                 <code className="text-xs">{apiBase || "/supplier-api"}</code>.
               </p>
+              <button
+                className="mt-2 rounded-md border border-[var(--color-border)] px-3 py-1 text-sm"
+                onClick={loadSuppliers}
+                type="button"
+              >
+                Retry
+              </button>
             </div>
           )}
 
