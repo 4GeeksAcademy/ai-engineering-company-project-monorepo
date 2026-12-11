@@ -7,4 +7,8 @@ Unlike simple scripts in `/scripts`, these are structured tools with their own d
 - **Main purpose**: to centralize robust utilities used internally by the engineering team.
 - **Recommendation**: document how to install and use each internal tool.
 
+## Tools
+
+- [`data-processing/`](./data-processing/README.md) — typed collection, search, aggregation and validation utilities for Brasaland business data.
+
 > _Spanish version: [README.es.md](./README.es.md)._
