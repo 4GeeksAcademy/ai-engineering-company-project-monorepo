@@ -1,0 +1,16 @@
+{
+  "name": "@brasaland/data-processing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "demo": "tsc --noEmit false --outDir .demo-build && node .demo-build/demo.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
