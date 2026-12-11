@@ -1,0 +1,30 @@
+[project]
+name = "healthcore-supplier-directory-api"
+version = "1.0.0"
+description = "HealthCore supplier directory API and seed CLI"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.100.0",
+  "uvicorn[standard]>=0.20.0",
+  "pydantic>=2.0.0",
+  "pydantic-settings>=2.0.0",
+  "python-dotenv>=1.0.0",
+  "tinydb>=4.8.0",
+  "python-jose[cryptography]>=3.3.0",
+  "python-multipart>=0.0.6",
+  "email-validator>=2.0.0",
+  "passlib>=1.9.6",
+]
+
+[project.scripts]
+seed = "src.seed:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.uv]
+package = true

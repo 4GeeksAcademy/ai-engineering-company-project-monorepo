@@ -1,0 +1,29 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+
+# Environment files — prevent accidental commits of local/prod secrets
+.env
+.env.*.local
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+coverage/
+
+# Next.js / Backoffice build output
+uis/backoffice/out/
+uis/backoffice/.next/
+
+# TinyDB runtime data — these files are created at runtime and should not be committed
+supplier_directory.json
+
+# Next.js build output
+.next/
+uis/*/.next/

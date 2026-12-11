@@ -1,0 +1,1 @@
+"""Suppliers domain — schemas, repository, service, router, seeder."""
