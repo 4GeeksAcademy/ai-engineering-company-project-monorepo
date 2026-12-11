@@ -171,7 +171,7 @@ function earliestAppointmentDate(today) {
     }
     return firstPossibleDate;
 }
-function isValidEmail(value) {
+export function isValidEmail(value) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 function isYesNo(value) {

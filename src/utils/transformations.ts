@@ -249,3 +249,27 @@ export function createEnquiryReport(
     enquiriesByClinic: groupBy(enquiries, (enquiry) => enquiry.preferred_clinic)
   };
 }
+
+/**
+ * Format a numeric value as a currency string.
+ *
+ * @param value  The monetary amount.
+ * @param currencyCode  ISO 4217 currency code (default "USD").
+ * @returns A formatted currency string, e.g. "$1,234.56".
+ *          Returns "$0.00" for null/undefined/NaN values.
+ */
+export function formatCurrency(
+  value: number | null | undefined,
+  currencyCode: string = "USD"
+): string {
+  if (value == null || Number.isNaN(value)) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: currencyCode,
+    }).format(0);
+  }
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currencyCode,
+  }).format(value);
+}

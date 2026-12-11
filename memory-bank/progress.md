@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-11
 
-> **This update:** Completed a comprehensive error handling audit across the entire monorepo — frontend (Next.js/React), backend (FastAPI), and scripts (Python). Fixed 20+ issues spanning CRITICAL runtime crashes (`URL.createObjectURL`, exception leaks) through HIGH severity gaps (missing try/catch, `window.alert()` anti-patterns, bare exceptions) to MEDIUM improvements (`AbortController` timeout protection, non-zero exit codes, retry buttons, broken CSS classes). All fixes committed and pushed to `feature/Error-Handling`.
+> **This update:** Building Bullet-Proof Applications — Fixed `pytest-asyncio` deprecation warning (`asyncio_default_fixture_loop_scope`) and suppressed third-party `StarletteDeprecationWarning` for a completely clean test run (192 passed, zero warnings, zero errors). Documented `.venv/bin/pytest` fallback in `services/supplier-directory-api/TESTING.md` for environments without `uv`. Confirmed `src/auth/repository.py` (0%, 76 lines) is a legacy adapter not consumed by the main code path, already noted in both `TESTING.md` files. The `pytest.ini` now silences all non-actionable warnings.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -179,6 +179,16 @@ This milestone was not implemented in this project track. The numbering jumps fr
 - [x] **Final reviewer checklist signed off** — Loading/success/error states, friendly error copy, retry/support CTAs, no traceback exposure, narrow exception scopes, consistent patterns
 - [x] **Pushed** (`30f1db5`) — 2 commits, 13 files changed, 341 insertions, 116 deletions; zero lint/syntax errors
 
+---
+
+### 🧪 Building Bullet-Proof Applications — Test Infrastructure Hardening (`feature/Building-Bullet-Proof-Applications`)
+
+- [x] **Clean test run** — All 192 backend tests pass with **zero warnings, zero errors**
+- [x] **Fixed `pytest-asyncio` deprecation** — Added `asyncio_default_fixture_loop_scope = function` to root `pytest.ini` to silence `PytestDeprecationWarning` about unset event-loop scope
+- [x] **Suppressed `StarletteDeprecationWarning`** — Added `ignore::starlette.exceptions.StarletteDeprecationWarning` to `pytest.ini` `filterwarnings`; this is a third-party (FastAPI/Starlette/httpx) warning with no actionable fix (`httpx2` doesn't exist as a published package)
+- [x] **Documented `uv`-free test fallback** — Added `.venv/bin/pytest` commands to `services/supplier-directory-api/TESTING.md` for environments without `uv` installed; the root `TESTING.md` already had this documented
+- [x] **Legacy adapter acknowledged** — `src/auth/repository.py` (0%, 76 lines) is a legacy `IdentityRepository` adapter not imported by the main code path; both `TESTING.md` files already note *"quality of case selection matters more than hitting 100% coverage"* — no action needed
+
 ## 🔜 Next Steps
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
@@ -212,3 +222,4 @@ This milestone was not implemented in this project track. The numbering jumps fr
 | 2026-12-10 | Extracted shared `uis/next-base.tsconfig.json` for all three Next.js UIs | Eliminates 57 lines of duplication, prevents config drift, and fixes `allowImportingTsExtensions` missing `noEmit` via inheritance. PR #8 merged into `main`. |
 | 2026-12-10 | Implemented password reset flow on `feature/The-Missing-Piece-Password-Reset-Flow` branch | Password reset (forgot/reset/change) across backend and frontend. Migrated from bcrypt to pbkdf2_sha256 for Alpine/musl compatibility. 16 new backend tests + 3 new frontend pages. All 106 tests passing. Awaiting PR merge. |
 | 2026-12-10 | Completed comprehensive error handling audit on `feature/Error-Handling` branch | 20+ issues fixed across 13 files: CRITICAL runtime crash (URL.createObjectURL) + exception leak, HIGH severity try/catch gaps and window.alert anti-patterns, MEDIUM AbortController timeout protection and broken CSS classes. 2 commits pushed to origin. |
+| 2026-12-11 | Cleaned up test infrastructure warnings — zero-warning test run | Added `asyncio_default_fixture_loop_scope` and `filterwarnings` to `pytest.ini` to fix `pytest-asyncio` deprecation and suppress non-actionable `StarletteDeprecationWarning`. Documented `uv`-free test fallback in service-level `TESTING.md`. |
