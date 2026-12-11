@@ -1,0 +1,178 @@
+{
+  "tools": [
+    {
+      "name": "get_incident",
+      "description": "Consulta una incidencia existente mediante su ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "create_incident",
+      "description": "Crea una incidencia operativa en Brasaland.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "equipment_failure",
+              "supply_issue",
+              "customer_complaint",
+              "staff_issue",
+              "facility_issue",
+              "pos_system",
+              "delivery_issue",
+              "other"
+            ],
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "customer",
+              "branch",
+              "internal"
+            ],
+            "type": "string"
+          },
+          "branch": {
+            "enum": [
+              "central",
+              "medellin_centro",
+              "medellin_laureles",
+              "medellin_envigado",
+              "medellin_bello",
+              "medellin_itagui",
+              "bogota_chapinero",
+              "bogota_usaquen",
+              "cali_granada",
+              "barranquilla_norte",
+              "miami_doral",
+              "miami_hialeah",
+              "miami_kendall",
+              "orlando_international",
+              "fort_lauderdale"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "category",
+          "origin",
+          "branch"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "update_incident_status",
+      "description": "Actualiza el estado de una incidencia existente.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "in_progress",
+              "resolved",
+              "discarded"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      }
+    },
+    {
+      "name": "get_inventory",
+      "description": "Consulta inventario por nombre o SKU. Solo lectura.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "type": "string"
+          },
+          "method": {
+            "default": "GET",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "x-fastmcp-wrap-result": true
+      },
+      "_meta": {
+        "fastmcp": {
+          "tags": []
+        }
+      }
+    }
+  ]
+}

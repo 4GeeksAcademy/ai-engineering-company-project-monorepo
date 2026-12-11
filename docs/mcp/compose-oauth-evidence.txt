@@ -1,0 +1,7 @@
+brasaland-agent HTTP 200
+PERMISOS OK: ['incidents:read', 'inventory:read']
+brasaland-ticket-manager HTTP 200
+PERMISOS OK: ['incidents:read', 'incidents:write']
+brasaland-inventory-viewer HTTP 200
+PERMISOS OK: ['inventory:read']
+brasaland-nobody HTTP 400

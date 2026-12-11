@@ -2,10 +2,12 @@
 
 import re
 
-from services.agent.tools.inventory import (
-    InventoryRequest,
-    lookup_inventory,
-)
+import asyncio
+import json
+import os
+
+from services.agent.auth_context import backend_token
+from services.agent.mcp_client import invoke_mcp_tool
 
 
 def extract_product(question: str):
@@ -33,13 +35,41 @@ def inventory_node(state):
             }
         }
 
-    result = lookup_inventory(
-        InventoryRequest(product=product)
-    )
+    try:
+        token = os.getenv("MCP_AGENT_TOKEN") or backend_token.get()
 
-    return {
-        "inventory_result": result.model_dump(mode="json")
-    }
+        result = asyncio.run(
+            invoke_mcp_tool(
+                "get_inventory",
+                {"product": product},
+                token,
+            )
+        )
+
+        if isinstance(result, list) and result:
+            if isinstance(result[0], dict) and "text" in result[0]:
+                result = json.loads(result[0]["text"])
+        elif isinstance(result, str):
+            result = json.loads(result)
+
+        if not isinstance(result, list):
+            raise ValueError("Respuesta MCP no valida")
+
+        return {
+            "inventory_result": {
+                "status": "ok" if result else "not_found",
+                "products": result,
+                "message": "Consulta de inventario mediante MCP.",
+            }
+        }
+
+    except Exception:
+        return {
+            "inventory_result": {
+                "status": "unavailable",
+                "message": "No se pudo consultar el inventario mediante MCP.",
+            }
+        }
 
 
 def inventory_response(state):

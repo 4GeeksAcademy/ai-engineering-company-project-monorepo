@@ -1,4 +1,4 @@
-"""Herramienta de consulta de inventario."""
+"""DEPRECADO: utilizar el cliente MCP del agente. Herramienta de consulta de inventario."""
 
 import os
 from services.agent.auth_context import backend_token

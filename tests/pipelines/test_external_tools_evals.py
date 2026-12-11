@@ -81,17 +81,25 @@ def test_combined_source_order():
 
 
 def test_ticket_timeout_fallback():
+    import os
     import httpx
-    from unittest.mock import patch
+    from unittest.mock import patch, AsyncMock
     from services.agent.tracing import run_agent
 
-    with patch(
-        "httpx.get",
-        side_effect=httpx.ReadTimeout("Timeout de prueba"),
-    ) as mocked_get:
-        trace = run_agent("Estado del ticket 1")
+    with patch.dict(os.environ, {"MCP_AGENT_TOKEN": "test-token"}):
+        with patch(
+            "services.agent.ticket_nodes.invoke_mcp_tool",
+            new_callable=AsyncMock,
+            side_effect=httpx.ReadTimeout("Timeout de prueba"),
+        ) as mocked_mcp:
+            trace = run_agent("Estado del ticket 1")
 
-    assert mocked_get.called
+    mocked_mcp.assert_awaited_once_with(
+        "get_incident",
+        {"ticket_id": 1},
+        "test-token",
+    )
+
     nodes = [step["node"] for step in trace["steps"]]
 
     assert "ticket_lookup" in nodes

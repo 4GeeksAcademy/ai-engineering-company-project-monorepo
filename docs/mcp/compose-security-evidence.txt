@@ -1,0 +1,5 @@
+agent get_incident OK
+inventory-viewer get_inventory OK
+inventory-viewer get_incident BLOQUEADO OK
+nobody get_incident BLOQUEADO OK
+4 PRUEBAS DE SEGURIDAD MCP SUPERADAS

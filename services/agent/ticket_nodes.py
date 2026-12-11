@@ -2,10 +2,12 @@
 
 import re
 
-from services.agent.tools.tickets import (
-    TicketRequest,
-    lookup_ticket,
-)
+import asyncio
+import json
+import os
+
+from services.agent.auth_context import backend_token
+from services.agent.mcp_client import invoke_mcp_tool
 
 
 def extract_ticket_id(question: str):
@@ -30,13 +32,39 @@ def ticket_node(state):
             }
         }
 
-    result = lookup_ticket(
-        TicketRequest(ticket_id=ticket_id)
-    )
+    try:
+        token = os.getenv("MCP_AGENT_TOKEN") or backend_token.get()
 
-    return {
-        "ticket_result": result.model_dump(mode="json")
-    }
+        result = asyncio.run(
+            invoke_mcp_tool(
+                "get_incident",
+                {"ticket_id": ticket_id},
+                token,
+            )
+        )
+
+        if isinstance(result, list):
+            result = json.loads(result[0]["text"])
+        elif isinstance(result, str):
+            result = json.loads(result)
+
+        if not isinstance(result, dict) or result.get("id") != ticket_id:
+            raise ValueError("Respuesta MCP no valida")
+
+        return {
+            "ticket_result": {
+                "status": "ok",
+                "ticket": result,
+            }
+        }
+
+    except Exception:
+        return {
+            "ticket_result": {
+                "status": "unavailable",
+                "message": "No se pudo consultar la incidencia mediante MCP.",
+            }
+        }
 
 
 def ticket_response(state):

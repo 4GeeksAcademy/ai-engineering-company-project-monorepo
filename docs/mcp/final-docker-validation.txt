@@ -1,0 +1,7 @@
+HERRAMIENTAS: ['get_incident', 'create_incident', 'update_incident_status', 'get_inventory']
+get_incident CONSULTA OK
+get_inventory CONSULTA OK
+get_incident VALIDATION_ERROR OK
+get_incident TICKET_NOT_FOUND OK
+get_inventory INVENTORY_READ_ONLY OK
+VALIDACION FINAL DOCKER: 5/5 OK

@@ -1,0 +1,5 @@
+agent incidents:write BLOQUEADO OK
+inventory-viewer incidents:read BLOQUEADO OK
+nobody inventory:read BLOQUEADO OK
+ticket-manager inventory:write BLOQUEADO OK
+4 PRUEBAS DE ESCALADA DE PERMISOS SUPERADAS

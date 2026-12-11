@@ -1,4 +1,4 @@
-"""Herramienta de consulta de incidentes de Brasaland."""
+"""DEPRECADO: utilizar el cliente MCP del agente. Herramienta de consulta de incidentes de Brasaland."""
 
 import os
 from typing import Literal

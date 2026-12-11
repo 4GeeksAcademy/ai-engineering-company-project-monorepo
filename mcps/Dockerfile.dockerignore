@@ -1,0 +1,13 @@
+**
+!pyproject.toml
+!uv.lock
+!mcps/
+!mcps/__init__.py
+!mcps/brasaland/
+!mcps/brasaland/*.py
+!services/
+!services/**/
+!services/**/*.py
+!packages/
+!packages/**/
+!packages/**/*.py

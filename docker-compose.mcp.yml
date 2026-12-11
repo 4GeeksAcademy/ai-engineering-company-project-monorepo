@@ -1,0 +1,36 @@
+services:
+  mcp-issuer:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME
+      - KC_BOOTSTRAP_ADMIN_PASSWORD
+      - MCP_AGENT_CLIENT_SECRET
+      - MCP_MANAGER_CLIENT_SECRET
+      - MCP_VIEWER_CLIENT_SECRET
+      - MCP_NOBODY_CLIENT_SECRET
+      - MCP_RESOURCE_URL
+    ports:
+      - "127.0.0.1:${MCP_ISSUER_PORT:-8180}:8080"
+    volumes:
+      - mcp_keycloak_data:/opt/keycloak/data
+      - ./infra/mcp/brasaland-realm.json:/opt/keycloak/data/import/brasaland-realm.json:ro
+
+  mcp:
+    build:
+      context: .
+      dockerfile: mcps/Dockerfile
+    image: brasaland-mcp:dev
+    network_mode: host
+    environment:
+      MCP_AUTH_ISSUER: http://127.0.0.1:${MCP_ISSUER_PORT:-8180}/realms/brasaland
+      MCP_RESOURCE_URL: ${MCP_RESOURCE_URL:-http://127.0.0.1:8001/mcp}
+      AGENT_BACKEND_URL: http://127.0.0.1:8000
+      MCP_BACKEND_USERNAME: ${MCP_BACKEND_USERNAME:-inventario-demo@brasaland.example}
+      MCP_BACKEND_PASSWORD: ${MCP_BACKEND_PASSWORD:-}
+    command: ["uvicorn", "mcps.brasaland.app:create_app", "--factory", "--host", "127.0.0.1", "--port", "${MCP_PORT:-8001}"]
+    depends_on:
+      - mcp-issuer
+
+volumes:
+  mcp_keycloak_data:

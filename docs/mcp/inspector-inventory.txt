@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "fastmcp": {
+      "wrap_result": true
+    }
+  },
+  "content": [
+    {
+      "type": "text",
+      "text": "[{\"name\":\"Falda de ternera\",\"sku\":\"BRS-BEEF-001\",\"unit\":\"kg\",\"category\":\"meat\",\"country\":\"CO\",\"id\":1,\"current_stock\":58.0}]"
+    }
+  ],
+  "structuredContent": {
+    "result": [
+      {
+        "name": "Falda de ternera",
+        "sku": "BRS-BEEF-001",
+        "unit": "kg",
+        "category": "meat",
+        "country": "CO",
+        "id": 1,
+        "current_stock": 58
+      }
+    ]
+  },
+  "isError": false
+}

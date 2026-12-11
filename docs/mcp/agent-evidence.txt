@@ -1,0 +1,41 @@
+PREGUNTA: Estado del ticket 1
+HTTP: 200
+RESPUESTA: Ticket #1
+Estado: resolved
+Categoria: customer_complaint
+Origen: customer
+Sucursal: bogota_usaquen
+Creado: 2024-01-14T00:00:00Z
+Actualizado: 2024-01-14T00:00:00Z
+Fuente: Gestor de incidentes de Brasaland.
+----------------------------------------
+PREGUNTA: Inventario de BRS-BEEF-001
+HTTP: 200
+RESPUESTA: Falda de ternera: 58.0 kg (CO)
+Fuente: Inventario de Brasaland.
+----------------------------------------
+PREGUNTA: Beneficios del nivel Oro
+HTTP: 200
+RESPUESTA: - 15% de descuento permanente.
+- Acceso a menú de temporada antes que el público general.
+
+Fuente: loyalty-program.
+----------------------------------------
+PREGUNTA: Estado del ticket 1 y beneficios del nivel Oro
+HTTP: 200
+RESPUESTA: Ticket #1
+Estado: resolved
+Categoria: customer_complaint
+Origen: customer
+Sucursal: bogota_usaquen
+Creado: 2024-01-14T00:00:00Z
+Actualizado: 2024-01-14T00:00:00Z
+Fuente: Gestor de incidentes de Brasaland.
+
+De acuerdo con el documento oficial del programa de fidelidad de Brasaland, los beneficios del nivel Oro son los siguientes:
+
+- **15% de descuento permanente** en tus compras.
+- **Acceso al menú de temporada** antes que el público general.
+
+*Fuente: Documento "loyalty-program", sección "Niveles del programa".*
+----------------------------------------
