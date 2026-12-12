@@ -22,6 +22,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/inventory/products", label: "Inventario", active: (p) => p.startsWith("/inventory") },
   { href: "/talent", label: "Talent Pipeline", active: (p) => p.startsWith("/talent") },
   { href: "/reporting", label: "Reporte semanal", active: (p) => p.startsWith("/reporting") },
+  { href: "/knowledge", label: "Asistente comercial", active: (p) => p.startsWith("/knowledge") },
   { href: "/telemetry", label: "Telemetría", active: (p) => p.startsWith("/telemetry") },
 ];
 
