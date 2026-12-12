@@ -325,6 +325,29 @@ anterior × el índice estacional medio, en vez de al mismo mes del año anterio
 RMSE a 3,24 ± 0,33%. Todavía no está aplicada al modelo. Reporte completo, curva y evidencia en
 [data/eval/evaluation_report.md](data/eval/evaluation_report.md).
 
+## Asistente comercial RAG (hito 24)
+
+Asistente para los account managers (CONTEXT-14): responde en lenguaje natural, con la voz de un
+vendedor de TrackFlow, usando solo la base de conocimiento de `docs/company-knowledge-base/` (SLA,
+devoluciones, transportistas, almacenamiento). Diseño: [docs/rag/rag-design.md](docs/rag/rag-design.md).
+Proceso paso a paso: [hito_24.md](hito_24.md).
+
+```sh
+docker compose up -d qdrant                          # base vectorial: http://localhost:6333/dashboard
+uv run python -m data.process.rag                    # indexar los documentos (repetible, no duplica)
+uv run python -m data.pipelines.rag --retrieve-only "¿Ventana de devolución?"   # qué recupera la búsqueda
+uv run python -m data.pipelines.rag "¿Ventana de devolución?"                   # respuesta generada
+uv run python scripts/evaluate_rag_retrieval.py      # Recall@3 (hoy 13/13 = 100%, min_score 0.45)
+uv run python -m pytest tests/pipelines/test_rag.py tests/knowledge
+```
+
+- API: `POST /knowledge/query` `{"question": "..."}` → `{"answer": "..."}` (con sesión). En el
+  backoffice: menú «Asistente comercial» (`/knowledge`).
+- Configuración en `.env` (ver `.env.example`): `QDRANT_URL` y las variables `RAG_*`. El modelo de
+  embeddings y el de generación son distintos; la generación necesita los datos de la API de modelos
+  de 4Geeks (`RAG_GENERATION_MODEL`, `RAG_LLM_BASE_URL`, `RAG_LLM_API_KEY`). Sin ellos el endpoint
+  responde 503. Al cambiar de modelo de embeddings, reindexa y recalibra `RAG_MIN_SCORE`.
+
 ## Estado actual
 
 El proyecto esta preparado como entrega frontend seria y ordenada. La base resuelve presentacion, experiencia de usuario, validaciones y documentacion. La siguiente fase natural seria conectar esta interfaz con servicios reales de autenticacion, tracking y gestion operativa.
