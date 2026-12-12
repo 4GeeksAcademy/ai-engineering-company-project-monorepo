@@ -85,11 +85,23 @@ services:
       PREFECT_API_URL: ${PREFECT_API_URL:-}
       # Cola de tareas (hito 22): la API encola en este Redis y los workers leen del mismo.
       REDIS_URL: ${REDIS_URL_DOCKER:-redis://redis:6379/0}
+      # Asistente RAG (hito 24): Qdrant, embeddings y LLM de generación. Ver .env.example.
+      QDRANT_URL: ${QDRANT_URL_DOCKER:-http://qdrant:6333}
+      RAG_EMBEDDINGS_PROVIDER: ${RAG_EMBEDDINGS_PROVIDER:-fastembed}
+      RAG_EMBEDDING_MODEL: ${RAG_EMBEDDING_MODEL:-}
+      RAG_GENERATION_MODEL: ${RAG_GENERATION_MODEL:-}
+      RAG_LLM_BASE_URL: ${RAG_LLM_BASE_URL:-}
+      RAG_LLM_API_KEY: ${RAG_LLM_API_KEY:-}
+      RAG_MIN_SCORE: ${RAG_MIN_SCORE:-}
     depends_on:
       redis:
         condition: service_healthy
+      qdrant:
+        condition: service_healthy
     volumes:
       # La API se importa como services.api.main desde /app e importa scripts/ y packages/.
+      # Base de conocimiento del RAG (hito 24): la lee setup() al indexar desde el contenedor.
+      - ./docs/company-knowledge-base:/app/docs/company-knowledge-base:ro
       - ./services:/app/services
       # Esquemas de telemetría con los que la API valida sus eventos y los del backoffice.
       - ./event-schemas.json:/app/event-schemas.json:ro
@@ -159,6 +171,25 @@ services:
       - redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - trackflow-net
+
+  # Qdrant (hito RAG): base de datos vectorial con la base de conocimiento
+  # de TrackFlow
+  # (colección trackflow_knowledge). Panel web en http://localhost:6333/dashboard.
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"   # API REST y panel web
+      - "${QDRANT_GRPC_PORT:-6334}:6334"   # gRPC
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      # La imagen no trae curl ni wget: se hace la petición HTTP a /readyz con bash.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333 && printf 'GET /readyz HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -250,3 +281,4 @@ networks:
 volumes:
   fastembed-cache:
   redis-data:
+  qdrant-data:
