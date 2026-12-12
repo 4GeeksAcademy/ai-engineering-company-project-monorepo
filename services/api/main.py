@@ -18,6 +18,7 @@ from services.api.user_models import MessageResponse
 from services.database import create_db_and_tables
 from services import direct_stock_edit, telemetry
 from services.routers.inventory import router as inventory_router
+from services.routers.knowledge import router as knowledge_router
 from services.routers.telemetry import router as telemetry_router
 from services.reporting import router as reporting_router
 from services.tasks.router import router as tasks_router, warm_up_task_queue
@@ -147,6 +148,8 @@ app.include_router(telemetry_router)
 app.include_router(reporting_router)
 # Cola de tareas (hito 22): estado de las tareas encoladas en Celery (GET /tasks/{task_id}). JWT.
 app.include_router(tasks_router)
+# Asistente RAG (hito 24, CONTEXT-14): POST /knowledge/query para account managers. JWT.
+app.include_router(knowledge_router)
 
 last_analysis = None
 

@@ -116,6 +116,7 @@ def test_openapi_exposes_current_routes_and_methods(client):
         "/inventory/products": ["get", "post"],
         "/inventory/products/{sku_id}": ["get"],
         "/inventory/thresholds": ["get", "post"],
+        "/knowledge/query": ["post"],
         "/profiles/me": ["get", "put"],
         "/profiles/{user_id}": ["get", "put"],
         "/reporting/pipeline-runs": ["post"],

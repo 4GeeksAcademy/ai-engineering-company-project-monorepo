@@ -30,6 +30,15 @@ os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["CELERY_BROKER_URL"] = "memory://"
 os.environ["CELERY_RESULT_BACKEND"] = "cache+memory://"
 os.environ["CELERY_RETRY_BACKOFF_SECONDS"] = "0.05"
+# Asistente RAG (hito 24): ningún test habla con un Qdrant ni con un LLM reales, aunque el .env
+# local tenga la clave de 4Geeks. Los tests de tests/pipelines/test_rag.py inyectan sus dobles.
+os.environ["QDRANT_URL"] = "http://qdrant.invalid:6333"
+os.environ["RAG_EMBEDDINGS_PROVIDER"] = "fastembed"
+os.environ["RAG_EMBEDDING_MODEL"] = ""
+os.environ["RAG_GENERATION_MODEL"] = ""
+os.environ["RAG_LLM_BASE_URL"] = ""
+os.environ["RAG_LLM_API_KEY"] = ""
+os.environ["RAG_MIN_SCORE"] = ""
 
 import services.api.main as main  # noqa: E402
 from services.api import email_service, security, store, user_service  # noqa: E402
