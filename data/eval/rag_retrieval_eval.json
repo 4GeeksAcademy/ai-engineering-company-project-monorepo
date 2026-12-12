@@ -1,0 +1,209 @@
+{
+  "min_score": 0.45,
+  "recall_at_3": 1.0,
+  "recall_target": 0.8,
+  "passed": true,
+  "hits": 13,
+  "total": 13,
+  "lowest_expected_score": 0.5317,
+  "highest_out_of_scope_score": 0.4063,
+  "queries": [
+    {
+      "id": "sla-01",
+      "question": "¿Cuántos días tarda un envío estándar dentro del mismo país?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.6526,
+      "returned": 3,
+      "top_3": [
+        "sla-delivery#0 (0.653)",
+        "storage-pricing#0 (0.496)",
+        "returns-policy#1 (0.490)"
+      ]
+    },
+    {
+      "id": "sla-02",
+      "question": "¿Qué compensación recibe el cliente si no se cumple el SLA de entregas a tiempo?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.6983,
+      "returned": 3,
+      "top_3": [
+        "sla-delivery#1 (0.698)",
+        "returns-policy#1 (0.612)",
+        "returns-policy#2 (0.513)"
+      ]
+    },
+    {
+      "id": "sla-03-black-friday",
+      "question": "¿Podemos garantizar los plazos de entrega durante Black Friday?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.5617,
+      "returned": 2,
+      "top_3": [
+        "sla-delivery#2 (0.562)",
+        "sla-delivery#0 (0.461)"
+      ]
+    },
+    {
+      "id": "sla-04-rebajas",
+      "question": "Un cliente de España pregunta si en Rebajas de enero los envíos llegarán a tiempo",
+      "hit_at_3": true,
+      "expected_rank": 2,
+      "expected_score": 0.535,
+      "returned": 2,
+      "top_3": [
+        "sla-delivery#0 (0.570)",
+        "sla-delivery#2 (0.535)"
+      ]
+    },
+    {
+      "id": "returns-01",
+      "question": "¿Cuál es la ventana de devolución estándar?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.5701,
+      "returned": 1,
+      "top_3": [
+        "returns-policy#1 (0.570)"
+      ]
+    },
+    {
+      "id": "returns-02",
+      "question": "¿Quién paga el envío de vuelta cuando el producto llega dañado?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.667,
+      "returned": 3,
+      "top_3": [
+        "returns-policy#2 (0.667)",
+        "returns-policy#1 (0.483)",
+        "returns-policy#0 (0.478)"
+      ]
+    },
+    {
+      "id": "returns-03",
+      "question": "¿Las devoluciones internacionales se procesan automáticamente?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.6438,
+      "returned": 1,
+      "top_3": [
+        "returns-policy#3 (0.644)"
+      ]
+    },
+    {
+      "id": "carriers-01",
+      "question": "¿Qué transportista cubre mejor Aragón rural?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.6666,
+      "returned": 1,
+      "top_3": [
+        "carrier-coverage#1 (0.667)"
+      ]
+    },
+    {
+      "id": "carriers-02",
+      "question": "¿Con qué transportista enviamos paquetes internacionales desde Los Ángeles?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.6658,
+      "returned": 2,
+      "top_3": [
+        "carrier-coverage#0 (0.666)",
+        "sla-delivery#0 (0.495)"
+      ]
+    },
+    {
+      "id": "carriers-03",
+      "question": "¿Puede el account manager elegir el transportista de un envío?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.761,
+      "returned": 3,
+      "top_3": [
+        "carrier-coverage#2 (0.761)",
+        "storage-pricing#2 (0.497)",
+        "carrier-coverage#0 (0.491)"
+      ]
+    },
+    {
+      "id": "storage-01",
+      "question": "¿Cuánto cuesta el almacenamiento por metro cúbico en Zaragoza?",
+      "hit_at_3": true,
+      "expected_rank": 2,
+      "expected_score": 0.5317,
+      "returned": 2,
+      "top_3": [
+        "carrier-coverage#1 (0.655)",
+        "storage-pricing#0 (0.532)"
+      ]
+    },
+    {
+      "id": "storage-02",
+      "question": "¿Qué se cobra por el inventario que lleva más de 180 días sin movimiento?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.6125,
+      "returned": 3,
+      "top_3": [
+        "storage-pricing#0 (0.612)",
+        "sla-delivery#0 (0.542)",
+        "returns-policy#1 (0.523)"
+      ]
+    },
+    {
+      "id": "storage-03",
+      "question": "Un cliente con 80 metros cúbicos pide un descuento en el almacenamiento, ¿se lo puedo dar?",
+      "hit_at_3": true,
+      "expected_rank": 1,
+      "expected_score": 0.5836,
+      "returned": 2,
+      "top_3": [
+        "storage-pricing#2 (0.584)",
+        "storage-pricing#0 (0.548)"
+      ]
+    }
+  ],
+  "out_of_scope": [
+    {
+      "question": "¿Cuál es la receta de la paella valenciana?",
+      "best_score": 0.1983,
+      "best_chunk": "carrier-coverage#1",
+      "returned_with_threshold": 0
+    },
+    {
+      "question": "¿Quién ganó el último mundial de fútbol?",
+      "best_score": 0.122,
+      "best_chunk": "returns-policy#3",
+      "returned_with_threshold": 0
+    },
+    {
+      "question": "¿Cómo configuro la VPN en mi portátil?",
+      "best_score": 0.0621,
+      "best_chunk": "returns-policy#1",
+      "returned_with_threshold": 0
+    },
+    {
+      "question": "¿Cuántos días de vacaciones tienen los empleados?",
+      "best_score": 0.4063,
+      "best_chunk": "sla-delivery#0",
+      "returned_with_threshold": 0
+    },
+    {
+      "question": "¿Tenéis almacén en Ciudad de México?",
+      "best_score": 0.3882,
+      "best_chunk": "carrier-coverage#1",
+      "returned_with_threshold": 0
+    },
+    {
+      "question": "¿Ofrecéis seguro de mercancía para envíos de joyería?",
+      "best_score": 0.3607,
+      "best_chunk": "carrier-coverage#1",
+      "returned_with_threshold": 0
+    }
+  ],
+  "embeddings": "fastembed:sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+}
