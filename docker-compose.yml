@@ -167,6 +167,23 @@ services:
     networks:
       - brasaland-net
 
+  keycloak:
+    # OAuth 2.1/OIDC provider for the incidents-inventory-mcp server's
+    # resource-server mode (docs/designs/mcp-server.md §2.1, O-1 — demo
+    # only, dev-mode start-up, never a production posture). Bound to
+    # localhost only, same reasoning as redis/flower/qdrant above; a
+    # GitHub Codespaces session forwards this port instead of publishing
+    # it to the public internet directly.
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev"]
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+    ports:
+      - "127.0.0.1:8180:8080"
+    networks:
+      - brasaland-net
+
 networks:
   brasaland-net:
     name: brasaland-net

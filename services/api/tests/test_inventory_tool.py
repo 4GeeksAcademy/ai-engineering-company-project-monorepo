@@ -1,117 +1,55 @@
-"""Unit tests for the optional inventory tool
-(app/services/rag_agent/tools/inventory.py) — real SQLite round-trip via
-`sql_engine` (tests/conftest.py), not a mock. This tool's own `engine`
-binding (`from app.core.database import engine`) is independent of
-app.routers.inventory's dependency-override, so it's monkeypatched here
-directly, the same way app.services.* modules with their own bound
-`engine` name are patched by `sql_engine` itself.
+"""Unit tests for filter_products() (app/services/rag_agent/tools/
+inventory.py) — the LangGraph-side filtering applied to
+list_inventory_products' unfiltered catalog (docs/designs/
+mcp-server.md §4.1/O-8). The MCP tool itself (the real GET
+/api/v1/inventory/products call, and its write-rejection behavior) is
+tested at the source, in mcps/incidents-inventory-mcp/tests/ — this file
+only exercises the plain-dict filtering logic, no DB, no HTTP.
 """
 
 from __future__ import annotations
 
 import pytest
 
-from app.models.menu_item import MenuItem
-from app.services.rag_agent.tools import inventory as inventory_tool
-from app.services.rag_agent.tools.contracts import ToolOutcome
+from app.services.rag_agent.tools.inventory import InventoryQueryArgs, filter_products
+
+_CATALOG = [
+    {"id": 1, "sku": "BRS-MED-001", "name": "Churrasco", "category": "Meat", "country": "Colombia", "city": "Medellín", "current_stock": 12.0, "minimum_stock": 5.0},
+    {"id": 2, "sku": "BRS-BOG-001", "name": "Arepa", "category": "Other", "country": "Colombia", "city": "Bogotá", "current_stock": 0.0, "minimum_stock": 5.0},
+]
 
 
-@pytest.fixture(autouse=True)
-def _patch_inventory_engine(sql_engine, monkeypatch):
-    monkeypatch.setattr(inventory_tool, "engine", sql_engine)
+def test_filter_by_product_id_matches_exactly_one_product():
+    result = filter_products(_CATALOG, InventoryQueryArgs(product_id=1))
+    assert result["outcome"] == "found"
+    assert result["product"]["sku"] == "BRS-MED-001"
+    assert result["matches"] is None
 
 
-def _seed_product(**overrides) -> MenuItem:
-    from sqlmodel import Session
-
-    defaults = dict(
-        name="Pollo a la brasa",
-        sku="SKU-CHK-001",
-        category="Meat",
-        country="Colombia",
-        city="Medellín",
-        price_cop=28000.0,
-        price_usd=7.5,
-        minimum_stock=5.0,
-    )
-    defaults.update(overrides)
-    item = MenuItem(**defaults)
-    with Session(inventory_tool.engine) as db:
-        db.add(item)
-        db.commit()
-        db.refresh(item)
-        db.expunge(item)
-    return item
+def test_filter_by_product_id_not_in_catalog_is_not_found():
+    result = filter_products(_CATALOG, InventoryQueryArgs(product_id=999))
+    assert result["outcome"] == "not_found"
 
 
-def test_query_by_product_id_found(sql_engine):
-    product = _seed_product()
-
-    result = inventory_tool.query_inventory(inventory_tool.InventoryQueryArgs(product_id=product.id))
-
-    assert result.outcome is ToolOutcome.FOUND
-    assert result.product["sku"] == "SKU-CHK-001"
-    assert "current_stock" in result.product
+def test_filter_by_sku_matches_one_product_and_excludes_the_other():
+    result = filter_products(_CATALOG, InventoryQueryArgs(sku="BRS-MED-001"))
+    assert result["outcome"] == "found"
+    skus = [m["sku"] for m in result["matches"]]
+    assert skus == ["BRS-MED-001"]
+    assert "BRS-BOG-001" not in skus
 
 
-def test_query_by_sku_found(sql_engine):
-    _seed_product(sku="SKU-RIB-002", name="Costillas BBQ")
-
-    result = inventory_tool.query_inventory(inventory_tool.InventoryQueryArgs(sku="SKU-RIB-002"))
-
-    assert result.outcome is ToolOutcome.FOUND
-    assert result.matches[0]["name"] == "Costillas BBQ"
+def test_filter_by_category_excludes_non_matching_products():
+    result = filter_products(_CATALOG, InventoryQueryArgs(category="Meat"))
+    assert result["outcome"] == "found"
+    assert [m["sku"] for m in result["matches"]] == ["BRS-MED-001"]
 
 
-def test_query_nonexistent_product_is_not_found(sql_engine):
-    result = inventory_tool.query_inventory(inventory_tool.InventoryQueryArgs(product_id=999999))
-    assert result.outcome is ToolOutcome.NOT_FOUND
-
-
-def test_query_timeout_does_not_hang(sql_engine, monkeypatch):
-    import time
-
-    def slow_run(args):
-        time.sleep(0.3)
-        return None
-
-    monkeypatch.setattr(inventory_tool, "_run", slow_run)
-
-    result = inventory_tool.query_inventory(inventory_tool.InventoryQueryArgs(product_id=1), timeout=0.05)
-    assert result.outcome is ToolOutcome.TIMEOUT
-
-
-def test_query_service_error_does_not_leak_internal_detail(sql_engine, monkeypatch):
-    def boom(args):
-        raise RuntimeError("connection refused to 10.0.0.9:5432")
-
-    monkeypatch.setattr(inventory_tool, "_run", boom)
-
-    result = inventory_tool.query_inventory(inventory_tool.InventoryQueryArgs(product_id=1))
-    assert result.outcome is ToolOutcome.ERROR
-    assert "10.0.0.9" not in result.error_message
+def test_filter_with_no_matching_criterion_is_not_found():
+    result = filter_products(_CATALOG, InventoryQueryArgs(sku="DOES-NOT-EXIST"))
+    assert result["outcome"] == "not_found"
 
 
 def test_args_require_at_least_one_criterion():
     with pytest.raises(Exception):
-        inventory_tool.InventoryQueryArgs()
-
-
-def test_inventory_tool_never_writes(sql_engine):
-    """Read-only guarantee: no InboundStock/StockExit row, and no new
-    MenuItem row, is ever created by querying."""
-    from sqlmodel import Session, select
-
-    product = _seed_product()
-
-    def _snapshot():
-        with Session(sql_engine) as db:
-            return {item.id: item.model_dump() for item in db.exec(select(MenuItem)).all()}
-
-    before = _snapshot()
-    inventory_tool.query_inventory(inventory_tool.InventoryQueryArgs(product_id=product.id))
-    inventory_tool.query_inventory(inventory_tool.InventoryQueryArgs(product_id=999999))
-    inventory_tool.query_inventory(inventory_tool.InventoryQueryArgs(category="Meat"))
-    after = _snapshot()
-
-    assert before == after
+        InventoryQueryArgs()

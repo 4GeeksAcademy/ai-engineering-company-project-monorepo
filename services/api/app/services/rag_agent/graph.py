@@ -11,8 +11,9 @@
         -> [route="tool"]     -> query_tool
         -> [route="both"]     -> query_tool
 
-    query_tool (calls incident_ticket.query_ticket()/inventory.query_inventory()
-                — exactly once, never raises; always an explicit ToolOutcome)
+    query_tool (calls mcp_client.call_tool() against the remote
+                incidents-inventory-mcp server — exactly once, never
+                raises; always an explicit tool outcome, see mcp_client.py)
         -> [route="tool"]  -> compose_tool_answer -> END
         -> [route="both"]  -> retrieve
 
@@ -46,22 +47,14 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
-from app.services.rag_agent import compose, kb_rag, question_router, tracing
+from app.services.rag_agent import compose, kb_rag, mcp_client, question_router, tracing
 from app.services.rag_agent.checkpointing import get_checkpointer
 from app.services.rag_agent.state import AgentState
-from app.services.rag_agent.tools.contracts import ToolOutcome, json_safe
-from app.services.rag_agent.tools.incident_ticket import TicketQueryArgs, query_ticket
-from app.services.rag_agent.tools.inventory import InventoryQueryArgs, query_inventory
+from app.services.rag_agent.tools.incident_ticket import TicketQueryArgs
+from app.services.rag_agent.tools.inventory import InventoryQueryArgs, filter_products
 
 _lock = threading.Lock()
 _compiled: CompiledStateGraph | None = None
-
-_TOOL_NOT_FOUND_OUTCOME = {
-    ToolOutcome.NOT_FOUND: "tool_not_found",
-    ToolOutcome.TIMEOUT: "tool_timeout",
-    ToolOutcome.ERROR: "tool_error",
-    ToolOutcome.ACCESS_DENIED: "tool_access_denied",
-}
 
 
 def _run_id(config: RunnableConfig) -> str:
@@ -113,29 +106,68 @@ def _route_after_classification(state: AgentState, config: RunnableConfig) -> st
 
 
 def query_tool_node(state: AgentState, config: RunnableConfig) -> dict:
+    """Calls Incidents Manager / Inventory ONLY through mcp_client.py —
+    the remote incidents-inventory-mcp server (docs/designs/
+    mcp-server.md §4). There is no in-process fallback: a transport-level
+    failure (the MCP server unreachable, a connection reset) is caught
+    here and mapped to the same explicit, non-raising tool-outcome
+    vocabulary the MCP server's own backend_client already uses for its
+    own internal timeouts/errors — never propagated as a raw exception,
+    and never allowed to leak connection/credential detail into the
+    answer (see compose.py's fixed failure sentences).
+    """
     run_id = _run_id(config)
     started_at = tracing.now()
     tool_name = state["tool_name"]
     raw_args = state["tool_args"] or {}
 
     if tool_name == "incident_ticket":
-        result = query_ticket(TicketQueryArgs.model_validate(raw_args))
+        validated = TicketQueryArgs.model_validate(raw_args)
+        try:
+            tool_result = mcp_client.call_tool("query_incident", **validated.model_dump(exclude_none=True))
+        except TimeoutError:
+            tool_result = {"outcome": "timeout", "ticket": None, "matches": None, "error_message": "Ticket lookup timed out"}
+        except Exception:
+            tool_result = {
+                "outcome": "error",
+                "ticket": None,
+                "matches": None,
+                "error_message": "The ticket system could not be reached right now",
+            }
     else:
-        result = query_inventory(InventoryQueryArgs.model_validate(raw_args))
-
-    tool_result = {
-        "outcome": result.outcome.value,
-        "ticket": json_safe(result.ticket) if getattr(result, "ticket", None) else None,
-        "product": json_safe(result.product) if getattr(result, "product", None) else None,
-        "matches": json_safe(result.matches) if getattr(result, "matches", None) else None,
-        "error_message": result.error_message,
-    }
+        validated = InventoryQueryArgs.model_validate(raw_args)
+        try:
+            catalog_result = mcp_client.call_tool("list_inventory_products")
+        except TimeoutError:
+            tool_result = {"outcome": "timeout", "product": None, "matches": None, "error_message": "Inventory lookup timed out"}
+        except Exception:
+            tool_result = {
+                "outcome": "error",
+                "product": None,
+                "matches": None,
+                "error_message": "The inventory system could not be reached right now",
+            }
+        else:
+            if catalog_result["outcome"] == "found":
+                # O-8: list_inventory_products returns the full,
+                # unfiltered catalog (the real REST endpoint has no
+                # query params) — the router's own filter criteria are
+                # applied here, agent-side, before compose.py ever sees
+                # a result. External MCP clients never see this filter.
+                tool_result = filter_products(catalog_result["products"], validated)
+            else:
+                tool_result = {
+                    "outcome": catalog_result["outcome"],
+                    "product": None,
+                    "matches": None,
+                    "error_message": catalog_result.get("error_message"),
+                }
 
     output = {
         "tool": tool_name,
         "args": raw_args,
         "outcome": tool_result["outcome"],
-        "found": result.outcome is ToolOutcome.FOUND,
+        "found": tool_result["outcome"] == "found",
     }
     tracing.record_node(run_id, "query_tool", started_at=started_at, output=output)
     return {"tool_result": tool_result}

@@ -1,0 +1,20 @@
+[project]
+name = "incidents-inventory-mcp"
+version = "0.1.0"
+description = "MCP server exposing Incidents Manager and Inventory tools to the LangGraph agent and other MCP clients (see docs/designs/mcp-server.md)."
+requires-python = ">=3.11"
+dependencies = [
+    "fastmcp==4.1.8",
+    "pydantic==2.12.0",
+    "httpx==0.28.1",
+    "mcpauth==0.1.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

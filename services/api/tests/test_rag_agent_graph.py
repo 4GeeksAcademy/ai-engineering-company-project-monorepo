@@ -187,43 +187,41 @@ def test_independent_runs_do_not_share_state(monkeypatch):
     assert trace_b["question"] == "Question B"
 
 
-# ── Tool routing (incident_ticket) ──────────────────────────────────────
-# These use `sql_engine` (tests/conftest.py) — a REAL in-memory SQLite
-# round-trip through app.services.incidents, seeded via the real
-# create_incident(), not a mocked/hardcoded ticket. This is still not the
-# real production Supabase instance (see tests/pipelines/
-# capture_rag_agent_traces.py's module docstring for that distinction and
-# why it's currently blocked) but it is real application code reading
-# and writing real rows, not a synthetic stand-in for the service layer.
+# ── Tool routing (MCP migration — docs/designs/mcp-server.md §4) ────────
+# Incidents Manager/Inventory are now reached ONLY through
+# app.services.rag_agent.mcp_client.call_tool(), against the remote
+# incidents-inventory-mcp server. Its own contract/auth/write-rejection
+# behavior is tested at the source, in
+# mcps/incidents-inventory-mcp/tests/ — these tests mock
+# mcp_client.call_tool() and verify only the graph's own
+# routing/composition integration with whatever that call returns.
 
-from app.models.schemas import IncidentCreate, IncidentOrigin, IncidentStatus  # noqa: E402
+from app.services.rag_agent import mcp_client  # noqa: E402
 
-
-def _seed_ticket(**overrides) -> dict:
-    from app.services.incidents import create_incident
-
-    defaults = dict(
-        title="Fridge compressor failure",
-        description="Walk-in fridge stopped cooling overnight",
-        category="EQUIPMENT",
-        status=IncidentStatus.OPEN,
-        origin=IncidentOrigin.BRANCH,
-        branch="COL-03",
-    )
-    defaults.update(overrides)
-    return create_incident(IncidentCreate(**defaults))
+_REAL_TICKET_ID = "67982737-c496-4cc3-8a79-4106458458ad"
 
 
-def test_tool_only_question_calls_the_ticket_tool_and_not_rag(sql_engine, monkeypatch):
-    ticket = _seed_ticket()
+def test_tool_only_question_calls_the_mcp_tool_and_not_rag(monkeypatch):
     retrieve_calls = []
     monkeypatch.setattr(kb_rag, "retrieve", lambda *a, **k: retrieve_calls.append(1))
 
-    result = graph.run_query(f"¿En qué estado está el ticket {ticket['id']}?")
+    def fake_call_tool(tool_name, **kwargs):
+        assert tool_name == "query_incident"
+        assert kwargs == {"ticket_id": _REAL_TICKET_ID}
+        return {
+            "outcome": "found",
+            "ticket": {"id": _REAL_TICKET_ID, "title": "Fridge compressor failure", "status": "open", "category": "EQUIPMENT", "origin": "branch", "branch": "COL-03"},
+            "matches": None,
+            "error_message": None,
+        }
+
+    monkeypatch.setattr(mcp_client, "call_tool", fake_call_tool)
+
+    result = graph.run_query(f"¿En qué estado está el ticket {_REAL_TICKET_ID}?")
 
     assert result.outcome == "answered"
-    assert ticket["status"] in result.answer
-    assert ticket["id"] in result.answer
+    assert "open" in result.answer
+    assert _REAL_TICKET_ID in result.answer
     assert retrieve_calls == [], "RAG must not run for a tool-only question"
 
     trace = tracing.get_trace(result.run_id)
@@ -231,22 +229,37 @@ def test_tool_only_question_calls_the_ticket_tool_and_not_rag(sql_engine, monkey
     assert nodes == ["validate_question", "classify_route", "query_tool", "compose_tool_answer"]
 
 
-def test_tool_question_for_a_nonexistent_ticket_reports_not_found_honestly(sql_engine):
+def test_tool_question_for_a_nonexistent_ticket_reports_not_found_honestly(monkeypatch):
+    monkeypatch.setattr(
+        mcp_client,
+        "call_tool",
+        lambda tool_name, **kwargs: {"outcome": "not_found", "ticket": None, "matches": None, "error_message": None},
+    )
+
     result = graph.run_query("¿En qué estado está el ticket BRS-999999?")
 
     assert result.outcome == "tool_not_found"
     assert "no encontré" in result.answer.lower()
 
 
-def test_mixed_question_uses_both_the_ticket_tool_and_rag(sql_engine, monkeypatch):
-    ticket = _seed_ticket()
+def test_mixed_question_uses_both_the_mcp_tool_and_rag(monkeypatch):
+    monkeypatch.setattr(
+        mcp_client,
+        "call_tool",
+        lambda tool_name, **kwargs: {
+            "outcome": "found",
+            "ticket": {"id": _REAL_TICKET_ID, "title": "x", "status": "open", "category": "EQUIPMENT", "origin": "branch", "branch": "COL-03"},
+            "matches": None,
+            "error_message": None,
+        },
+    )
     monkeypatch.setattr(kb_rag, "retrieve", lambda question, *, k, min_score: SAMPLE_CONTEXT)
     monkeypatch.setattr(kb_rag, "generate_answer", lambda question, context: "Policy says 15 points.")
 
-    result = graph.run_query(f"El ticket {ticket['id']} ¿cumple la política de resolución?")
+    result = graph.run_query(f"El ticket {_REAL_TICKET_ID} ¿cumple la política de resolución?")
 
     assert result.outcome == "answered"
-    assert ticket["id"] in result.answer
+    assert _REAL_TICKET_ID in result.answer
     assert "Policy says 15 points." in result.answer
 
     trace = tracing.get_trace(result.run_id)
@@ -254,10 +267,15 @@ def test_mixed_question_uses_both_the_ticket_tool_and_rag(sql_engine, monkeypatc
     assert nodes == ["validate_question", "classify_route", "query_tool", "retrieve", "compose_mixed_answer"]
 
 
-def test_mixed_question_degrades_gracefully_when_the_tool_fails(sql_engine, monkeypatch):
+def test_mixed_question_degrades_gracefully_when_the_tool_fails(monkeypatch):
     """The ticket doesn't exist, but RAG still has a real policy answer —
     the final answer must say so honestly for each half, never fabricate
     the missing ticket status from the policy text."""
+    monkeypatch.setattr(
+        mcp_client,
+        "call_tool",
+        lambda tool_name, **kwargs: {"outcome": "not_found", "ticket": None, "matches": None, "error_message": None},
+    )
     monkeypatch.setattr(kb_rag, "retrieve", lambda question, *, k, min_score: SAMPLE_CONTEXT)
     monkeypatch.setattr(kb_rag, "generate_answer", lambda question, context: "Policy says 15 points.")
 
@@ -283,30 +301,23 @@ def test_ambiguous_ticket_question_without_an_id_asks_for_clarification(monkeypa
     assert nodes == ["validate_question", "classify_route"]
 
 
-def test_tool_timeout_produces_an_explicit_outcome_without_hanging(sql_engine, monkeypatch):
-    import time
+def test_tool_timeout_produces_an_explicit_outcome_without_hanging(monkeypatch):
+    def slow_call_tool(tool_name, **kwargs):
+        raise TimeoutError("MCP call exceeded the configured timeout")
 
-    from app.services.rag_agent.tools import contracts as tool_contracts
-
-    def slow_get_incident_by_id(ticket_id):
-        time.sleep(0.3)
-        return None
-
-    monkeypatch.setattr("app.services.rag_agent.tools.incident_ticket.get_incident_by_id", slow_get_incident_by_id)
-    monkeypatch.setenv("AGENT_TOOL_TIMEOUT_SECONDS", "0.05")
+    monkeypatch.setattr(mcp_client, "call_tool", slow_call_tool)
 
     result = graph.run_query("¿En qué estado está el ticket BRS-000001?")
 
     assert result.outcome == "tool_timeout"
     assert "no respondió a tiempo" in result.answer.lower()
-    assert tool_contracts.tool_timeout_seconds() == 0.05
 
 
-def test_tool_service_error_is_reported_without_leaking_internal_detail(sql_engine, monkeypatch):
-    def boom(ticket_id):
+def test_tool_service_error_is_reported_without_leaking_internal_detail(monkeypatch):
+    def boom(tool_name, **kwargs):
         raise RuntimeError("connection refused to 10.0.0.9:5432 user=prod_admin")
 
-    monkeypatch.setattr("app.services.rag_agent.tools.incident_ticket.get_incident_by_id", boom)
+    monkeypatch.setattr(mcp_client, "call_tool", boom)
 
     result = graph.run_query("¿En qué estado está el ticket BRS-000001?")
 
@@ -334,25 +345,90 @@ def test_invalid_tool_arguments_never_reach_the_tool(monkeypatch):
         graph.run_query("this will be routed with empty tool args")
 
 
-def test_ticket_tool_never_writes_to_the_incidents_table(sql_engine):
-    """Read-only guarantee: querying a ticket (found, not found, or via
-    filters) never changes row count or content in the incidents table."""
-    from sqlalchemy import select
+# ── Single active path to Incidents Manager (docs/designs/mcp-server.md
+# §4.3) ──────────────────────────────────────────────────────────────────
+# The required guarantee is scoped to the agent's REAL entry point
+# (app/routers/agent.py's query_agent() -> graph.run_query()), not to the
+# whole services/api codebase (app/routers/incidents.py and
+# app/tasks/incidents.py both legitimately import app.services.incidents
+# directly — they ARE Incidents Manager's own HTTP/Celery callers, not
+# reachable from the agent). This test walks every module reachable from
+# that entry point and fails if any of them import app.services.incidents
+# — the only way, post-migration, for app.services.incidents to be
+# reached is through a real HTTP call this MCP server makes on the
+# agent's behalf, never a Python import inside this process.
 
-    from app.models.incident_storage import incidents_table
-    from app.services.rag_agent.tools.incident_ticket import TicketQueryArgs, query_ticket
 
-    ticket = _seed_ticket()
+def _modules_reachable_from_agent_entrypoint() -> set[str]:
+    import ast
+    import importlib
+    from pathlib import Path
 
-    def _snapshot():
-        with sql_engine.connect() as conn:
-            rows = conn.execute(select(incidents_table)).all()
-            return {row.id: dict(row._mapping) for row in rows}
+    app_root = Path(importlib.import_module("app").__file__).parent
+    entrypoint_modules = {"app.routers.agent", "app.services.rag_agent.graph"}
 
-    before = _snapshot()
-    query_ticket(TicketQueryArgs(ticket_id=ticket["id"]))
-    query_ticket(TicketQueryArgs(ticket_id="BRS-999999"))
-    query_ticket(TicketQueryArgs(status=IncidentStatus.OPEN))
-    after = _snapshot()
+    seen: set[str] = set()
+    to_visit = list(entrypoint_modules)
+    while to_visit:
+        mod_name = to_visit.pop()
+        if mod_name in seen or not mod_name.startswith("app."):
+            continue
+        seen.add(mod_name)
+        mod_path = app_root.parent / (mod_name.replace(".", "/") + ".py")
+        if not mod_path.exists():
+            continue
+        tree = ast.parse(mod_path.read_text())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                to_visit.append(node.module)
+                # `from pkg import submodule` makes pkg.submodule
+                # reachable too, not just the pkg's own __init__.py.
+                for alias in node.names:
+                    to_visit.append(f"{node.module}.{alias.name}")
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    to_visit.append(alias.name)
+    return seen
 
-    assert before == after
+
+def test_agent_entrypoint_never_reaches_incidents_manager_by_import():
+    reachable = _modules_reachable_from_agent_entrypoint()
+    assert "app.services.incidents" not in reachable, (
+        "a module reachable from the agent's real entry point "
+        "(app.routers.agent -> app.services.rag_agent.graph) imports "
+        "app.services.incidents directly — the only path to Incidents "
+        "Manager from the agent must be mcp_client.call_tool() over HTTP"
+    )
+    assert "app.services.rag_agent.mcp_client" in reachable
+
+
+def test_agent_entrypoint_reaches_incidents_manager_only_via_mcp_client(monkeypatch):
+    """Dynamic counterpart to the static import-graph check above: a
+    real tool-routed run calls mcp_client.call_tool() and nothing in
+    app.services.incidents, while a real RAG-only run never touches
+    mcp_client at all — both branches verified from graph.run_query(),
+    the same real entry point."""
+    calls: list[tuple[str, dict]] = []
+
+    def spy_call_tool(tool_name, **kwargs):
+        calls.append((tool_name, kwargs))
+        return {"outcome": "not_found", "ticket": None, "matches": None, "error_message": None}
+
+    monkeypatch.setattr(mcp_client, "call_tool", spy_call_tool)
+    from app.services import incidents as incidents_module
+
+    def fail_if_called(*a, **k):
+        raise AssertionError("app.services.incidents must never be called from the agent")
+
+    monkeypatch.setattr(incidents_module, "get_incident_by_id", fail_if_called)
+    monkeypatch.setattr(incidents_module, "list_incidents", fail_if_called)
+
+    tool_result = graph.run_query("¿En qué estado está el ticket BRS-999999?")
+    assert tool_result.outcome == "tool_not_found"
+    assert calls == [("query_incident", {"ticket_id": "BRS-999999"})]
+
+    monkeypatch.setattr(kb_rag, "retrieve", lambda question, *, k, min_score: SAMPLE_CONTEXT)
+    monkeypatch.setattr(kb_rag, "generate_answer", lambda question, context: "15 points.")
+    rag_result = graph.run_query("¿Cuántos puntos necesito para canjear Brasa Points?")
+    assert rag_result.outcome == "answered"
+    assert calls == [("query_incident", {"ticket_id": "BRS-999999"})], "RAG-only run must never call the MCP tool"

@@ -47,3 +47,8 @@ data/process/sales-profit-forecast/
 # committed (see that package's README section for AGENT_CHECKPOINT_DB_PATH
 # / AGENT_TRACE_DB_PATH)
 data/process/rag-agent/
+
+# incidents-inventory-mcp's per-invocation audit log (observability.py) —
+# regenerated per run, never committed; no secrets in it, but it's
+# runtime state, same as data/process/rag-agent/ above.
+data/process/mcp-incidents-inventory/
