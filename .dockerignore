@@ -8,6 +8,8 @@
 !packages/shared/
 !data/__init__.py
 !data/pipelines/
+!data/process/
+!docs/company-knowledge-base/
 !csv/
 !uis/backoffice/
 !uis/website/trackflow-web/

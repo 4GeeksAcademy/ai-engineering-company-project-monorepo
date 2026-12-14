@@ -64,6 +64,9 @@ COPY packages/shared/ packages/shared/
 # Pipelines de datos (hito 19): services/reporting/ importa data.pipelines.
 COPY data/__init__.py data/__init__.py
 COPY data/pipelines/ data/pipelines/
+# Asistente RAG (hito 24): indexación y los documentos que indexa `python -m data.process.rag`.
+COPY data/process/ data/process/
+COPY docs/company-knowledge-base/ docs/company-knowledge-base/
 # Esquemas de telemetría: la API valida con ellos sus eventos y los del backoffice.
 COPY event-schemas.json event-schemas.json
 # CSV histórico, para poder ejecutar scripts/seed_incidents.py dentro del contenedor.

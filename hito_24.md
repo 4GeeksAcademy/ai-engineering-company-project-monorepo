@@ -1025,11 +1025,39 @@ El código lo admite, pero **no se ha probado con el modelo real**:
    `RAG_MIN_SCORE` un valor entre el peor chunk correcto y el mejor resultado fuera de tema.
 4. Repite la eval sin `--min-score` y comprueba que el Recall@3 sigue ≥ 80%.
 
-### Opcional: el backend dentro de Docker
+### Pasar el backend a Docker
 
-Lee las mismas variables del `.env`. Hay que reconstruir la imagen, por las librerías nuevas:
-`docker compose up -d --build backend`. Para indexar desde dentro:
-`docker compose exec backend python -m data.process.rag`. Esta vía tampoco se ha probado todavía.
+El servicio `backend` ya está en `docker-compose.yml`. Sustituye a la terminal de `uvicorn`; el
+backoffice puede seguir con `npm run dev`. Desde la raíz del repo:
+
+1. **Para la API local** (Ctrl+C en su terminal). Las dos usan el puerto 8000.
+2. **Construye la imagen y arranca:**
+   ```powershell
+   docker compose up -d --build backend
+   ```
+   `--build` reconstruye la imagen: una imagen es una foto de las librerías instaladas, y la anterior no
+   tenía `qdrant-client` ni `openai`. Compose arranca también Redis y Qdrant (`depends_on`).
+3. **Espera a que esté listo:** `docker compose ps` debe mostrar `backend` como `(healthy)`. El primer
+   arranque tarda alrededor de un minuto.
+4. **Indexa desde dentro**, solo si la colección no existe o cambian los documentos:
+   `docker compose exec backend python -m data.process.rag`.
+5. **Prueba** en http://localhost:3001/knowledge, o con
+   `docker compose exec backend python -m data.pipelines.rag "¿Ventana de devolución?"`.
+
+| Cambio | Qué ejecutar |
+|---|---|
+| Código Python | Nada: la carpeta está montada y `--reload` la recarga |
+| `.env` | `docker compose up -d backend` (`restart` no vuelve a leer el `.env`) |
+| Librerías (`uv add`) | `uv export …` (paso 3) y `docker compose up -d --build backend` |
+| Documentos de la base de conocimiento | Volver a indexar |
+
+- **Usuarios:** el contenedor usa el mismo `services/api/db.json`, así que tu usuario sigue valiendo.
+- **Qdrant:** desde el contenedor es `http://qdrant:6333`; el compose ya lo configura.
+- **Logs:** `docker compose logs -f backend`. **Parar:** `docker compose stop`.
+
+**Imagen de producción** (`Dockerfile` de la raíz, para el VPS): no copiaba `data/process/` ni los
+documentos, y la API habría fallado al arrancar. Se añadieron al `Dockerfile` y a `.dockerignore`. En el
+VPS hacen falta además un Qdrant accesible (`QDRANT_URL`), las variables `RAG_*` e indexar una vez.
 
 ---
 
@@ -1049,6 +1077,8 @@ Lee las mismas variables del `.env`. Hay que reconstruir la imagen, por las libr
 | API real + Qdrant real (sesión simulada, sin modelo de generación) | Recupera `carrier-coverage #1` (0,667) y responde 503 «no está configurado», sin enseñar el chunk |
 | Librería `openai` 3.x contra un servidor compatible falso | Envía el ID del modelo de chat, la clave en `Authorization`, el contexto con el chunk de SEUR; `embed()` vía API devuelve el vector |
 | Cadena completa con copias temporales: registro → login → `POST /knowledge/query` con `gpt-6-luna` | 201, 200 y 200 con la respuesta correcta |
+| Backend en Docker (contenedor temporal) | Indexa 14 chunks; registro, login y pregunta correctos; CORS permite `localhost:3001` |
+| Imagen de producción | Arranca, encuentra los 14 chunks y `/knowledge/query` exige sesión (401) |
 
 ### Respuestas reales revisadas a mano (`gpt-6-luna`, 14/12/2026)
 
@@ -1060,7 +1090,7 @@ Lee las mismas variables del `.env`. Hay que reconstruir la imagen, por las libr
 | Un cliente con 80 m³ pide un descuento, ¿se lo puedo dar? | No directamente; se negocia a través de Miguel Torres | Sí |
 | ¿Tenéis almacén en Ciudad de México? | «No tengo esa información en la base de conocimiento de TrackFlow.» | Sí |
 
-**No comprobado:** los embeddings de 4Geeks y el backend dentro de Docker con la imagen reconstruida.
+**No comprobado:** los embeddings de 4Geeks y el despliegue real en el VPS.
 
 ---
 
@@ -1111,7 +1141,7 @@ dice en qué carpeta estás.
 ## 22. Lo que queda pendiente
 
 - **Decidir si se usan los embeddings de 4Geeks** (opcional, §19): exige reindexar y recalibrar.
-- **Probar el backend en Docker** con la imagen reconstruida.
+- **Desplegar en el VPS:** añadir Qdrant y las variables `RAG_*`, e indexar.
 - **Eval de la generación:** hoy se mide la búsqueda (Recall@3). Faltaría comprobar Faithfulness de
   forma automática: que cada cifra de la respuesta aparezca en los chunks.
 - **Primera consulta lenta (~3,7 s):** carga el modelo de embeddings local en la primera petición.
@@ -1147,6 +1177,7 @@ dice en qué carpeta estás.
 | `uis/backoffice/app/ui/backoffice-header.tsx` | Enlace «Asistente comercial» |
 | `uis/backoffice/__tests__/knowledge*.test.ts` | Nuevos: 12 tests de Jest |
 | `docs/rag/rag-design.md` | Nuevo: documento de diseño |
+| `Dockerfile`, `.dockerignore` | La imagen de producción incluye `data/process/` y la base de conocimiento |
 | `README.md` | Sección del asistente RAG |
 | `hito_24.md` | Este documento |
 
