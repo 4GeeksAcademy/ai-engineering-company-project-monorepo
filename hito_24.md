@@ -159,8 +159,8 @@ para que sepa algo nuevo, se cambia un documento y se vuelve a indexar.
 | **Qdrant** | Base de datos vectorial | Guardar los vectores de los chunks y buscar los más parecidos |
 | **uv** | Gestor de paquetes y entornos de Python del proyecto (sustituye a `pip` y `venv`) | `uv add` para instalar librerías y `uv run` para ejecutar con ellas |
 | **qdrant-client** | La librería de Python para hablar con Qdrant | Crear la colección, insertar puntos y buscar |
-| **fastembed** | Librería que ejecuta modelos de embeddings en tu máquina, sin API | Embeddings locales mientras no estén los de 4Geeks |
-| **openai** | La librería oficial del formato de API de OpenAI, que usan muchos proveedores «compatibles» | Llamar a los modelos de 4Geeks (embeddings y chat) |
+| **fastembed** | Librería que ejecuta modelos de embeddings en tu máquina, sin API | Los embeddings del asistente |
+| **openai** | La librería oficial del formato de API de OpenAI, que usan muchos proveedores «compatibles» | Llamar al modelo de chat de 4Geeks (y, si se quiere, a sus embeddings) |
 | **FastAPI** | El framework de la API del proyecto | El endpoint `POST /knowledge/query` |
 | **Next.js** | El framework del backoffice (React) | La pantalla «Asistente comercial» |
 | **pytest / Jest** | Frameworks de tests de Python / JavaScript | Probar cada pieza sin servicios reales |
@@ -409,7 +409,7 @@ Un RAG usa **dos modelos con trabajos distintos**:
 | Entrada | Un texto | Una conversación (mensajes) |
 | Salida | Un vector de números | Texto |
 | Se usa en | `embed()`: indexar y buscar | `generate_answer()` |
-| Ejemplo | `paraphrase-multilingual-MiniLM-L12-v2` | El modelo de chat de 4Geeks |
+| Ejemplo | `paraphrase-multilingual-MiniLM-L12-v2` | `madrid-spain/openrouter/openai/gpt-6-luna` |
 
 Un modelo de chat no produce vectores útiles para buscar, y uno de embeddings no sabe redactar.
 `get_settings()` lanza `RagConfigError` si alguien pone el mismo ID en las dos variables.
@@ -915,7 +915,7 @@ uv run python scripts/evaluate_rag_retrieval.py
 `data/eval/rag_retrieval_eval.json`.
 
 **Importante:** estas cifras son con el modelo local (fastembed). Cada modelo de embeddings tiene su
-propia escala de similitudes; al pasar a 4Geeks hay que repetir la calibración (paso 15).
+propia escala de similitudes; si se pasa a los embeddings de 4Geeks, hay que repetir la calibración (paso 15).
 
 Commit: `17b61e7 feat(eval): Recall@3 del retrieval y calibración de min_score`.
 
@@ -923,34 +923,113 @@ Commit: `17b61e7 feat(eval): Recall@3 del retrieval y calibración de min_score`
 
 ## 19. Paso 15 — Conectar los modelos de 4Geeks
 
-Es lo único que falta para tener respuestas reales: los datos de la API de modelos de 4Geeks no
-estaban disponibles al implementar el hito. El código ya está preparado.
+Hasta aquí el asistente busca, pero no redacta: falta decirle qué modelo de chat usar. Es solo
+configuración, no hay que tocar código.
 
-1. **Consigue en la plataforma del curso:** la URL base de la API, tu clave, el ID del modelo de
-   embeddings y el ID del modelo de generación (chat). Deben ser **dos IDs distintos**.
-2. **Rellena tu `.env`** (nunca `.env.example` con la clave):
+### Las tres piezas, que es fácil confundir
+
+| Pieza | Variable | Qué es | Cómo se reconoce |
+|---|---|---|---|
+| URL base | `RAG_LLM_BASE_URL` | La dirección del servidor | Empieza por `https://` |
+| Clave | `RAG_LLM_API_KEY` | Demuestra quién eres | Empieza por `sk-`. **Solo en `.env`** |
+| ID de modelo | `RAG_GENERATION_MODEL` | Qué modelo de ese servidor usar | `madrid-spain/openrouter/…` |
+
+### Paso a paso
+
+1. **Pon la URL y la clave en `.env`** (la clave se consigue en la plataforma del curso):
    ```sh
-   RAG_EMBEDDINGS_PROVIDER=openai
-   RAG_EMBEDDING_MODEL=<id del modelo de embeddings>
-   RAG_GENERATION_MODEL=<id del modelo de chat>
-   RAG_LLM_BASE_URL=<url base, normalmente acaba en /v1>
+   RAG_LLM_BASE_URL=https://llm.4geeks.ai
    RAG_LLM_API_KEY=<tu clave>
    ```
-3. **Vuelve a indexar** (los vectores de fastembed no son compatibles con los del modelo nuevo):
-   `uv run python -m data.process.rag`
-4. **Recalibra el umbral:** `uv run python scripts/evaluate_rag_retrieval.py --min-score 0`. Mira el
-   peor chunk correcto y el mejor fuera de tema, elige un valor entre los dos y ponlo en
-   `RAG_MIN_SCORE`. Comprueba que el Recall@3 sigue ≥ 80% con
-   `uv run python scripts/evaluate_rag_retrieval.py`.
-5. **Prueba una respuesta completa:**
-   `uv run python -m data.pipelines.rag "¿Podemos garantizar los plazos en Black Friday?"`.
-   Revisa que no promete el SLA, que cita la fuente y que las cifras coinciden con el documento.
-6. **En Docker:** el backend lee las mismas variables del `.env` (`docker compose up -d --build backend`)
-   y hay que indexar desde dentro una vez:
-   `docker compose exec backend python -m data.process.rag`.
+2. **Pregunta al servidor qué modelos ofrece tu cuenta.** Desde la raíz del repo; usa la clave del
+   `.env` sin mostrarla:
+   ```powershell
+   uv run python -c "from dotenv import load_dotenv; load_dotenv('.env'); from data.process.rag import get_openai_client; print(*[m.id for m in get_openai_client().models.list()], sep='\n')"
+   ```
+   Si sale una lista, la URL y la clave funcionan. `Connection error` = URL mal escrita; `401` = clave
+   no válida; `404` = la ruta de la URL no es correcta.
+3. **Elige un modelo de chat.** Los que llevan `embed` en el nombre no sirven: devuelven números.
+   Resultado de probarlos el 14/12/2026:
 
-Si no quieres usar los embeddings de 4Geeks, puedes dejar `RAG_EMBEDDINGS_PROVIDER=fastembed` y
-configurar solo el modelo de generación: el sistema funciona igual.
+   | Modelo | Resultado |
+   |---|---|
+   | `madrid-spain/openrouter/openai/gpt-6-luna` | Responde bien y directo. **El elegido** |
+   | `madrid-spain/openrouter/deepseek/deepseek-v4-flash` | Responde bien (alternativa) |
+   | `madrid-spain/openrouter/xiaomi/mimo-v2.5` | 404: ya no está disponible |
+   | `madrid-spain/z-ai/glm-5.3-flash` | 400: sale en la lista, pero el servidor lo rechaza |
+   | `madrid-spain/openrouter/perplexity/pplx-embed-v1-0.6b` | Es de embeddings: no sirve para redactar |
+
+   ```sh
+   RAG_GENERATION_MODEL=madrid-spain/openrouter/openai/gpt-6-luna
+   ```
+4. **Haz una pregunta completa:**
+   ```powershell
+   uv run python -m data.pipelines.rag "¿Podemos garantizar los plazos en Black Friday?"
+   ```
+   No debe prometer el plazo, las cifras deben coincidir con el documento y termina con «Fuente: …».
+
+### La configuración final
+
+Los embeddings se quedan en local y solo la redacción usa la API. Así no hay que reindexar ni
+recalibrar nada:
+
+```sh
+RAG_EMBEDDINGS_PROVIDER=fastembed
+RAG_EMBEDDING_MODEL=
+RAG_GENERATION_MODEL=madrid-spain/openrouter/openai/gpt-6-luna
+RAG_LLM_BASE_URL=https://llm.4geeks.ai
+RAG_LLM_API_KEY=<tu clave>
+RAG_MIN_SCORE=
+```
+
+### Arrancar la aplicación completa
+
+Con Docker Desktop abierto y desde la raíz del repo:
+
+1. **Qdrant**, y la indexación si aún no está hecha:
+   ```powershell
+   docker compose up -d qdrant
+   uv run python -m data.process.rag
+   ```
+2. **Terminal 1, la API:** `uv run uvicorn services.api.main:app --reload`. Espera a ver `Application
+   startup complete`. El aviso `task_queue_warm_up_failed` es Redis (hito 22): el asistente no lo
+   necesita. Si cambias el `.env`, para la API (Ctrl+C) y vuelve a arrancarla.
+3. **Terminal 2, el backoffice:**
+   ```powershell
+   cd uis/backoffice
+   npm ci          # solo la primera vez
+   npm run dev
+   ```
+4. **Crea un usuario** en http://localhost:3001/register. Los usuarios se guardan en
+   `services/api/db.json`, que Git ignora: en una carpeta de trabajo nueva está vacío.
+5. Inicia sesión y entra en **Asistente comercial** (http://localhost:3001/knowledge).
+
+La API también necesita `DATABASE_URL` (Supabase, para el inventario): si no puede conectar, no
+arranca. Para probar el asistente sin Supabase, comenta esa línea con `#` y usa una base local en un
+archivo: `DATABASE_URL=sqlite:///C:/Users/<tu-usuario>/trackflow-local.db`.
+
+### Qué se le puede preguntar
+
+Condiciones estándar de entregas, devoluciones, transportistas y almacenamiento. Conviene hacer una
+pregunta completa cada vez. No consulta datos en vivo (pedidos, stock), no conoce el contrato de un
+cliente concreto y no recuerda la pregunta anterior: «¿y en Los Ángeles?» no funciona.
+
+### Opcional: usar también los embeddings de 4Geeks
+
+El código lo admite, pero **no se ha probado con el modelo real**:
+
+1. En `.env`: `RAG_EMBEDDINGS_PROVIDER=openai` y
+   `RAG_EMBEDDING_MODEL=madrid-spain/openrouter/perplexity/pplx-embed-v1-0.6b`.
+2. **Reindexa** (`uv run python -m data.process.rag`): los vectores de cada modelo no son compatibles.
+3. **Recalibra:** `uv run python scripts/evaluate_rag_retrieval.py --min-score 0`. Pon en
+   `RAG_MIN_SCORE` un valor entre el peor chunk correcto y el mejor resultado fuera de tema.
+4. Repite la eval sin `--min-score` y comprueba que el Recall@3 sigue ≥ 80%.
+
+### Opcional: el backend dentro de Docker
+
+Lee las mismas variables del `.env`. Hay que reconstruir la imagen, por las librerías nuevas:
+`docker compose up -d --build backend`. Para indexar desde dentro:
+`docker compose exec backend python -m data.process.rag`. Esta vía tampoco se ha probado todavía.
 
 ---
 
@@ -969,9 +1048,19 @@ configurar solo el modelo de generación: el sistema funciona igual.
 | `next build` | Compila, con la ruta `/knowledge` |
 | API real + Qdrant real (sesión simulada, sin modelo de generación) | Recupera `carrier-coverage #1` (0,667) y responde 503 «no está configurado», sin enseñar el chunk |
 | Librería `openai` 3.x contra un servidor compatible falso | Envía el ID del modelo de chat, la clave en `Authorization`, el contexto con el chunk de SEUR; `embed()` vía API devuelve el vector |
+| Cadena completa con copias temporales: registro → login → `POST /knowledge/query` con `gpt-6-luna` | 201, 200 y 200 con la respuesta correcta |
 
-**No comprobado:** una respuesta real del modelo de 4Geeks (no había credenciales). La lógica está
-cubierta por los tests con dobles y la comunicación con la API, por el servidor compatible falso.
+### Respuestas reales revisadas a mano (`gpt-6-luna`, 14/12/2026)
+
+| Pregunta | Qué respondió | ¿Cumple? |
+|---|---|---|
+| ¿Cuál es la ventana de devolución estándar? | 30 días desde la entrega, salvo otra ventana en el contrato | Sí |
+| ¿Podemos garantizar los plazos en Black Friday? | No; hasta un 40% adicional, y hay que avisar al cliente | Sí |
+| ¿Las devoluciones internacionales son automáticas? | No; gestión manual del equipo de Sofía Ramos | Sí |
+| Un cliente con 80 m³ pide un descuento, ¿se lo puedo dar? | No directamente; se negocia a través de Miguel Torres | Sí |
+| ¿Tenéis almacén en Ciudad de México? | «No tengo esa información en la base de conocimiento de TrackFlow.» | Sí |
+
+**No comprobado:** los embeddings de 4Geeks y el backend dentro de Docker con la imagen reconstruida.
 
 ---
 
@@ -1002,12 +1091,27 @@ existen en este proyecto; los tests de la pantalla usan `textContent` y propieda
 **`tsc` da errores de `LayoutProps`** en otros archivos del backoffice. Ya existían: son tipos que
 Next.js genera al arrancar (`next dev` o `next build`). No afectan a esta pantalla.
 
+**Un ID de modelo en el lugar de la URL.** `RAG_LLM_BASE_URL` tenía `madrid-spain/openrouter/…` y daba
+`Connection error`. Una URL base empieza por `https://`.
+
+**`… is an embedding model and cannot be used with the chat/completions endpoint` (400).**
+`RAG_GENERATION_MODEL` tenía el modelo de embeddings. La comprobación de `get_settings()` no lo detecta,
+porque solo compara los dos IDs entre sí y `RAG_EMBEDDING_MODEL` estaba vacío. Solución: un modelo de chat.
+
+**La API no arrancaba: `tenant/user postgres.<ref> not found`.** No era del RAG: el proyecto de Supabase
+no estaba activo, y la API prepara las tablas de inventario al arrancar. Se reactivó desde el panel de
+Supabase. Para leer un error tan largo, empieza por la última línea y luego busca la causa original.
+
+**`Set-Location: No se encuentra la ruta … uis\backoffice\uis\backoffice`.** La terminal ya estaba en
+`uis/backoffice` y `cd` usa rutas relativas. Bastaba con `npm run dev`. El texto antes del cursor
+dice en qué carpeta estás.
+
 ---
 
 ## 22. Lo que queda pendiente
 
-- **Conectar los modelos de 4Geeks** (paso 15), reindexar, recalibrar `RAG_MIN_SCORE` y validar a mano
-  algunas respuestas (sobre todo las tres restricciones de negocio).
+- **Decidir si se usan los embeddings de 4Geeks** (opcional, §19): exige reindexar y recalibrar.
+- **Probar el backend en Docker** con la imagen reconstruida.
 - **Eval de la generación:** hoy se mide la búsqueda (Recall@3). Faltaría comprobar Faithfulness de
   forma automática: que cada cifra de la respuesta aparezca en los chunks.
 - **Primera consulta lenta (~3,7 s):** carga el modelo de embeddings local en la primera petición.
@@ -1066,7 +1170,7 @@ Next.js genera al arrancar (`next dev` o `next build`). No afectan a esta pantal
 - [x] El prompt usa la voz y la audiencia del briefing y solo el contexto → §13
 - [x] Sin resultados sobre el umbral, la respuesta dice que no hay información → §13 (regla 3), §17
 - [x] `data/eval/test-queries.json` con ≥ 8 preguntas que cubren los 4 documentos → §18 (13)
-- [x] Recall@3 ≥ 80% → §18 (100%, con fastembed; recalibrar con 4Geeks)
+- [x] Recall@3 ≥ 80% → §18 (100%, con fastembed, que es la configuración final)
 - [x] Valores del briefing: colección, campos, documentos, restricciones → §1, §9, §13
 - [x] `docs/rag/rag-design.md` con proceso, chunking y embeddings → [rag-design.md](docs/rag/rag-design.md)
 
@@ -1077,7 +1181,7 @@ Next.js genera al arrancar (`next dev` o `next build`). No afectan a esta pantal
 - [x] Umbral definido y justificado (0,45) → §18
 - [x] Las tres restricciones de negocio en el prompt → §13
 - [x] Respuesta trazable a la fuente («Fuente: …») → §13
-- [ ] Modelos de 4Geeks configurados → pendiente de credenciales (§19)
+- [x] Modelo de generación de 4Geeks configurado y respuestas reales revisadas → §19, §20
 
 ---
 

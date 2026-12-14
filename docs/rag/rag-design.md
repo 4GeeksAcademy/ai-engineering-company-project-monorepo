@@ -160,15 +160,16 @@ corpus grande convendría un upsert incremental por documento.
 | Uso | Variable | Valor |
 |---|---|---|
 | Embeddings | `RAG_EMBEDDINGS_PROVIDER` + `RAG_EMBEDDING_MODEL` | En local: `fastembed` con `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`. Con 4Geeks: `openai` + el ID del modelo de embeddings de 4Geeks |
-| Generación | `RAG_GENERATION_MODEL` | El ID del modelo de chat de 4Geeks |
+| Generación | `RAG_GENERATION_MODEL` | `madrid-spain/openrouter/openai/gpt-6-luna` |
 | API de 4Geeks | `RAG_LLM_BASE_URL`, `RAG_LLM_API_KEY` | URL base y clave (compatible con OpenAI). La clave solo en `.env` |
 
 `get_settings()` lanza un error si `RAG_EMBEDDING_MODEL` y `RAG_GENERATION_MODEL` son el mismo ID.
 
-**Estado actual:** los modelos de 4Geeks se configuran en `.env`; mientras no estén, los
-embeddings usan el modelo multilingüe local de fastembed (ya era dependencia del proyecto, sin
-clave, ~220 MB descargados una vez) y la generación responde 503 «sin configurar». Las cifras de
-esta sección son con fastembed. **Al pasar a 4Geeks hay que reindexar y recalibrar** (§4.4).
+**Estado actual:** los embeddings usan el modelo multilingüe local de fastembed (sin clave, ~220 MB
+descargados una vez) y la generación usa `madrid-spain/openrouter/openai/gpt-6-luna` en
+`https://llm.4geeks.ai`. Sin modelo de generación, el endpoint responde 503 «sin configurar». Las
+cifras de esta sección son con fastembed: **si se pasa a los embeddings de 4Geeks, hay que reindexar y
+recalibrar** (§4.4).
 
 ### Consistencia entre indexar y consultar
 
