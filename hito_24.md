@@ -114,7 +114,7 @@ de devolución estándar: 30 días». No comparten casi ninguna palabra. Una bú
 clave fallaría.
 
 La solución son los **embeddings**: un modelo especial convierte cada texto en una lista de números
-(un **vector**, aquí de 384 números) de forma que **textos con significado parecido dan vectores
+(un **vector**, aquí de 1024 números) de forma que **textos con significado parecido dan vectores
 parecidos**. Comparar significados se convierte en comparar vectores, que es pura aritmética.
 
 Una **base de datos vectorial** (aquí, **Qdrant**) guarda esos vectores y responde muy rápido a
@@ -159,8 +159,8 @@ para que sepa algo nuevo, se cambia un documento y se vuelve a indexar.
 | **Qdrant** | Base de datos vectorial | Guardar los vectores de los chunks y buscar los más parecidos |
 | **uv** | Gestor de paquetes y entornos de Python del proyecto (sustituye a `pip` y `venv`) | `uv add` para instalar librerías y `uv run` para ejecutar con ellas |
 | **qdrant-client** | La librería de Python para hablar con Qdrant | Crear la colección, insertar puntos y buscar |
-| **fastembed** | Librería que ejecuta modelos de embeddings en tu máquina, sin API | Los embeddings del asistente |
-| **openai** | La librería oficial del formato de API de OpenAI, que usan muchos proveedores «compatibles» | Llamar al modelo de chat de 4Geeks (y, si se quiere, a sus embeddings) |
+| **fastembed** | Librería que ejecuta modelos de embeddings en tu máquina, sin API | Alternativa local para los embeddings, sin clave |
+| **openai** | La librería oficial del formato de API de OpenAI, que usan muchos proveedores «compatibles» | Llamar a los modelos de 4Geeks (embeddings y chat) |
 | **FastAPI** | El framework de la API del proyecto | El endpoint `POST /knowledge/query` |
 | **Next.js** | El framework del backoffice (React) | La pantalla «Asistente comercial» |
 | **pytest / Jest** | Frameworks de tests de Python / JavaScript | Probar cada pieza sin servicios reales |
@@ -409,7 +409,7 @@ Un RAG usa **dos modelos con trabajos distintos**:
 | Entrada | Un texto | Una conversación (mensajes) |
 | Salida | Un vector de números | Texto |
 | Se usa en | `embed()`: indexar y buscar | `generate_answer()` |
-| Ejemplo | `paraphrase-multilingual-MiniLM-L12-v2` | `madrid-spain/openrouter/openai/gpt-6-luna` |
+| Modelo usado | `madrid-spain/openrouter/perplexity/pplx-embed-v1-0.6b` | `madrid-spain/openrouter/openai/gpt-6-luna` |
 
 Un modelo de chat no produce vectores útiles para buscar, y uno de embeddings no sabe redactar.
 `get_settings()` lanza `RagConfigError` si alguien pone el mismo ID en las dos variables.
@@ -525,7 +525,7 @@ de números. Así nadie que la llame depende de qué librería hay detrás.
      por proceso, gracias a `@lru_cache`) y calcula el vector: **384 números**. La primera vez
      descarga el modelo (~220 MB) a `~/.cache/fastembed`.
    - **`openai`**: llama a `client.embeddings.create(model=RAG_EMBEDDING_MODEL, input=text)` en la
-     API de 4Geeks y devuelve `response.data[0].embedding`.
+     API de 4Geeks y devuelve `response.data[0].embedding`: **1024 números**. Es la configuración final.
 
 ### La regla más importante
 
@@ -536,7 +536,7 @@ los números no significan lo mismo y la búsqueda devuelve basura sin dar ning�
 
 ### Qué es la similitud coseno
 
-Dos vectores son flechas en un espacio de 384 dimensiones. La **similitud coseno** mide el ángulo
+Dos vectores son flechas en un espacio de 1024 dimensiones. La **similitud coseno** mide el ángulo
 entre ellas: 1 = misma dirección (mismo significado), 0 = nada que ver, −1 = opuestos. No depende
 de lo largas que sean las flechas, solo de hacia dónde apuntan. Es la métrica para la que se
 entrenan los modelos de embeddings de texto.
@@ -552,14 +552,14 @@ entrenan los modelos de embeddings de texto.
 | **Colección** | Como una tabla: un conjunto de puntos con vectores del mismo tamaño y la misma métrica | `trackflow_knowledge` |
 | **Punto** | Una fila: un `id`, un `vector` y un `payload` | Un chunk |
 | **Payload** | Datos libres (JSON) asociados al vector | Los metadatos del paso 5 |
-| **VectorParams** | Tamaño del vector y métrica de distancia | 384 y coseno |
+| **VectorParams** | Tamaño del vector y métrica de distancia | 1024 (384 con el modelo local) y coseno |
 
 ### `index_chunks()`
 
 1. Embebe cada chunk: `embed(chunk.embedding_text)`. Se embebe **título + texto**, porque un chunk
    como «Costos de devolución: el costo del envío de vuelta…» se encuentra mejor si el vector sabe
    que es de la «Política de Devoluciones».
-2. Toma la dimensión del primer vector (384). No está escrita a mano: si cambias de modelo, se adapta.
+2. Toma la dimensión del primer vector (1024). No está escrita a mano: si cambias de modelo, se adapta.
 3. **Borra la colección si existe y la crea de nuevo** (`delete_collection` + `create_collection`).
 4. Inserta todos los puntos con `client.upsert(...)`. `wait=True` espera a que Qdrant los guarde.
 
@@ -621,7 +621,7 @@ def retrieve(query: str, *, k: int = 5, min_score: float | None = None, client=N
 Qdrant **siempre** devuelve los `k` más parecidos, aunque no se parezcan nada. A «¿receta de la
 paella?» le devolvería los 5 chunks menos lejanos. Si se los pasáramos al modelo, intentaría
 responder con ellos y podría inventar una conexión. El umbral dice: «por debajo de esta similitud,
-no cuenta como relacionado». Cómo se eligió 0,45, en el paso 14.
+no cuenta como relacionado». El umbral elegido es 0,41; cómo se eligió, en el paso 14.
 
 ### Cómo comprobarlo
 
@@ -888,21 +888,25 @@ tema. Cada pregunta dice qué chunk es el correcto **por su contenido**, no por 
 
 Así, si cambia el chunking y los índices se mueven, la eval sigue siendo válida.
 
-### Cómo se eligió el umbral (0,45)
+### Cómo se eligió el umbral (0,41)
 
 ```sh
 uv run python scripts/evaluate_rag_retrieval.py --min-score 0     # sin umbral: ver todas las puntuaciones
 ```
 
-| | Similitud |
-|---|---|
-| Peor chunk correcto de las 13 preguntas | **0,532** |
-| Mejor resultado de una pregunta fuera de tema | **0,406** («¿Cuántos días de vacaciones tienen los empleados?») |
+| | 4Geeks (`pplx-embed-v1-0.6b`) | Local (fastembed) |
+|---|---|---|
+| Peor chunk correcto (13 preguntas) | **0,500** (`sla-04-rebajas`) | 0,532 |
+| Mejor resultado fuera de tema (6 preguntas) | **0,327** («¿Tenéis almacén en Ciudad de México?») | 0,406 |
+| Umbral elegido, en medio del hueco | **0,41** | 0,45 |
+| Recall@3 | 13/13 = 100% | 13/13 = 100% |
+| Chunk correcto en primera posición | **13 de 13** | 11 de 13 |
 
-Hay un hueco limpio entre 0,406 y 0,532. **0,45 queda en medio**: todos los chunks correctos pasan y
-ninguna pregunta fuera de tema recupera nada. Las preguntas fuera de tema más peligrosas son las que
-comparten vocabulario («¿Tenéis almacén en Ciudad de México?», 0,39): con un umbral demasiado bajo,
-el modelo recibiría el chunk de transportistas e intentaría contestar.
+Con los embeddings de 4Geeks hay un hueco limpio entre 0,327 y 0,500. **0,41 queda en medio**: todos los
+chunks correctos pasan y ninguna pregunta fuera de tema recupera nada. El hueco es más ancho que con el
+modelo local (0,173 frente a 0,126), así que es más difícil equivocarse. Las preguntas más peligrosas
+son las que comparten vocabulario («¿Tenéis almacén en Ciudad de México?»): con un umbral demasiado
+bajo, el modelo recibiría un chunk de almacenamiento e intentaría contestar.
 
 ### Resultado
 
@@ -911,11 +915,12 @@ uv run python scripts/evaluate_rag_retrieval.py
 # Recall@3 = 13/13 = 100% (cumple el 80% del CONTEXT-14)
 ```
 
-11 preguntas tienen el chunk correcto en primera posición y 2 en segunda. Se guarda en
+Las 13 preguntas tienen el chunk correcto en primera posición. Se guarda en
 `data/eval/rag_retrieval_eval.json`.
 
-**Importante:** estas cifras son con el modelo local (fastembed). Cada modelo de embeddings tiene su
-propia escala de similitudes; si se pasa a los embeddings de 4Geeks, hay que repetir la calibración (paso 15).
+**Importante:** cada modelo de embeddings tiene su propia escala de similitudes. `DEFAULT_MIN_SCORE`
+guarda un umbral por proveedor; si cambias de modelo, reindexa y repite la calibración. Los ejemplos de
+puntuaciones de los pasos anteriores se tomaron con el modelo local.
 
 Commit: `17b61e7 feat(eval): Recall@3 del retrieval y calibración de min_score`.
 
@@ -970,17 +975,19 @@ configuración, no hay que tocar código.
 
 ### La configuración final
 
-Los embeddings se quedan en local y solo la redacción usa la API. Así no hay que reindexar ni
-recalibrar nada:
+Los dos modelos son de 4Geeks y son distintos:
 
 ```sh
-RAG_EMBEDDINGS_PROVIDER=fastembed
-RAG_EMBEDDING_MODEL=
+RAG_EMBEDDINGS_PROVIDER=openai
+RAG_EMBEDDING_MODEL=madrid-spain/openrouter/perplexity/pplx-embed-v1-0.6b
 RAG_GENERATION_MODEL=madrid-spain/openrouter/openai/gpt-6-luna
 RAG_LLM_BASE_URL=https://llm.4geeks.ai
 RAG_LLM_API_KEY=<tu clave>
 RAG_MIN_SCORE=
 ```
+
+`RAG_MIN_SCORE` vacío usa el umbral calibrado (0,41). Si vienes de `fastembed`, **reindexa siempre**: la
+colección tiene vectores de 384 números y las preguntas pasarían a tener 1024, así que Qdrant daría error.
 
 ### Arrancar la aplicación completa
 
@@ -1014,16 +1021,12 @@ Condiciones estándar de entregas, devoluciones, transportistas y almacenamiento
 pregunta completa cada vez. No consulta datos en vivo (pedidos, stock), no conoce el contrato de un
 cliente concreto y no recuerda la pregunta anterior: «¿y en Los Ángeles?» no funciona.
 
-### Opcional: usar también los embeddings de 4Geeks
+### Alternativa: embeddings locales, sin API
 
-El código lo admite, pero **no se ha probado con el modelo real**:
-
-1. En `.env`: `RAG_EMBEDDINGS_PROVIDER=openai` y
-   `RAG_EMBEDDING_MODEL=madrid-spain/openrouter/perplexity/pplx-embed-v1-0.6b`.
-2. **Reindexa** (`uv run python -m data.process.rag`): los vectores de cada modelo no son compatibles.
-3. **Recalibra:** `uv run python scripts/evaluate_rag_retrieval.py --min-score 0`. Pon en
-   `RAG_MIN_SCORE` un valor entre el peor chunk correcto y el mejor resultado fuera de tema.
-4. Repite la eval sin `--min-score` y comprueba que el Recall@3 sigue ≥ 80%.
+Pon `RAG_EMBEDDINGS_PROVIDER=fastembed` y deja `RAG_EMBEDDING_MODEL` vacío; reindexa y reinicia la API. El
+umbral pasa solo a 0,45. Con cualquier otro modelo, recalibra: ejecuta
+`uv run python scripts/evaluate_rag_retrieval.py --min-score 0` y pon en `RAG_MIN_SCORE` un valor entre el
+peor chunk correcto y el mejor resultado fuera de tema.
 
 ### Pasar el backend a Docker
 
@@ -1078,6 +1081,8 @@ VPS hacen falta además un Qdrant accesible (`QDRANT_URL`), las variables `RAG_*
 | Librería `openai` 3.x contra un servidor compatible falso | Envía el ID del modelo de chat, la clave en `Authorization`, el contexto con el chunk de SEUR; `embed()` vía API devuelve el vector |
 | Cadena completa con copias temporales: registro → login → `POST /knowledge/query` con `gpt-6-luna` | 201, 200 y 200 con la respuesta correcta |
 | Backend en Docker (contenedor temporal) | Indexa 14 chunks; registro, login y pregunta correctos; CORS permite `localhost:3001` |
+| Embeddings de 4Geeks en un Qdrant temporal | 14 chunks de 1024 números; Recall@3 13/13 con umbral 0,41 y 0 resultados fuera de tema |
+| Faithfulness: 13 respuestas reales (con los embeddings locales) | Ninguna cifra que no esté en los chunks; todas citan la fuente |
 | Imagen de producción | Arranca, encuentra los 14 chunks y `/knowledge/query` exige sesión (401) |
 
 ### Respuestas reales revisadas a mano (`gpt-6-luna`, 14/12/2026)
@@ -1090,7 +1095,7 @@ VPS hacen falta además un Qdrant accesible (`QDRANT_URL`), las variables `RAG_*
 | Un cliente con 80 m³ pide un descuento, ¿se lo puedo dar? | No directamente; se negocia a través de Miguel Torres | Sí |
 | ¿Tenéis almacén en Ciudad de México? | «No tengo esa información en la base de conocimiento de TrackFlow.» | Sí |
 
-**No comprobado:** los embeddings de 4Geeks y el despliegue real en el VPS.
+**No comprobado:** el despliegue real en el VPS.
 
 ---
 
@@ -1140,7 +1145,6 @@ dice en qué carpeta estás.
 
 ## 22. Lo que queda pendiente
 
-- **Decidir si se usan los embeddings de 4Geeks** (opcional, §19): exige reindexar y recalibrar.
 - **Desplegar en el VPS:** añadir Qdrant y las variables `RAG_*`, e indexar.
 - **Eval de la generación:** hoy se mide la búsqueda (Recall@3). Faltaría comprobar Faithfulness de
   forma automática: que cada cifra de la respuesta aparezca en los chunks.
@@ -1149,7 +1153,7 @@ dice en qué carpeta estás.
 - **Indexar desde Docker:** hoy se indexa con un comando manual. Podría ser una tarea de Celery
   (hito 22) que se lanzara al cambiar los documentos.
 - **Upsert incremental** si el corpus creciera: con 14 chunks, recargar todo tarda ~5 s.
-- **PR:** no se ha hecho push. Conviene fusionar antes la rama `docs/hito-23-contexts`.
+- **PR y merge:** la rama incluye también los commits de `docs/hito-23-contexts`, así que basta un solo PR.
 
 ---
 
@@ -1201,7 +1205,7 @@ dice en qué carpeta estás.
 - [x] El prompt usa la voz y la audiencia del briefing y solo el contexto → §13
 - [x] Sin resultados sobre el umbral, la respuesta dice que no hay información → §13 (regla 3), §17
 - [x] `data/eval/test-queries.json` con ≥ 8 preguntas que cubren los 4 documentos → §18 (13)
-- [x] Recall@3 ≥ 80% → §18 (100%, con fastembed, que es la configuración final)
+- [x] Recall@3 ≥ 80% → §18 (100%, con los embeddings de 4Geeks)
 - [x] Valores del briefing: colección, campos, documentos, restricciones → §1, §9, §13
 - [x] `docs/rag/rag-design.md` con proceso, chunking y embeddings → [rag-design.md](docs/rag/rag-design.md)
 
@@ -1209,7 +1213,7 @@ dice en qué carpeta estás.
 
 - [x] 4 documentos indexados, ≥ 3 chunks cada uno (3, 5, 3, 3)
 - [x] Al menos una pregunta de prueba sobre Black Friday / Rebajas (hay dos)
-- [x] Umbral definido y justificado (0,45) → §18
+- [x] Umbral definido y justificado (0,41) → §18
 - [x] Las tres restricciones de negocio en el prompt → §13
 - [x] Respuesta trazable a la fuente («Fuente: …») → §13
 - [x] Modelo de generación de 4Geeks configurado y respuestas reales revisadas → §19, §20
@@ -1281,10 +1285,11 @@ umbral, a «¿receta de paella?» le pasaríamos 5 chunks de logística al model
 </details>
 
 <details>
-<summary>7. ¿Cómo se eligió 0,45 como umbral?</summary>
+<summary>7. ¿Cómo se eligió 0,41 como umbral?</summary>
 
-Midiendo: el peor chunk correcto de las preguntas de prueba puntuaba 0,532 y la mejor pregunta fuera
-de tema, 0,406. 0,45 queda en medio: pasan todos los correctos y ninguna pregunta fuera de tema.
+Midiendo: con los embeddings de 4Geeks, el peor chunk correcto de las preguntas de prueba puntuaba 0,500
+y la mejor pregunta fuera de tema, 0,327. 0,41 queda en medio: pasan todos los correctos y ninguna
+pregunta fuera de tema.
 </details>
 
 <details>

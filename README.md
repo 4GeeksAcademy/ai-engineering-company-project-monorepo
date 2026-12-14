@@ -337,7 +337,7 @@ docker compose up -d qdrant                          # base vectorial: http://lo
 uv run python -m data.process.rag                    # indexar los documentos (repetible, no duplica)
 uv run python -m data.pipelines.rag --retrieve-only "¿Ventana de devolución?"   # qué recupera la búsqueda
 uv run python -m data.pipelines.rag "¿Ventana de devolución?"                   # respuesta generada
-uv run python scripts/evaluate_rag_retrieval.py      # Recall@3 (hoy 13/13 = 100%, min_score 0.45)
+uv run python scripts/evaluate_rag_retrieval.py      # Recall@3 (hoy 13/13 = 100%, min_score 0.41)
 uv run python -m pytest tests/pipelines/test_rag.py tests/knowledge
 ```
 

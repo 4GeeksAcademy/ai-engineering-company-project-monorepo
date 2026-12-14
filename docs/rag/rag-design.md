@@ -43,9 +43,9 @@ Cada pieza se puede cambiar sin tocar las demás: otro modelo de embeddings solo
    │ 1. load_chunks(): lee los 4 archivos, separa el título (#) y parte el cuerpo en bloques
    │    semánticos → 14 chunks con source_document, section, language, chunk_index, text
    ▼
- 2. embed("título\ntexto del chunk") → vector de 384 números (uno por chunk)
+ 2. embed("título\ntexto del chunk") → vector de 1024 números (uno por chunk)
    ▼
- 3. index_chunks(): borra y recrea la colección trackflow_knowledge (coseno, 384) y guarda
+ 3. index_chunks(): borra y recrea la colección trackflow_knowledge (coseno, 1024) y guarda
     14 puntos {id uuid5, vector, payload}
                                                   Qdrant  ◄──────────────┐
  CONSULTA (online: cada pregunta)                                         │
@@ -54,7 +54,7 @@ Cada pieza se puede cambiar sin tocar las demás: otro modelo de embeddings solo
                                                        │ query(question)
                                                        ▼
  4. retrieve(): embed(pregunta) → Qdrant: 5 vecinos más cercanos ────────┘
-               → descarta los de similitud < min_score (0,45) → 0-5 payloads con score
+               → descarta los de similitud < min_score (0,41) → 0-5 payloads con score
    ▼
  5. build_messages(): system = voz del vendedor + reglas de negocio;
                       user = CONTEXTO numerado con su fuente + PREGUNTA
@@ -159,17 +159,16 @@ corpus grande convendría un upsert incremental por documento.
 
 | Uso | Variable | Valor |
 |---|---|---|
-| Embeddings | `RAG_EMBEDDINGS_PROVIDER` + `RAG_EMBEDDING_MODEL` | En local: `fastembed` con `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`. Con 4Geeks: `openai` + el ID del modelo de embeddings de 4Geeks |
+| Embeddings | `RAG_EMBEDDINGS_PROVIDER` + `RAG_EMBEDDING_MODEL` | `openai` + `madrid-spain/openrouter/perplexity/pplx-embed-v1-0.6b` (4Geeks). Alternativa local sin clave: `fastembed` con `paraphrase-multilingual-MiniLM-L12-v2` |
 | Generación | `RAG_GENERATION_MODEL` | `madrid-spain/openrouter/openai/gpt-6-luna` |
 | API de 4Geeks | `RAG_LLM_BASE_URL`, `RAG_LLM_API_KEY` | URL base y clave (compatible con OpenAI). La clave solo en `.env` |
 
 `get_settings()` lanza un error si `RAG_EMBEDDING_MODEL` y `RAG_GENERATION_MODEL` son el mismo ID.
 
-**Estado actual:** los embeddings usan el modelo multilingüe local de fastembed (sin clave, ~220 MB
-descargados una vez) y la generación usa `madrid-spain/openrouter/openai/gpt-6-luna` en
-`https://llm.4geeks.ai`. Sin modelo de generación, el endpoint responde 503 «sin configurar». Las
-cifras de esta sección son con fastembed: **si se pasa a los embeddings de 4Geeks, hay que reindexar y
-recalibrar** (§4.4).
+**Los dos modelos son los que proporciona 4Geeks**, en `https://llm.4geeks.ai`. Se eligieron esos
+embeddings porque separan mejor las preguntas válidas de las ajenas (§4, calibración). A cambio, cada
+búsqueda depende de la API. El modelo local queda como alternativa: cambiar de uno a otro exige
+reindexar. Sin modelo de generación o sin clave, el endpoint responde 503 «sin configurar».
 
 ### Consistencia entre indexar y consultar
 
@@ -180,13 +179,13 @@ otro, los vectores no serían comparables y la búsqueda devolvería basura sin 
 
 ### Dimensión, métrica y preprocesado
 
-- **Dimensión:** 384 con el MiniLM multilingüe. No está fija en el código: `index_chunks()` crea la
+- **Dimensión:** 1024 con el modelo de 4Geeks (384 con el local). No está fija en el código: `index_chunks()` crea la
   colección con la longitud del primer vector, así que otro modelo funciona sin tocar nada.
 - **Métrica:** coseno (`Distance.COSINE`). Compara la dirección de los vectores, no su longitud, que
   es para lo que se entrenan los modelos de embeddings de texto. Qdrant devuelve una similitud
   entre −1 y 1 (más alto = más parecido).
 - **Preprocesado:** solo espacios repetidos fuera y recorte de extremos. No se quitan acentos ni se
-  pasa a minúsculas: el modelo multilingüe ya los maneja y el texto que lee el LLM debe ser el
+  pasa a minúsculas: los modelos multilingües ya los manejan y el texto que lee el LLM debe ser el
   original.
 
 ### Umbral `min_score` y cómo se afinó
@@ -197,30 +196,30 @@ menos de 5, o ninguno.
 Calibración con `scripts/evaluate_rag_retrieval.py --min-score 0` sobre las 13 preguntas de
 `data/eval/test-queries.json` y 6 preguntas fuera de tema:
 
-| | Similitud |
-|---|---|
-| Peor chunk correcto (de las 13 preguntas) | 0,532 (`storage-01`) |
-| Mejor chunk de una pregunta fuera de tema | 0,406 («¿Cuántos días de vacaciones tienen los empleados?») |
-| Otras preguntas fuera de tema | 0,06 – 0,39 |
+| | 4Geeks (`pplx-embed-v1-0.6b`) | Local (fastembed) |
+|---|---|---|
+| Peor chunk correcto (13 preguntas) | **0,500** (`sla-04-rebajas`) | 0,532 |
+| Mejor resultado fuera de tema (6 preguntas) | **0,327** («¿Tenéis almacén en Ciudad de México?») | 0,406 |
+| Umbral elegido, en medio del hueco | **0,41** | 0,45 |
+| Recall@3 | 13/13 = 100% | 13/13 = 100% |
+| Chunk correcto en primera posición | **13 de 13** | 11 de 13 |
 
-**`min_score = 0,45`** queda en medio de ese hueco: deja pasar todos los chunks correctos y
-ninguna pregunta fuera de tema recupera nada. Las preguntas fuera de tema más «peligrosas» son
-las que comparten vocabulario logístico («almacén en Ciudad de México», 0,39), justo las que
-llevarían al modelo a inventar si se les diera contexto.
+**`min_score = 0,41`** queda en medio del hueco entre 0,327 y 0,500: deja pasar todos los chunks
+correctos y ninguna pregunta fuera de tema recupera nada. Las más «peligrosas» son las que comparten
+vocabulario logístico («almacén en Ciudad de México»), justo las que llevarían al modelo a inventar si
+se les diera contexto.
 
-Con el umbral, el contexto de una pregunta válida trae el chunk correcto y a veces 1-4 vecinos
-relacionados (0,45-0,61). Es intencionado: el prompt obliga a usar solo lo pertinente, y un
-vecino extra a menudo aporta la excepción que hay que mencionar.
+Con el umbral, el contexto de una pregunta válida trae el chunk correcto y a veces algún vecino
+relacionado. Es intencionado: el prompt obliga a usar solo lo pertinente, y un vecino extra a menudo
+aporta la excepción que hay que mencionar.
 
-`RAG_MIN_SCORE` permite cambiarlo sin tocar código. El valor por defecto para el proveedor `openai`
-(0,35) es **provisional**: cada modelo tiene su propia escala de similitudes, así que al configurar
-el de 4Geeks hay que repetir la calibración y fijar `RAG_MIN_SCORE`.
+Los umbrales están en `DEFAULT_MIN_SCORE` (`data/process/rag.py`), uno por proveedor, y `RAG_MIN_SCORE`
+los sustituye. Cada modelo tiene su propia escala: con otro modelo hay que repetir la calibración.
 
 ### Recall@3
 
-`uv run python scripts/evaluate_rag_retrieval.py` → **13/13 = 100%** con `min_score` 0,45 (el
-CONTEXT-14 pide ≥ 80%). 11 de las 13 preguntas tienen el chunk correcto en primera posición; las
-otras dos, en segunda. Resultado completo en `data/eval/rag_retrieval_eval.json`.
+`uv run python scripts/evaluate_rag_retrieval.py` → **13/13 = 100%** con `min_score` 0,41 (el
+CONTEXT-14 pide ≥ 80%), siempre con el chunk correcto en primera posición. Resultado completo en `data/eval/rag_retrieval_eval.json`.
 
 ---
 

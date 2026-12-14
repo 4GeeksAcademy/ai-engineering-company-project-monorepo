@@ -57,7 +57,7 @@ MIN_CHUNKS_PER_DOCUMENT = 3     # CONTEXT-14 §5
 
 DEFAULT_FASTEMBED_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 # Umbral de similitud coseno calibrado para cada proveedor (ver docs/rag/rag-design.md §4).
-DEFAULT_MIN_SCORE = {"fastembed": 0.45, "openai": 0.35}
+DEFAULT_MIN_SCORE = {"fastembed": 0.45, "openai": 0.41}
 
 EmbedFn = Callable[[str], list[float]]
 
