@@ -23,6 +23,8 @@ interface AuthContextType {
   refreshUser: () => Promise<void>;
   register: (email: string, password: string, name: string, invitation: string, phone?: string, address?: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  forgotPassword: (email: string) => Promise<void>;
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -74,6 +76,14 @@ export function AuthProvider({ children, restoreSession = false }: { children: R
     [login],
   );
 
+  const forgotPassword = useCallback(async (email: string) => {
+    await apiClient.post('/auth/forgot-password', { email }, { publicRequest: true });
+  }, []);
+
+  const resetPassword = useCallback(async (token: string, newPassword: string) => {
+    await apiClient.post('/auth/reset-password', { token, new_password: newPassword }, { publicRequest: true });
+  }, []);
+
   const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
     await apiClient.post('/auth/change-password', { current_password: currentPassword, new_password: newPassword });
   }, []);
@@ -87,7 +97,7 @@ export function AuthProvider({ children, restoreSession = false }: { children: R
   return (
     <AuthContext.Provider value={{
       user, isAuthenticated: user !== null, loading, sessionError,
-      login, logout, refreshUser, register, changePassword,
+      login, logout, refreshUser, register, forgotPassword, resetPassword, changePassword,
     }}>
       {children}
     </AuthContext.Provider>

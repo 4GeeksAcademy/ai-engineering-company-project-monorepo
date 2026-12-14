@@ -55,6 +55,7 @@ function LoginForm() {
         </button>
       </form>
       <p className="mt-4 text-sm">Need an account? <Link href="/register" className="underline">Register</Link></p>
+      <p className="mt-1 text-sm"><Link href="/forgot-password" className="underline">Forgot your password?</Link></p>
     </section>
   );
 }
