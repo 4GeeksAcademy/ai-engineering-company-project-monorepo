@@ -5,10 +5,10 @@ const email = process.env.SMOKE_ADMIN_EMAIL;
 const password = process.env.SMOKE_ADMIN_PASSWORD;
 assert.ok(email && password, "Set SMOKE_ADMIN_EMAIL and SMOKE_ADMIN_PASSWORD for an isolated test instance.");
 
-const page = await fetch(`${baseUrl}/suppliers`);
+const page = await fetch(`${baseUrl}/login`);
 assert.equal(page.status, 200);
 assert.match(page.headers.get("content-type") || "", /text\/html/);
-assert.match(await page.text(), /Sign in to the supplier directory/i);
+assert.match(await page.text(), /Staff sign in/i);
 
 let token;
 async function request(path, method = "GET", status = 200, body) {

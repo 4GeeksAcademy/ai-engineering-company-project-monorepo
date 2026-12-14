@@ -5,10 +5,13 @@ test.skip(!BACKOFFICE_URL || !SMOKE_ADMIN_EMAIL || !SMOKE_ADMIN_PASSWORD, "Requi
 test.use({ trace: "off" });
 
 test("admin signs in through the proxy and edits a supplier after reload", async ({ page }) => {
-  await page.goto(new URL("/suppliers", BACKOFFICE_URL).href);
+  // Sign in through the shared /login page
+  await page.goto(new URL("/login", BACKOFFICE_URL).href);
   await page.getByLabel("Email", { exact: true }).fill(SMOKE_ADMIN_EMAIL);
   await page.getByLabel("Password", { exact: true }).fill(SMOKE_ADMIN_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(/\/backoffice/);
+  await page.goto(new URL("/suppliers", BACKOFFICE_URL).href);
   await expect(page.getByRole("table")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("table")).toBeVisible();

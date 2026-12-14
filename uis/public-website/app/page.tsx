@@ -8,7 +8,6 @@ export default function Home() {
             <li><a href="#services">Services</a></li>
             <li><a href="#clinics">Clinics</a></li>
             <li><a href="#about">About</a></li>
-            <li><a href="/login" className="btn">Login</a></li>
           </ul>
         </nav>
       </header>
@@ -80,8 +79,8 @@ export default function Home() {
       <section id="contact" className="contact">
         <h2>Get in Touch</h2>
         <p>Ready to schedule an appointment? Contact us today.</p>
-        <a href="/register" className="btn btn-primary">Create Account</a>
-        <a href="/login" className="btn">Already a Patient?</a>
+        <a href="mailto:info@healthcore.com" className="btn btn-primary">Email our front desk</a>
+        <a href="tel:+15123408800" className="btn">Call (512) 340-8800</a>
       </section>
 
       <footer>

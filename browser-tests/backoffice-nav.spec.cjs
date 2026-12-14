@@ -1,10 +1,17 @@
 const { test, expect } = require("@playwright/test");
 
 const baseURL = process.env.BACKOFFICE_URL;
-test.skip(!baseURL, "Set BACKOFFICE_URL to the running backoffice.");
+const { SMOKE_ADMIN_EMAIL, SMOKE_ADMIN_PASSWORD } = process.env;
+test.skip(!baseURL || !SMOKE_ADMIN_EMAIL || !SMOKE_ADMIN_PASSWORD, "Set BACKOFFICE_URL and SMOKE_ADMIN_* for a signed-in backoffice.");
 test.use({ viewport: { width: 320, height: 640 } });
 
 test("backoffice sections remain navigable on a narrow screen", async ({ page }) => {
+  // Sign in through the shared /login page first
+  await page.goto(new URL("/login", baseURL).href);
+  await page.getByLabel("Email", { exact: true }).fill(SMOKE_ADMIN_EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(SMOKE_ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(/\/backoffice/);
   const routes = ["/backoffice", "/incidents", "/suppliers", "/talent-pipeline-tracker"];
   const nav = page.getByRole("navigation", { name: "Backoffice tools" });
 

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { getToken } from "@/lib/auth";
 
 // ── Types ──────────────────────────────────────────────────
 
@@ -63,13 +65,7 @@ function pct(part: number, total: number): string {
 // ── Component ──────────────────────────────────────────────
 
 export default function IncidentsPage() {
-  const [accessToken, setAccessToken] = useState("");
-  const [email, setEmail] = useState("");
-  const [supplierApiUrl, setSupplierApiUrl] = useState(
-    process.env.NEXT_PUBLIC_SUPPLIER_API_URL || ""
-  );
-  const [loginError, setLoginError] = useState("");
-  const [loginPending, setLoginPending] = useState(false);
+  const { user, logout } = useAuth();
   const [state, setState] = useState<PageState>("idle");
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
@@ -77,51 +73,21 @@ export default function IncidentsPage() {
 
   const authenticatedFetch = useCallback(async (url: string, init: RequestInit = {}) => {
     const headers = new Headers(init.headers);
-    headers.set("Authorization", `Bearer ${accessToken}`);
-    // Add timeout protection
+    const token = getToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch(url, { ...init, headers, signal: controller.signal });
-      if (response.status === 401) {
-        setAccessToken("");
-        setResult(null);
-        setState("idle");
-        setLoginError("Your sign-in expired or was revoked. Please sign in again.");
-      }
+      if (response.status === 401) logout();
       return response;
     } finally {
       clearTimeout(timeoutId);
     }
-  }, [accessToken]);
-
-  const handleLogin = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoginPending(true);
-    setLoginError("");
-    try {
-      const credentials = new URLSearchParams({ username: email, password: String(new FormData(event.currentTarget).get("password") || "") });
-      const response = await fetch(`${(supplierApiUrl || "/supplier-api").replace(/\/$/, "")}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: credentials,
-      });
-      const body = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(body?.detail || `Sign-in failed (${response.status})`);
-      }
-      setAccessToken(body.access_token);
-      setLoginError("");
-    } catch (error) {
-      setLoginError(error instanceof Error ? error.message : "Could not sign in.");
-    } finally {
-      setLoginPending(false);
-    }
-  }, [email, supplierApiUrl]);
-
+  }, [logout]);
   // ── Auto-load sample CSV on mount ──
   useEffect(() => {
-    if (!accessToken) return;
+    if (!getToken()) return;
     const loadSample = async () => {
       try {
         const res = await authenticatedFetch(`${API_BASE}/api/incidents/sample`);
@@ -145,10 +111,10 @@ export default function IncidentsPage() {
     };
 
     loadSample();
-  }, [accessToken, authenticatedFetch]);
+  }, [authenticatedFetch]);
 
   const handleUpload = useCallback(async (file: File) => {
-    if (!accessToken) return;
+    if (!getToken()) return;
     if (!file.name.endsWith(".csv")) {
       setErrorMsg("Please select a CSV file.");
       setState("error");
@@ -182,7 +148,7 @@ export default function IncidentsPage() {
       setErrorMsg(err instanceof Error ? err.message : "An unexpected error occurred.");
       setState("error");
     }
-  }, [accessToken, authenticatedFetch]);
+  }, [authenticatedFetch]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent<HTMLDivElement>) => {
@@ -230,68 +196,12 @@ export default function IncidentsPage() {
 
   return (
     <div className="space-y-8">
-      {!accessToken ? (
-        <section className="mx-auto max-w-xl rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm">
-          <h2 className="mb-2 text-xl font-semibold">Administrator sign in</h2>
-          <p className="mb-5 text-sm text-[var(--color-text-muted)]">
-            Sign in with an administrator account to access incident analysis. The Supplier Directory API verifies your account and role.
-          </p>
-          <form className="space-y-4" onSubmit={handleLogin}>
-            <label className="block text-sm font-medium">
-              Supplier API URL
-              <input
-                className="mt-1 block w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-2"
-                type="url"
-                value={supplierApiUrl}
-                onChange={(event) => setSupplierApiUrl(event.target.value)}
-                placeholder="Use the backoffice proxy"
-                aria-describedby="supplier-api-help"
-              />
-              <span id="supplier-api-help" className="mt-1 block text-xs font-normal text-[var(--color-text-muted)]">
-                Leave blank to use the backoffice proxy, or enter an absolute Supplier API URL.
-              </span>
-            </label>
-            <label className="block text-sm font-medium">
-              Email
-              <input
-                className="mt-1 block w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-2"
-                type="email"
-                autoComplete="username"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-            </label>
-            <label className="block text-sm font-medium">
-              Password
-              <input
-                className="mt-1 block w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-2"
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                required
-              />
-            </label>
-            {loginError && <p className="text-sm text-red-700" role="alert">{loginError}</p>}
-            <button
-              className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 font-medium text-white hover:opacity-90 disabled:opacity-60"
-              type="submit"
-              disabled={loginPending}
-            >
-              {loginPending ? "Signing in…" : "Sign in"}
-            </button>
-          </form>
-        </section>
-      ) : (
-        <>
-          <div className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3">
-            <span className="text-sm text-[var(--color-text-muted)]">Signed in as {email}</span>
-            <button
-              className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm hover:bg-[var(--color-bg)]"
-              onClick={() => { setAccessToken(""); setResult(null); setState("idle"); }}
-              type="button"
-            >Sign out</button>
-          </div>
+      <div className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3">
+        <span className="text-sm text-[var(--color-text-muted)]">Signed in as {user?.email}</span>
+        <button className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm hover:bg-[var(--color-bg)]" onClick={logout} type="button">
+          Sign out
+        </button>
+      </div>
       {/* Upload Zone */}
       <section
         className="border-2 border-dashed border-[var(--color-border)] rounded-xl p-10 text-center cursor-pointer transition hover:border-[var(--color-primary)] bg-[var(--color-card)]"
@@ -508,8 +418,6 @@ export default function IncidentsPage() {
               ⬇ Download Results CSV
             </button>
           </div>
-        </>
-      )}
         </>
       )}
     </div>

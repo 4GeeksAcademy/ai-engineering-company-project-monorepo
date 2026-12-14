@@ -1,15 +1,14 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { getToken } from "@/lib/auth";
 
 /**
  * Supplier Directory management page.
  *
- * A React/TSX replacement for the API-served HTML dashboard.
- * Provides authentication, supplier management (create, update,
- * activate/suspend, delete), and filtering/search.
- *
- * API dependency: Supplier API (port 8002 or configured proxy).
+ * Auth is handled by the shared session (AuthProvider + AuthGuard);
+ * this page only manages supplier data through the Supplier API proxy.
  */
 
 interface Supplier {
@@ -40,18 +39,14 @@ function categoryLabel(value: string): string {
 }
 
 export default function SuppliersPage() {
+  const { user, logout } = useAuth();
+
   const [apiBase, setApiBase] = useState(
     process.env.NEXT_PUBLIC_SUPPLIER_API_URL || ""
   );
-  const [accessToken, setAccessToken] = useState("");
   useEffect(() => {
     setApiBase(localStorage.getItem("supplier_api_base") ?? process.env.NEXT_PUBLIC_SUPPLIER_API_URL ?? "");
-    setAccessToken(localStorage.getItem("supplier_token") || "");
   }, []);
-  const [email, setEmail] = useState("");
-  const [loginError, setLoginError] = useState("");
-  const [loginPending, setLoginPending] = useState(false);
-  const [isRegistering, setIsRegistering] = useState(false);
 
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [error, setError] = useState("");
@@ -76,24 +71,24 @@ export default function SuppliersPage() {
   const apiRequest = useCallback(async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const headers = new Headers(options.headers || {});
     headers.set("Content-Type", "application/json");
-    if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+    const token = getToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
     const url = `${(apiBase || "/supplier-api").replace(/\/$/, "")}${path}`;
     const response = await fetch(url, { ...options, headers });
+    if (response.status === 401) {
+      logout();
+      throw new Error("Your session expired. Please sign in again.");
+    }
     if (!response.ok) {
       const body = await response.json().catch(() => null);
       const detail = body?.detail || body?.message || `Request failed (${response.status})`;
-      if (response.status === 401) {
-        setAccessToken("");
-        localStorage.removeItem("supplier_token");
-        setLoginError("Your session expired. Please sign in again.");
-      }
       throw new Error(detail);
     }
     return response.status === 204 ? null as T : response.json() as Promise<T>;
-  }, [accessToken, apiBase]);
+  }, [apiBase, logout]);
 
   const loadSuppliers = useCallback(async () => {
-    if (!accessToken) return;
+    if (!getToken()) return;
     setLoading(true);
     setError("");
     try {
@@ -105,54 +100,13 @@ export default function SuppliersPage() {
     } finally {
       setLoading(false);
     }
-  }, [accessToken, apiRequest]);
+  }, [apiRequest]);
 
   useEffect(() => {
     void loadSuppliers();
   }, [loadSuppliers]);
 
-  // ── Auth ─────────────────────────────────────────────────
-
-  const handleLogin = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoginPending(true);
-    setLoginError("");
-    try {
-      const form = event.currentTarget;
-      const formData = new FormData(form);
-      const emailValue = String(formData.get("email") || "").trim();
-      const passwordValue = String(formData.get("password") || "");
-
-      if (isRegistering) {
-        const headers: Record<string, string> = {};
-        const registrationSecret = String(formData.get("registration_secret") || "").trim();
-        if (registrationSecret) headers["X-Registration-Secret"] = registrationSecret;
-        await apiRequest("/users", {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
-            email: emailValue,
-            password: passwordValue,
-            name: String(formData.get("name") || ""),
-          }),
-        });
-      }
-
-      const result = await apiRequest<{ access_token: string }>("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email: emailValue, password: passwordValue }),
-      });
-      setAccessToken(result.access_token);
-      setEmail(emailValue);
-      localStorage.setItem("supplier_token", result.access_token);
-      localStorage.setItem("supplier_api_base", apiBase);
-      setLoginError("");
-    } catch (err) {
-      setLoginError(err instanceof Error ? err.message : "Authentication failed.");
-    } finally {
-      setLoginPending(false);
-    }
-  }, [isRegistering, apiBase, apiRequest]);
+  // ── Auth is handled by AuthContext + AuthGuard ─────────────
 
   // ── CRUD ─────────────────────────────────────────────────
 
@@ -222,13 +176,7 @@ export default function SuppliersPage() {
     }
   }
 
-  // ── Logout ───────────────────────────────────────────────
-  function handleLogout() {
-    setAccessToken("");
-    localStorage.removeItem("supplier_token");
-    setSuppliers([]);
-    setLoaded(false);
-  }
+  // ── Logout uses shared AuthContext ────────────────────────
 
   // ── Filtering ────────────────────────────────────────────
   function getFilteredSuppliers(): Supplier[] {
@@ -248,73 +196,11 @@ export default function SuppliersPage() {
 
   return (
     <div className="space-y-6">
-      {!accessToken ? (
-        // ── Auth card ──
-        <section className="mx-auto max-w-xl rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm">
-          <h2 className="mb-2 text-xl font-semibold">
-            {isRegistering ? "Create a supplier directory account" : "Sign in to the supplier directory"}
-          </h2>
-          <form className="space-y-4" onSubmit={handleLogin}>
-            <label className="block text-sm font-medium">
-              API URL
-              <input
-                className="mt-1 block w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-2"
-                type="url"
-                value={apiBase}
-                onChange={(e) => setApiBase(e.target.value)}
-                placeholder="Use the backoffice proxy"
-                aria-describedby="supplier-api-help2"
-              />
-              <span id="supplier-api-help2" className="mt-1 block text-xs font-normal text-[var(--color-text-muted)]">
-                Leave blank to use the backoffice proxy, or enter an absolute Supplier API URL.
-              </span>
-            </label>
-            <label className="block text-sm font-medium">
-              Email
-              <input className="mt-1 block w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-2" type="email" name="email" autoComplete="username" required />
-            </label>
-            <label className="block text-sm font-medium">
-              Password
-              <input className="mt-1 block w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-2" type="password" name="password" autoComplete={isRegistering ? "new-password" : "current-password"} minLength={8} required />
-            </label>
-            {isRegistering && (
-              <>
-                <label className="block text-sm font-medium">
-                  Your name
-                  <input className="mt-1 block w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-2" type="text" name="name" autoComplete="name" />
-                </label>
-                <label className="block text-sm font-medium">
-                  Invitation secret (if required)
-                  <input className="mt-1 block w-full rounded-md border border-[var(--color-border)] bg-[var(--color-card)] p-2" type="text" name="registration_secret" autoComplete="off" />
-                </label>
-              </>
-            )}
-            {loginError && <p className="text-sm text-red-700" role="alert">{loginError}</p>}
-            <div className="flex flex-wrap items-center gap-3">
-              <button className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 font-medium text-white" type="submit" disabled={loginPending}>
-                {loginPending ? "Please wait…" : isRegistering ? "Create account" : "Sign in"}
-              </button>
-              <button
-                className="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm"
-                type="button"
-                onClick={() => { setIsRegistering(!isRegistering); setLoginError(""); }}
-              >
-                {isRegistering ? "Back to sign in" : "Create account"}
-              </button>
-            </div>
-          </form>
-        </section>
-      ) : (
-        <>
-          {/* ── Account bar ── */}
-          <div className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3">
-            <span className="text-sm text-[var(--color-text-muted)]">
-              Signed in as {email || (accessToken ? "authenticated user" : "")}
-            </span>
-            <button className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm" onClick={handleLogout} type="button">
-              Sign out
-            </button>
-          </div>
+      {/* ── Account bar ── */}
+      <div className="flex items-center justify-between rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3">
+        <span className="text-sm text-[var(--color-text-muted)]">Signed in as {user?.email}</span>
+        <button className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm" onClick={logout} type="button">Sign out</button>
+      </div>
 
           {/* ── Create supplier form ── */}
           <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm">
@@ -531,8 +417,6 @@ export default function SuppliersPage() {
               </table>
             </div>
           )}
-        </>
-      )}
     </div>
   );
 }
