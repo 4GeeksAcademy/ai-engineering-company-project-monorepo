@@ -975,15 +975,15 @@ curled after the fix: PRM → `200`, no token required.
 
 | # | Case | Observed result |
 |---|---|---|
-| 1 | List tools, no credentials | `401 missing_auth_header` (direct HTTP `tools/call`, no `Authorization` header) |
+| 1 | List tools, no credentials | `401` with `WWW-Authenticate: Bearer resource_metadata="<public origin>/.well-known/oauth-protected-resource/mcp"`; following that URL without a token returned `200` with `resource` equal to the public Codespaces `/mcp` URL (`mcp-demo.py check`, public port 8100) |
 | 2 | `query_incident` happy path | Ran against a freshly created real incident instead of the fixture id (not yet captured at the time of this run) — `outcome: "found"`, full `IncidentResponse` fields returned |
 | 3 | `create_incident` happy path | `outcome: "found"`, real uuid4 `id`, `status: "open"` |
 | 4 | `update_incident_status` legal transition | `open → in_progress`: `outcome: "found"`, `status: "in_progress"` |
-| 5 | `update_incident_status` illegal transition | Not separately re-run this pass (already covered by `test_update_incident_status_surfaces_illegal_transition_verbatim`, §1 evidence) |
+| 5 | `update_incident_status` illegal transition | `open → resolved` over the public Codespaces URL (`python scripts/mcp-demo.py check`): `isError: true`, reason "Cannot transition…" preserved in `error_message`; re-querying the incident showed it still `open`, and a following `in_progress` update succeeded |
 | 6 | `list_inventory_products` happy path | `outcome: "found"`, 5 real products |
 | 7 | Inventory write rejection | `{"quantity": 5}` → our `isError: true` field + pydantic `extra_forbidden` detail; **and** the invocations log shows exactly one row (`list_inventory_products`, `client_id: "mcp-agent"`, `outcome: "invalid_input"`) with no corresponding backend request |
 | 8 | Insufficient scope | A second real client (`mcp-agent-readonly`, scope `incidents:read` only) calling `update_incident_status` → our `isError: true` field + `{"error": "insufficient_scope", "required_scopes": ["incidents:status"]}`; invocations log shows exactly one row, `client_id: "mcp-agent-readonly"`, `outcome: "insufficient_scope"` |
-| 9 | Invalid token | Covered by case 1's shape (missing vs. invalid both hit the same mcpauth rejection path); a separately garbled token was not re-tested this pass |
+| 9 | Invalid token | `Bearer invalid-demo-token` → `401` over the public URL (`mcp-demo.py check`) |
 
 **A real implementation gap found by actually running this (not by
 re-reading the spec):** rows 7 and 8's rejections carried a plain `

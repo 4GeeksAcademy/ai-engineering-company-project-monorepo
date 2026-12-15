@@ -9,7 +9,9 @@ environment — see .env.example).
 
 from __future__ import annotations
 
+import os
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastmcp import FastMCP
 from fastmcp.tools.function_tool import FunctionTool
@@ -103,7 +105,9 @@ def build_app():
     still runs under the outer app's lifespan.
     """
     from starlette.applications import Starlette
-    from starlette.routing import Mount
+    from starlette.middleware.base import BaseHTTPMiddleware
+    from starlette.responses import JSONResponse
+    from starlette.routing import Mount, Route
 
     mcp = build_mcp()
     mcp_auth = _mcp_auth_singleton
@@ -113,8 +117,28 @@ def build_app():
     if mcp_auth is None:
         return inner_app
 
+    resource = os.environ.get("MCP_RESOURCE_URL", "http://127.0.0.1:8100/mcp")
+    parts = urlsplit(resource)
+    metadata_path = f"/.well-known/oauth-protected-resource{parts.path}"
+    metadata_url = f"{parts.scheme}://{parts.netloc}{metadata_path}"
+    issuer = str(mcp_auth.server.metadata.issuer)
+
+    async def protected_resource_metadata(_request):
+        return JSONResponse({
+            "resource": resource,
+            "authorization_servers": [issuer],
+            "bearer_methods_supported": ["header"],
+        })
+
+    async def advertise_metadata(request, call_next):
+        response = await call_next(request)
+        if response.status_code == 401:
+            response.headers["WWW-Authenticate"] = f'Bearer resource_metadata="{metadata_url}"'
+        return response
+
     return Starlette(
-        routes=[mcp_auth.metadata_route(), Mount("/", app=inner_app)],
+        routes=[Route(metadata_path, protected_resource_metadata), Mount("/", app=inner_app)],
+        middleware=[Middleware(BaseHTTPMiddleware, dispatch=advertise_metadata)],
         lifespan=inner_app.router.lifespan_context,
     )
 

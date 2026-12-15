@@ -127,6 +127,27 @@ async def test_insufficient_scope_over_http_sets_real_protocol_error_flag(live_s
     assert observability.count_invocations("update_incident_status", "http-test-client", "insufficient_scope") == 1
 
 
+async def test_illegal_transition_over_http_preserves_reason_and_error_flag(live_server, monkeypatch):
+    url, current_auth_info = live_server
+    current_auth_info["value"] = _auth_info(scopes=["incidents:status"])
+    from tests.test_tools_unit import _FakeResponse
+
+    reason = "Cannot transition incident from open to resolved"
+    monkeypatch.setattr(backend_client.client, "request", AsyncMock(return_value=_FakeResponse(400, {"detail": reason})))
+
+    async with Client(url) as client:
+        result = await client.call_tool(
+            "update_incident_status",
+            {"incident_id": "test-incident", "status": "resolved"},
+            raise_on_error=False,
+        )
+
+    assert result.is_error is True
+    assert result.structured_content["outcome"] == "error"
+    assert result.structured_content["error_message"] == reason
+    assert observability.count_invocations("update_incident_status", "http-test-client", "error") == 1
+
+
 async def test_valid_listing_over_http_sets_is_error_false(live_server, monkeypatch):
     """The non-error control case: a valid, in-scope call must NOT trip
     the flag — confirms the fix didn't make every result an error."""
@@ -143,3 +164,26 @@ async def test_valid_listing_over_http_sets_is_error_false(live_server, monkeypa
 
     assert result.is_error is False
     spy.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"description": "Demo incident", "category": "EQUIPMENT", "origin": "branch", "branch": "Medellin"},
+        {"title": "Demo", "description": "Demo incident", "category": "INVALID", "origin": "branch", "branch": "Medellin"},
+    ],
+    ids=["missing-required-title", "invalid-category"],
+)
+async def test_invalid_create_over_http_never_calls_backend(live_server, monkeypatch, arguments):
+    url, current_auth_info = live_server
+    current_auth_info["value"] = _auth_info(scopes=["incidents:write"])
+    spy = AsyncMock()
+    monkeypatch.setattr(backend_client.client, "request", spy)
+
+    async with Client(url) as client:
+        result = await client.call_tool("create_incident", arguments, raise_on_error=False)
+
+    assert result.is_error is True
+    assert result.structured_content["error"] == "invalid_input"
+    spy.assert_not_called()
+    assert observability.count_invocations("create_incident", "http-test-client", "invalid_input") == 1

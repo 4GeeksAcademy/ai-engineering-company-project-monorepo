@@ -52,13 +52,14 @@ def _row_count(tool: str, client_id: str, outcome: str) -> int:
     return observability.count_invocations(tool, client_id, outcome)
 
 
-async def test_insufficient_scope_is_rejected_before_dispatch_and_logged_exactly_once():
+async def test_insufficient_scope_is_rejected_before_dispatch_and_logged_exactly_once(monkeypatch):
     good_info = _auth_info(scopes=["incidents:read"])  # missing incidents:status
 
     handler_spy = AsyncMock()
-    observability._TOOL_REGISTRY["update_incident_status"] = (
-        observability._TOOL_REGISTRY["update_incident_status"][0],
-        handler_spy,
+    monkeypatch.setitem(
+        observability._TOOL_REGISTRY,
+        "update_incident_status",
+        (observability._TOOL_REGISTRY["update_incident_status"][0], handler_spy),
     )
 
     with pytest.raises(auth.InsufficientScopeError) as exc_info:

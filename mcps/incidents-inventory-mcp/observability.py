@@ -128,4 +128,6 @@ async def dispatch(tool: str, client_id: str | None, **kwargs: Any) -> dict[str,
     record_invocation(
         tool, client_id, outcome=result.get("outcome", "error"), duration_ms=(time.monotonic() - start) * 1000
     )
+    if tool == "update_incident_status" and result.get("outcome") == "error":
+        return ToolResult(structured_content=result, is_error=True)
     return result

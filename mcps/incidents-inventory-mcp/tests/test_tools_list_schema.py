@@ -28,6 +28,15 @@ async def test_tools_list_publishes_all_five_tools_with_real_schemas():
     create_schema = by_name["create_incident"].input_schema
     assert "status" not in create_schema["properties"]
     assert set(create_schema["required"]) == {"title", "description", "category", "origin", "branch"}
+    properties = create_schema["properties"]
+    assert properties["category"]["enum"] == ["CUSTOMER_COMPLAINT", "EQUIPMENT", "SUPPLY", "FOOD_QUALITY", "STAFF"]
+    assert properties["category"]["examples"] == ["EQUIPMENT"]
+    assert properties["origin"]["enum"] == ["customer", "branch", "headquarters"]
+    for name in create_schema["required"]:
+        assert properties[name]["description"].startswith("Required.")
+    for name in {"customer_id", "satisfaction_score", "reporter_id", "incident_date"}:
+        assert properties[name]["default"] is None
+        assert properties[name]["description"].startswith("Optional.")
 
     update_fields_schema = by_name["update_incident_fields"].input_schema
     assert "status" not in update_fields_schema["properties"]

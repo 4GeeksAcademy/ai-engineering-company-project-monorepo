@@ -201,6 +201,47 @@ from app.services.rag_agent import mcp_client  # noqa: E402
 _REAL_TICKET_ID = "67982737-c496-4cc3-8a79-4106458458ad"
 
 
+def test_mcp_client_credentials_are_cached_and_refreshed(monkeypatch):
+    monkeypatch.setenv("AGENT_MCP_TOKEN_URL", "http://identity.test/token")
+    monkeypatch.setenv("AGENT_MCP_CLIENT_ID", "agent")
+    monkeypatch.setenv("AGENT_MCP_CLIENT_SECRET", "test-secret")
+    monkeypatch.setattr(mcp_client, "_token_cache", None)
+    clock = [100.0]
+    monkeypatch.setattr(mcp_client.time, "monotonic", lambda: clock[0])
+    requests = []
+
+    def post(url, *, data, timeout):
+        requests.append((url, data, timeout))
+        return mcp_client.httpx.Response(
+            200, json={"access_token": f"token-{len(requests)}", "expires_in": 100},
+            request=mcp_client.httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(mcp_client.httpx, "post", post)
+    assert mcp_client._access_token() == "token-1"
+    clock[0] = 189.0
+    assert mcp_client._access_token() == "token-1"
+    clock[0] = 190.0
+    assert mcp_client._access_token() == "token-2"
+    assert requests[0][1] == {"grant_type": "client_credentials", "client_id": "agent", "client_secret": "test-secret"}
+
+
+def test_mcp_client_static_token_compatibility(monkeypatch):
+    for name in ("AGENT_MCP_TOKEN_URL", "AGENT_MCP_CLIENT_ID", "AGENT_MCP_CLIENT_SECRET"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("AGENT_MCP_ACCESS_TOKEN", "static-token")
+    assert mcp_client._access_token() == "static-token"
+
+
+def test_mcp_client_incomplete_oauth_configuration_fails_closed(monkeypatch):
+    monkeypatch.setenv("AGENT_MCP_TOKEN_URL", "http://identity.test/token")
+    monkeypatch.delenv("AGENT_MCP_CLIENT_ID", raising=False)
+    monkeypatch.delenv("AGENT_MCP_CLIENT_SECRET", raising=False)
+    monkeypatch.setenv("AGENT_MCP_ACCESS_TOKEN", "static-token")
+    with pytest.raises(RuntimeError, match="Incomplete MCP OAuth"):
+        mcp_client._access_token()
+
+
 def test_tool_only_question_calls_the_mcp_tool_and_not_rag(monkeypatch):
     retrieve_calls = []
     monkeypatch.setattr(kb_rag, "retrieve", lambda *a, **k: retrieve_calls.append(1))

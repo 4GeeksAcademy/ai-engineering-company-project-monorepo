@@ -35,15 +35,29 @@ IncidentStatus = Literal["open", "in_progress", "resolved", "discarded"]
 class CreateIncidentArgs(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
-    title: str = Field(..., min_length=1)
-    description: str = Field(..., min_length=5)
-    category: IncidentCategory
-    origin: IncidentOrigin
-    branch: str = Field(..., min_length=1)
-    customer_id: str | None = Field(default=None, pattern=r"^CLI-\d{6}$")
-    satisfaction_score: int | None = Field(default=None, ge=1, le=5)
-    reporter_id: str | None = Field(default=None, pattern=r"^MGR-\d{2}$")
-    incident_date: date | None = None
+    title: str = Field(..., min_length=1, description="Required. Incident title; at least 1 character.")
+    description: str = Field(..., min_length=5, description="Required. Incident details; at least 5 characters.")
+    category: IncidentCategory = Field(
+        ...,
+        description="Required. Uppercase category: CUSTOMER_COMPLAINT, EQUIPMENT, SUPPLY, FOOD_QUALITY, or STAFF.",
+        examples=["EQUIPMENT"],
+    )
+    origin: IncidentOrigin = Field(
+        ..., description="Required. Incident origin: customer, branch, or headquarters.", examples=["branch"]
+    )
+    branch: str = Field(..., min_length=1, description="Required. Branch name; at least 1 character.")
+    customer_id: str | None = Field(
+        default=None, pattern=r"^CLI-\d{6}$", description="Optional. CLI- followed by 6 digits; defaults to null.", examples=["CLI-000001"]
+    )
+    satisfaction_score: int | None = Field(
+        default=None, ge=1, le=5, description="Optional. Integer from 1 to 5; defaults to null."
+    )
+    reporter_id: str | None = Field(
+        default=None, pattern=r"^MGR-\d{2}$", description="Optional. MGR- followed by 2 digits; defaults to null.", examples=["MGR-01"]
+    )
+    incident_date: date | None = Field(
+        default=None, description="Optional. Date in YYYY-MM-DD format; defaults to null.", examples=["2026-12-15"]
+    )
 
 
 # ── update_incident_fields (§1.3) — mirrors IncidentUpdate exactly; no

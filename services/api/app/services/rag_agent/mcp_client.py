@@ -14,20 +14,52 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import threading
+import time
 import uuid
 from typing import Any
 
+import httpx
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
 MCP_SERVER_URL = os.environ.get("AGENT_MCP_SERVER_URL", "http://localhost:8100/mcp")
-# Service-level OAuth access token (client_credentials) — O-3, still open
-# per docs/designs/mcp-server.md §6: one shared token for the agent
-# process, not per-end-user delegation.
 _TOKEN_ENV_VAR = "AGENT_MCP_ACCESS_TOKEN"
+_token_lock = threading.Lock()
+_token_cache: tuple[tuple[str, str, str], str, float] | None = None
 
 
-def _client() -> MultiServerMCPClient:
-    token = os.environ.get(_TOKEN_ENV_VAR, "")
+def _access_token() -> str:
+    global _token_cache
+
+    token_url = os.environ.get("AGENT_MCP_TOKEN_URL", "")
+    client_id = os.environ.get("AGENT_MCP_CLIENT_ID", "")
+    client_secret = os.environ.get("AGENT_MCP_CLIENT_SECRET", "")
+    if not any((token_url, client_id, client_secret)):
+        return os.environ.get(_TOKEN_ENV_VAR, "")
+    if not all((token_url, client_id, client_secret)):
+        raise RuntimeError("Incomplete MCP OAuth client configuration")
+
+    config = (token_url, client_id, client_secret)
+    with _token_lock:
+        now = time.monotonic()
+        if _token_cache and _token_cache[0] == config and now < _token_cache[2]:
+            return _token_cache[1]
+        response = httpx.post(
+            token_url,
+            data={"grant_type": "client_credentials", "client_id": client_id, "client_secret": client_secret},
+            timeout=5.0,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        token = payload["access_token"]
+        lifetime = float(payload["expires_in"])
+        if not isinstance(token, str) or not token or lifetime <= 0:
+            raise RuntimeError("Invalid MCP OAuth token response")
+        _token_cache = (config, token, time.monotonic() + lifetime - min(60.0, lifetime / 10))
+        return token
+
+
+def _client(token: str) -> MultiServerMCPClient:
     return MultiServerMCPClient(
         {
             "incidents-inventory": {
@@ -76,7 +108,7 @@ async def acall_tool(tool_name: str, **kwargs: Any) -> dict[str, Any]:
     `outcome="error"` so graph.py's `result["outcome"]` lookups never
     KeyError on a rejection.
     """
-    client = _client()
+    client = _client(await asyncio.to_thread(_access_token))
     tools = await client.get_tools()
     by_name = {tool.name: tool for tool in tools}
     if tool_name not in by_name:
