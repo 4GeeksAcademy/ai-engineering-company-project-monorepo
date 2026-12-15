@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Nexova Solutions — Web pública
+   Fuente de Tailwind CSS v4. Compilar con:
+   npx @tailwindcss/cli -i input.css -o dist/output.css --minify
+   ========================================================================== */
+
+@theme {
+  /* Paleta de marca: azul marino institucional + verde azulado de talento */
+  --color-navy-50: #eef3f8;
+  --color-navy-100: #d5e0eb;
+  --color-navy-200: #aec2d6;
+  --color-navy-300: #7e9bb8;
+  --color-navy-400: #527394;
+  --color-navy-500: #38536b;
+  --color-navy-600: #2a4054;
+  --color-navy-700: #1d3044;
+  --color-navy-800: #122437;
+  --color-navy-900: #0b2239;
+
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(11 34 57 / 0.06), 0 12px 32px -12px rgb(11 34 57 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(11 34 57 / 0.08), 0 24px 48px -16px rgb(11 34 57 / 0.24);
+}
+
+@layer base {
+  /* Respeta la preferencia de movimiento reducido del sistema operativo. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    text-wrap: pretty;
+  }
+
+  /* Foco visible y consistente en toda la navegación por teclado. */
+  :focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  /* Salto al contenido: invisible hasta recibir foco. */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100%;
+    z-index: 100;
+    transition: top 150ms ease-in;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+
+@layer utilities {
+  /* Patrón decorativo sutil para las secciones oscuras. */
+  .bg-grid {
+    background-image: linear-gradient(
+        to right,
+        rgb(255 255 255 / 0.06) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* Evita que el panel lateral pegajoso tape el foco al navegar con teclado. */
+  .anchor-offset {
+    scroll-margin-top: 6rem;
+  }
+}

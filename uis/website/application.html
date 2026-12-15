@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Solicitar talento — Nexova Solutions</title>
+    <meta
+      name="description"
+      content="Cuéntanos qué posición necesitas cubrir. Nexova Solutions responde con una primera propuesta de enfoque para procesos de headhunting, soporte al cliente externalizado o formación corporativa.">
+    <meta name="theme-color" content="#0b2239">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.nexova-solutions.com/application.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Nexova Solutions">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:title" content="Solicitar talento — Nexova Solutions">
+    <meta
+      property="og:description"
+      content="Cuéntanos qué posición necesitas cubrir y te respondemos con una primera propuesta de enfoque.">
+    <meta property="og:url" content="https://www.nexova-solutions.com/application.html">
+
+    <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="dist/output.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="validation.js" defer></script>
+  </head>
+
+  <body class="bg-navy-50 font-sans text-navy-800 antialiased">
+    <a class="skip-link rounded-md bg-brand-700 px-4 py-3 font-semibold text-white shadow-lg" href="#main">
+      Saltar al contenido principal
+    </a>
+
+    <!-- ===================== HEADER ===================== -->
+    <header class="border-b border-navy-100 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:py-4">
+        <a
+          href="index.html"
+          class="flex shrink-0 items-center gap-2.5 rounded-md"
+          aria-label="Nexova Solutions — volver a la página de inicio"
+        >
+          <img src="assets/logo-mark.svg" alt="" width="36" height="36" class="h-9 w-9">
+          <span class="flex flex-col leading-none">
+            <span class="text-lg font-bold tracking-tight text-navy-900 sm:text-xl">Nexova</span>
+            <span class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-brand-700">Solutions</span>
+          </span>
+        </a>
+
+        <a
+          href="index.html"
+          class="inline-flex items-center gap-2 rounded-md border border-navy-200 px-3.5 py-2 text-sm font-semibold text-navy-700 transition hover:border-navy-300 hover:bg-navy-50 sm:px-4 sm:py-2.5"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" class="shrink-0">
+            <path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Volver al inicio
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ===================== ENCABEZADO DE LA PÁGINA ===================== -->
+      <section aria-labelledby="page-title" class="border-b border-navy-100 bg-navy-900 bg-grid">
+        <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14 lg:py-16">
+          <nav aria-label="Migas de pan" class="text-sm text-navy-200">
+            <ol class="flex flex-wrap items-center gap-2">
+              <li><a href="index.html" class="rounded underline underline-offset-2 transition hover:text-white">Inicio</a></li>
+              <li aria-hidden="true" class="text-navy-400">/</li>
+              <li><span aria-current="page" class="font-medium text-white">Solicitar talento</span></li>
+            </ol>
+          </nav>
+
+          <h1 id="page-title" class="mt-5 text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
+            Solicitar talento
+          </h1>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-navy-100 sm:text-lg">
+            Cuéntanos qué necesitas cubrir y te responderemos con una primera propuesta de enfoque. Los
+            campos marcados con <span class="font-semibold text-brand-300">*</span> son obligatorios.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== FORMULARIO ===================== -->
+      <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:py-16">
+        <div class="grid gap-8 lg:grid-cols-3 lg:gap-10">
+          <div class="lg:col-span-2">
+            <!--
+              Sin atributo `novalidate` en el HTML: si JavaScript no carga, el
+              navegador valida de forma nativa. validation.js lo añade al
+              inicializar para controlar el idioma y la ubicación de los
+              mensajes.
+            -->
+            <form
+              id="application-form"
+              class="space-y-8"
+              action="#"
+              method="post"
+              aria-describedby="form-instructions"
+            >
+              <p id="form-instructions" class="sr-only">
+                Todos los campos marcados como obligatorios deben completarse. Los mensajes de error
+                aparecen junto a cada campo.
+              </p>
+
+              <!-- ---------- GRUPO 1: EMPRESA Y CONTACTO ---------- -->
+              <fieldset class="rounded-xl border border-navy-100 bg-white p-5 shadow-card sm:p-7">
+                <legend class="px-2 text-base font-semibold text-navy-900 sm:text-lg">
+                  1. Tu empresa y tu contacto
+                </legend>
+
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                  <div class="sm:col-span-2">
+                    <label for="companyName" class="block text-sm font-medium text-navy-800">
+                      Nombre de la empresa <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="companyName"
+                      name="companyName"
+                      required
+                      autocomplete="organization"
+                      maxlength="120"
+                      placeholder="Ej. Nortia Retail Group"
+                      aria-describedby="companyName-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600">
+                    <p id="companyName-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="companySector" class="block text-sm font-medium text-navy-800">
+                      Sector <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <select
+                      id="companySector"
+                      name="companySector"
+                      required
+                      aria-describedby="companySector-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600"
+                    >
+                      <option value="">Selecciona un sector</option>
+                      <option value="tecnologia">Tecnología</option>
+                      <option value="retail">Retail</option>
+                      <option value="servicios-financieros">Servicios financieros</option>
+                      <option value="otro">Otro</option>
+                    </select>
+                    <p id="companySector-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="companySize" class="block text-sm font-medium text-navy-800">
+                      Tamaño de la empresa <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <select
+                      id="companySize"
+                      name="companySize"
+                      required
+                      aria-describedby="companySize-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600"
+                    >
+                      <option value="">Selecciona un rango</option>
+                      <option value="1-50">De 1 a 50 empleados</option>
+                      <option value="51-250">De 51 a 250 empleados</option>
+                      <option value="251-1000">De 251 a 1.000 empleados</option>
+                      <option value="mas-1000">Más de 1.000 empleados</option>
+                    </select>
+                    <p id="companySize-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="country" class="block text-sm font-medium text-navy-800">
+                      País de la operación <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <select
+                      id="country"
+                      name="country"
+                      required
+                      autocomplete="country"
+                      aria-describedby="country-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600"
+                    >
+                      <option value="">Selecciona un país</option>
+                      <option value="espana">España</option>
+                      <option value="estados-unidos">Estados Unidos</option>
+                      <option value="otro">Otro</option>
+                    </select>
+                    <p id="country-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="contactName" class="block text-sm font-medium text-navy-800">
+                      Persona de contacto <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="contactName"
+                      name="contactName"
+                      required
+                      autocomplete="name"
+                      maxlength="80"
+                      placeholder="Ej. Ana Ferrer"
+                      aria-describedby="contactName-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600">
+                    <p id="contactName-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="contactRole" class="block text-sm font-medium text-navy-800">
+                      Cargo <span class="text-navy-500">(opcional)</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="contactRole"
+                      name="contactRole"
+                      maxlength="80"
+                      autocomplete="organization-title"
+                      placeholder="Ej. Responsable de Personas"
+                      aria-describedby="contactRole-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600">
+                    <p id="contactRole-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="email" class="block text-sm font-medium text-navy-800">
+                      Email corporativo <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      required
+                      autocomplete="email"
+                      inputmode="email"
+                      placeholder="nombre@empresa.com"
+                      aria-describedby="email-hint email-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600">
+                    <p id="email-hint" class="mt-1.5 text-sm text-navy-500">Te responderemos a esta dirección.</p>
+                    <p id="email-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="phone" class="block text-sm font-medium text-navy-800">
+                      Teléfono <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      required
+                      autocomplete="tel"
+                      inputmode="tel"
+                      placeholder="+34 600 000 000"
+                      aria-describedby="phone-hint phone-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600">
+                    <p id="phone-hint" class="mt-1.5 text-sm text-navy-500">España (+34) o Estados Unidos (+1).</p>
+                    <p id="phone-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- ---------- GRUPO 2: SERVICIO SOLICITADO ---------- -->
+              <fieldset class="rounded-xl border border-navy-100 bg-white p-5 shadow-card sm:p-7">
+                <legend class="px-2 text-base font-semibold text-navy-900 sm:text-lg">
+                  2. Qué servicio necesitas
+                </legend>
+
+                <div class="mt-6">
+                  <p class="text-sm font-medium text-navy-800" id="service-label">
+                    Línea de negocio <span class="text-red-700" aria-hidden="true">*</span>
+                  </p>
+                  <div
+                    class="mt-3 grid gap-3 sm:grid-cols-3"
+                    role="radiogroup"
+                    aria-labelledby="service-label"
+                    aria-describedby="service-error"
+                  >
+                    <div>
+                      <label class="flex h-full cursor-pointer items-start gap-3 rounded-lg border border-navy-200 p-3.5 transition hover:border-brand-500 hover:bg-brand-50 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:ring-1 has-[:checked]:ring-brand-600">
+                        <input
+                          type="radio"
+                          id="service-headhunting"
+                          name="service"
+                          value="headhunting"
+                          required
+                          class="mt-0.5 h-4 w-4 shrink-0 accent-brand-700">
+                        <span>
+                          <span class="block text-sm font-semibold text-navy-900">Headhunting</span>
+                          <span class="mt-0.5 block text-sm text-navy-600">Mandos medios y directivos</span>
+                        </span>
+                      </label>
+                    </div>
+                    <div>
+                      <label class="flex h-full cursor-pointer items-start gap-3 rounded-lg border border-navy-200 p-3.5 transition hover:border-brand-500 hover:bg-brand-50 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:ring-1 has-[:checked]:ring-brand-600">
+                        <input
+                          type="radio"
+                          id="service-outsourcing-soporte"
+                          name="service"
+                          value="outsourcing-soporte"
+                          required
+                          class="mt-0.5 h-4 w-4 shrink-0 accent-brand-700">
+                        <span>
+                          <span class="block text-sm font-semibold text-navy-900">Soporte externalizado</span>
+                          <span class="mt-0.5 block text-sm text-navy-600">Equipos de atención al cliente</span>
+                        </span>
+                      </label>
+                    </div>
+                    <div>
+                      <label class="flex h-full cursor-pointer items-start gap-3 rounded-lg border border-navy-200 p-3.5 transition hover:border-brand-500 hover:bg-brand-50 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:ring-1 has-[:checked]:ring-brand-600">
+                        <input
+                          type="radio"
+                          id="service-formacion-corporativa"
+                          name="service"
+                          value="formacion-corporativa"
+                          required
+                          class="mt-0.5 h-4 w-4 shrink-0 accent-brand-700">
+                        <span>
+                          <span class="block text-sm font-semibold text-navy-900">Formación corporativa</span>
+                          <span class="mt-0.5 block text-sm text-navy-600">Habilidades blandas y liderazgo</span>
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                  <p id="service-error" role="alert" class="mt-2 hidden text-sm font-medium text-red-700"></p>
+                </div>
+
+                <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label for="seniorityLevel" class="block text-sm font-medium text-navy-800">
+                      Nivel del perfil <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <select
+                      id="seniorityLevel"
+                      name="seniorityLevel"
+                      required
+                      aria-describedby="seniorityLevel-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600"
+                    >
+                      <option value="">Selecciona un nivel</option>
+                      <option value="mandos-medios">Mandos medios</option>
+                      <option value="directivos">Directivos</option>
+                      <option value="ambos">Ambos niveles</option>
+                    </select>
+                    <p id="seniorityLevel-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="positionsCount" class="block text-sm font-medium text-navy-800">
+                      Número de posiciones <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="positionsCount"
+                      name="positionsCount"
+                      required
+                      min="1"
+                      max="200"
+                      step="1"
+                      inputmode="numeric"
+                      placeholder="Ej. 3"
+                      aria-describedby="positionsCount-hint positionsCount-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600">
+                    <p id="positionsCount-hint" class="mt-1.5 text-sm text-navy-500">Entre 1 y 200.</p>
+                    <p id="positionsCount-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="englishLevel" class="block text-sm font-medium text-navy-800">
+                      Nivel de inglés requerido <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <select
+                      id="englishLevel"
+                      name="englishLevel"
+                      required
+                      aria-describedby="englishLevel-hint englishLevel-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600"
+                    >
+                      <option value="">Selecciona un nivel</option>
+                      <option value="indiferente">Indiferente</option>
+                      <option value="a2">A2 — Básico</option>
+                      <option value="b1">B1 — Intermedio</option>
+                      <option value="b2">B2 — Intermedio alto</option>
+                      <option value="c1">C1 — Avanzado</option>
+                      <option value="c2">C2 — Maestría</option>
+                      <option value="nativo">Nativo</option>
+                    </select>
+                    <p id="englishLevel-hint" class="mt-1.5 text-sm text-navy-500">Marco Común Europeo de Referencia.</p>
+                    <p id="englishLevel-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="startDate" class="block text-sm font-medium text-navy-800">
+                      Fecha objetivo de incorporación <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      id="startDate"
+                      name="startDate"
+                      required
+                      aria-describedby="startDate-hint startDate-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600">
+                    <p id="startDate-hint" class="mt-1.5 text-sm text-navy-500">Debe ser hoy o una fecha futura.</p>
+                    <p id="startDate-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+
+                  <div>
+                    <label for="budgetRange" class="block text-sm font-medium text-navy-800">
+                      Presupuesto estimado <span class="text-navy-500">(opcional)</span>
+                    </label>
+                    <select
+                      id="budgetRange"
+                      name="budgetRange"
+                      aria-describedby="budgetRange-hint"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600"
+                    >
+                      <option value="">Prefiero no indicarlo</option>
+                      <option value="menos-5k">Menos de 5.000 USD</option>
+                      <option value="5k-15k">Entre 5.000 y 15.000 USD</option>
+                      <option value="15k-30k">Entre 15.000 y 30.000 USD</option>
+                      <option value="mas-30k">Más de 30.000 USD</option>
+                    </select>
+                    <p id="budgetRange-hint" class="mt-1.5 text-sm text-navy-500">Importes en USD, por proyecto.</p>
+                  </div>
+
+                  <div>
+                    <label for="howDidYouFindUs" class="block text-sm font-medium text-navy-800">
+                      ¿Cómo nos has conocido? <span class="text-navy-500">(opcional)</span>
+                    </label>
+                    <select
+                      id="howDidYouFindUs"
+                      name="howDidYouFindUs"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base text-navy-900 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600"
+                    >
+                      <option value="">Selecciona una opción</option>
+                      <option value="linkedin">LinkedIn</option>
+                      <option value="recomendacion">Recomendación</option>
+                      <option value="web">Búsqueda en la web</option>
+                      <option value="evento">Evento o feria</option>
+                      <option value="otro">Otro</option>
+                    </select>
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <label for="jobDescription" class="block text-sm font-medium text-navy-800">
+                      Describe la necesidad <span class="text-red-700" aria-hidden="true">*</span>
+                    </label>
+                    <textarea
+                      id="jobDescription"
+                      name="jobDescription"
+                      required
+                      rows="6"
+                      minlength="30"
+                      maxlength="800"
+                      placeholder="Puesto, responsabilidades principales, contexto del equipo, rango salarial y cualquier requisito imprescindible."
+                      aria-describedby="jobDescription-hint jobDescription-error"
+                      class="mt-1.5 block w-full rounded-md border border-navy-200 bg-white px-3.5 py-2.5 text-base leading-relaxed text-navy-900 placeholder:text-navy-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/30 focus:outline-none aria-[invalid=true]:border-red-600"
+                    ></textarea>
+                    <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <p id="jobDescription-hint" class="text-sm text-navy-500">Entre 30 y 800 caracteres.</p>
+                      <p id="jobDescription-counter" class="text-sm tabular-nums text-navy-500" aria-live="polite">
+                        0 / 800 caracteres
+                      </p>
+                    </div>
+                    <p id="jobDescription-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- ---------- GRUPO 3: CONSENTIMIENTO ---------- -->
+              <fieldset class="rounded-xl border border-navy-100 bg-white p-5 shadow-card sm:p-7">
+                <legend class="px-2 text-base font-semibold text-navy-900 sm:text-lg">
+                  3. Consentimiento
+                </legend>
+
+                <div class="mt-5 space-y-4">
+                  <div class="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      id="privacyConsent"
+                      name="privacyConsent"
+                      required
+                      aria-describedby="privacyConsent-error"
+                      class="mt-0.5 h-4 w-4 shrink-0 accent-brand-700">
+                    <div class="flex-1">
+                      <label for="privacyConsent" class="text-sm leading-relaxed text-navy-700">
+                        He leído y acepto la política de privacidad y autorizo a Nexova Solutions a tratar
+                        mis datos para responder a esta solicitud.
+                        <span class="text-red-700" aria-hidden="true">*</span>
+                      </label>
+                      <p id="privacyConsent-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-red-700"></p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      id="newsletterOptIn"
+                      name="newsletterOptIn"
+                      class="mt-0.5 h-4 w-4 shrink-0 accent-brand-700">
+                    <label for="newsletterOptIn" class="text-sm leading-relaxed text-navy-700">
+                      Quiero recibir la newsletter mensual de Nexova sobre talento y liderazgo.
+                      <span class="text-navy-500">(opcional)</span>
+                    </label>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- ---------- ESTADO GLOBAL + ACCIONES ---------- -->
+              <div
+                id="form-status"
+                role="status"
+                aria-live="polite"
+                class="hidden rounded-lg border-l-4 p-4 text-sm font-medium"
+              ></div>
+
+              <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
+                <button
+                  type="reset"
+                  id="form-reset"
+                  class="inline-flex items-center justify-center rounded-md border border-navy-300 bg-white px-5 py-3 text-base font-semibold text-navy-700 transition hover:border-navy-400 hover:bg-navy-50"
+                >
+                  Limpiar formulario
+                </button>
+                <button
+                  type="submit"
+                  class="inline-flex items-center justify-center gap-2 rounded-md bg-brand-700 px-6 py-3 text-base font-semibold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Enviar solicitud
+                  <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" fill="none" class="shrink-0">
+                    <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- ---------- COLUMNA LATERAL ---------- -->
+          <aside aria-labelledby="aside-title" class="lg:col-span-1">
+            <div class="rounded-xl border border-navy-100 bg-white p-6 shadow-card lg:sticky lg:top-24">
+              <h2 id="aside-title" class="text-base font-semibold text-navy-900">Qué ocurre después</h2>
+              <ol class="mt-4 space-y-4 text-sm text-navy-600">
+                <li class="flex gap-3">
+                  <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">1</span>
+                  <span>Revisamos tu solicitud y te respondemos en un plazo de dos días laborables.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">2</span>
+                  <span>Acordamos una llamada de briefing de 30 minutos con el equipo correspondiente.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">3</span>
+                  <span>Te enviamos una propuesta de enfoque con alcance, plazos y coste.</span>
+                </li>
+              </ol>
+
+              <div class="mt-6 border-t border-navy-100 pt-5">
+                <h3 class="text-sm font-semibold text-navy-900">¿Prefieres hablar antes?</h3>
+                <ul class="mt-3 space-y-2 text-sm text-navy-600">
+                  <li>
+                    <span class="block text-xs font-medium uppercase tracking-wide text-navy-500">Valencia</span>
+                    <a href="tel:+34960000000" class="rounded text-brand-700 underline underline-offset-2 hover:text-brand-900">+34&nbsp;960&nbsp;000&nbsp;000</a>
+                  </li>
+                  <li>
+                    <span class="block text-xs font-medium uppercase tracking-wide text-navy-500">Miami</span>
+                    <a href="tel:+13050000000" class="rounded text-brand-700 underline underline-offset-2 hover:text-brand-900">+1&nbsp;(305)&nbsp;000&#8209;0000</a>
+                  </li>
+                  <li>
+                    <span class="block text-xs font-medium uppercase tracking-wide text-navy-500">Email</span>
+                    <a href="mailto:hola@nexova-solutions.com" class="break-all rounded text-brand-700 underline underline-offset-2 hover:text-brand-900">hola@nexova-solutions.com</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="mt-4 bg-navy-900 py-10 text-navy-200">
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p>&copy; <span id="current-year">2026</span> Nexova Solutions. Todos los derechos reservados.</p>
+        <ul class="flex flex-wrap gap-x-5 gap-y-2">
+          <li><a href="index.html" class="rounded transition hover:text-white">Inicio</a></li>
+          <li><a href="index.html#servicios" class="rounded transition hover:text-white">Servicios</a></li>
+          <li><a href="index.html#contacto" class="rounded transition hover:text-white">Contacto</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
