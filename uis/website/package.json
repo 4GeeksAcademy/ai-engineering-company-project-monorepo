@@ -1,0 +1,22 @@
+{
+  "name": "nexova-website",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web pública de Nexova Solutions — sitio estático con Tailwind CSS",
+  "scripts": {
+    "css:build": "tailwindcss -i input.css -o dist/output.css --minify",
+    "css:watch": "tailwindcss -i input.css -o dist/output.css --watch",
+    "serve": "http-server . -p 3000 -a 0.0.0.0 -c-1",
+    "audit": "node scripts/audit.js",
+    "lint:html": "html-validate index.html application.html",
+    "test": "node scripts/test-validation.js",
+    "check": "npm run css:build && npm run audit && npm run lint:html && npm test"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "html-validate": "^11.29.0",
+    "http-server": "^14.1.1",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

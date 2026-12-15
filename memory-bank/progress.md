@@ -2,10 +2,10 @@
 
 ## Estado actual del desarrollo
 
-> **Fecha:** 2026-12-08
-> **Fase:** Planificación inicial / Discovery
+> **Fecha:** 2026-12-15
+> **Fase:** Planificación inicial / Discovery + primer entregable de Marketing
 
-El proyecto se encuentra en una fase temprana de planificación. Se ha definido el briefing de empresa con el análisis de los problemas de cada departamento, pero aún no se ha comenzado la construcción de ningún sistema, automatización o herramienta.
+El proyecto se encuentra en una fase temprana de planificación. Se ha definido el briefing de empresa con el análisis de los problemas de cada departamento y se ha entregado la primera pieza funcional: el rediseño de la web corporativa pública (`uis/website/`). El resto de sistemas, automatizaciones y herramientas siguen sin comenzar.
 
 ## Lo que está hecho
 
@@ -14,6 +14,11 @@ El proyecto se encuentra en una fase temprana de planificación. Se ha definido 
   - `projectbrief.md` — Misión, visión, modelo de negocio, organización y problemas.
   - `techContext.md` — Stack tecnológico, decisiones arquitectónicas y restricciones.
   - `progress.md` — Este documento de seguimiento.
+- [x] **Web pública rediseñada (`uis/website/`)** — Sitio estático de dos páginas con HTML5 semántico y Tailwind CSS 4:
+  - `index.html` — landing con las tres líneas de servicio, método de trabajo, sectores y datos de contacto. Marcado Schema.org (`EmploymentAgency` + `WebSite`) en JSON-LD.
+  - `application.html` — formulario de solicitud de talento: 3 fieldsets, 18 campos, etiquetas explícitas, `aria-describedby` por campo, `role="alert"` para errores y `role="status"` para el resultado.
+  - `validation.js` — validación en tiempo real al salir del campo, bloqueo del envío, gestión de foco al primer campo inválido, contador de caracteres y simulación de envío correcto. Degradación elegante: `novalidate` se inyecta por JS, así que sin JavaScript el navegador valida de forma nativa.
+  - Verificación automatizada: `npm run audit` (110 comprobaciones estáticas de contratos HTML/ARIA/JS), `npm run lint:html` (html-validate), `npm test` (31 pruebas de comportamiento con jsdom) y `npm run check` como pipeline agregado. Todo en verde.
 
 ## Lo que está en progreso
 

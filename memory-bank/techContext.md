@@ -49,6 +49,17 @@ Los usuarios no son consumidores anónimos sino equipos profesionales con flujos
 
 Cada área tiene datos diferentes, usuarios diferentes y definiciones de éxito diferentes. Las soluciones deben poder construirse de forma independiente pero compartir una infraestructura común (pipeline de datos, logging, autenticación, etc.).
 
+### 7. Frontend de la web pública: estático + Tailwind CSS 4
+
+La web corporativa (`uis/website/`) no necesita framework ni bundler. Se resuelve con HTML, CSS y JavaScript nativos, y Tailwind CSS 4 compilado por CLI.
+
+- **Tailwind 4 con configuración CSS-first** — los design tokens viven en un bloque `@theme` dentro de `input.css`; no existe `tailwind.config.js`. La paleta (`navy`, `brand`, `accent`) se define una sola vez como variables CSS y Tailwind genera las utilidades a partir de ahí.
+- **`dist/output.css` se versiona** — es el CSS que sirve el sitio. No hay paso de build en producción, así que el artefacto compilado forma parte del repositorio. `node_modules/` no se versiona.
+- **Dependencias locales, no globales** — Tailwind 4 resuelve `@import "tailwindcss"` de forma relativa al fichero CSS de entrada, así que el proyecto necesita su propio `package.json` y su propio `node_modules/` dentro de `uis/website/`. Instalarlo globalmente o vía `npx` con caché temporal rompe la compilación.
+- **`styles.css` como escape hatch acotado** — solo contiene lo que Tailwind no puede expresar: estilos de impresión, ancho del contador de caracteres y pulido de inputs nativos de número y fecha. Todo lo demás es utilidad de Tailwind en el marcado.
+- **Verificación automatizada en el propio proyecto** — `scripts/audit.js` (auditoría estática de contratos HTML/ARIA/JS, sin dependencias), `scripts/test-validation.js` (pruebas de comportamiento con jsdom sobre el HTML real) y `html-validate` para la validación de especificación. Se ejecutan con `npm run check`.
+- **Degradación elegante sin JavaScript** — el formulario no lleva `novalidate` en el HTML; lo inyecta `validation.js` al arrancar. Si el JS no carga, el navegador valida de forma nativa.
+
 ## Restricciones conocidas
 
 - **El ATS actual está construido internamente y data de principios de los 2010** — es probable que requiera reemplazo o integración mediante API si existe.

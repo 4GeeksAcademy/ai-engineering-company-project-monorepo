@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Nexova Solutions — estilos puntuales que Tailwind no cubre
+   Todo lo demás (layout, color, tipografía, estados de foco) se resuelve con
+   utilidades de Tailwind en el HTML y tokens en input.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Impresión
+   En papel no tiene sentido la cabecera pegajosa, los CTA ni las migas.
+   -------------------------------------------------------------------------- */
+@media print {
+  .skip-link,
+  body > header,
+  nav[aria-label="Migas de pan"],
+  form button[type="submit"],
+  form button[type="reset"] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+  }
+
+  a[href^="http"]::after,
+  a[href^="mailto"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    word-break: break-all;
+  }
+
+  section,
+  article,
+  fieldset {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  input,
+  select,
+  textarea {
+    border: 1px solid #767676 !important;
+    background: transparent !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Huecos de error antes de la primera interacción
+   `validation.js` añade la clase `js-ready` al <html> al inicializar. Hasta
+   entonces los contenedores de error permanecen ocultos por el atributo
+   `hidden` de Tailwind, así que no hay salto de maquetación (CLS) al cargar.
+   Si JS nunca llega a ejecutarse, el navegador aplica su validación nativa
+   porque el formulario no lleva `novalidate` en el HTML.
+   -------------------------------------------------------------------------- */
+.js-ready form [role="alert"] {
+  /* Reserva transitoria ya gestionada por la clase `hidden`; este selector
+     existe para poder afinar estilos de error en el futuro sin tocar HTML. */
+  scroll-margin-top: 6rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. Contador de caracteres
+   Reserva el ancho para que el texto no "salte" al cambiar de 9 a 100.
+   -------------------------------------------------------------------------- */
+#jobDescription-counter {
+  min-width: 9.5rem;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   4. Campos numéricos
+   Oculta los steppers del navegador: en un formulario de negocio estorban y
+   el campo ya declara min/max/step.
+   -------------------------------------------------------------------------- */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Indicador de fecha
+   Asegura que el icono del selector de fecha tenga contraste suficiente en
+   Safari y en navegadores con tema oscuro.
+   -------------------------------------------------------------------------- */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
