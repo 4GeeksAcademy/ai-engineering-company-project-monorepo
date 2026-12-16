@@ -27,3 +27,6 @@ supplier_directory.json
 # Next.js build output
 .next/
 uis/*/.next/
+
+# TypeScript incremental build cache
+*.tsbuildinfo

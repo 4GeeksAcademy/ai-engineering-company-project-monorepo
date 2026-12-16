@@ -146,20 +146,20 @@ values are not production credentials. Generate unique, strong values for each
 deployment and provide them only through deployment environment variables (or
 a protected local `.env`, never committed):
 
-| Variable | Purpose |
-|---|---|
-| `JWT_SECRET_KEY` | JWT signing key (at least 32 characters) |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime (default 30) |
-| `REGISTRATION_SECRET` | Required for user sign-up |
-| `IDENTITY_SERVICE_TOKEN` | Shared secret for the Incident API service connection |
-| `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` | One-time admin bootstrap (set both or neither) |
-| `PASSWORD_RESET_SECRET` | Signing key for password-reset tokens (at least 32 characters) |
-| `PASSWORD_RESET_EXPIRE_MINUTES` | Reset token lifetime (default 15) |
-| `PASSWORD_RESET_RATE_LIMIT_MAX` | Max reset requests per email per window (default 3) |
-| `PASSWORD_RESET_RATE_LIMIT_MINUTES` | Rate-limit window in minutes (default 5) |
-| `RESEND_API_KEY` | Resend email delivery API key (required for production; logs to console when unset) |
-| `EMAIL_FROM` / `EMAIL_FROM_NAME` | Sender address and display name for outgoing emails |
-| `FRONTEND_BASE_URL` | Frontend base URL used to build password-reset links in emails |
+| Variable                                             | Purpose                                                                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `JWT_SECRET_KEY`                                     | JWT signing key (at least 32 characters)                                            |
+| `ACCESS_TOKEN_EXPIRE_MINUTES`                        | Token lifetime (default 30)                                                         |
+| `REGISTRATION_SECRET`                                | Required for user sign-up                                                           |
+| `IDENTITY_SERVICE_TOKEN`                             | Shared secret for the Incident API service connection                               |
+| `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` | One-time admin bootstrap (set both or neither)                                      |
+| `PASSWORD_RESET_SECRET`                              | Signing key for password-reset tokens (at least 32 characters)                      |
+| `PASSWORD_RESET_EXPIRE_MINUTES`                      | Reset token lifetime (default 15)                                                   |
+| `PASSWORD_RESET_RATE_LIMIT_MAX`                      | Max reset requests per email per window (default 3)                                 |
+| `PASSWORD_RESET_RATE_LIMIT_MINUTES`                  | Rate-limit window in minutes (default 5)                                            |
+| `RESEND_API_KEY`                                     | Resend email delivery API key (required for production; logs to console when unset) |
+| `EMAIL_FROM` / `EMAIL_FROM_NAME`                     | Sender address and display name for outgoing emails                                 |
+| `FRONTEND_BASE_URL`                                  | Frontend base URL used to build password-reset links in emails                      |
 
 Initial admin bootstrap is idempotent and never overwrites or promotes an
 existing account. Configure both bootstrap values together; on API startup,
