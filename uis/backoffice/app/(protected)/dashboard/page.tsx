@@ -58,7 +58,7 @@ export default function DashboardPage() {
         </Link>
 
         <Link
-          href="/change-password"
+          href="/account/change-password"
           className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 shadow-sm transition hover:border-[var(--color-primary)] hover:opacity-85 no-underline"
         >
           <div className="text-3xl mb-2">🔑</div>

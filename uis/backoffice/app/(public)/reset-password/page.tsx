@@ -1,12 +1,13 @@
 'use client';
 
-import { Suspense, useState, FormEvent } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { Suspense, useState, FormEvent, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
 
 function ResetForm() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const { resetPassword } = useAuth();
   const token = searchParams.get('token') || '';
   const [password, setPassword] = useState('');
@@ -51,13 +52,22 @@ function ResetForm() {
     }
   };
 
+  // Redirect to login after successful reset
+  useEffect(() => {
+    if (submitted) {
+      const timer = setTimeout(() => {
+        router.push('/login');
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [submitted, router]);
+
   if (submitted) {
     return (
       <section className="mx-auto max-w-md rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm">
         <h1 className="mb-1 text-xl font-semibold">Password reset</h1>
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-          <p>✅ Your password has been reset. You can now sign in.</p>
-          <p className="mt-3"><Link href="/login" className="underline">Go to sign in</Link></p>
+          <p>✅ Your password has been reset. Redirecting to sign in…</p>
         </div>
       </section>
     );

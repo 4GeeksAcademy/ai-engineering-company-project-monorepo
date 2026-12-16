@@ -70,7 +70,7 @@ should not be committed as application source or treated as production backup.
 | `PATCH`  | `/suppliers/{id}`          | Update supplier fields                                                  |
 | `POST`   | `/suppliers/{id}/activate` | Activate a supplier                                                     |
 | `POST`   | `/suppliers/{id}/suspend`  | Suspend a supplier                                                      |
-| `DELETE`  | `/suppliers/{id}`         | Permanently delete a supplier (admin only)                              |
+| `DELETE` | `/suppliers/{id}`          | Permanently delete a supplier (admin only)                              |
 | `POST`   | `/users`                   | Register a USER and linked TinyDB profile (invitation required)         |
 | `GET`    | `/users`                   | List users (ADMIN only)                                                 |
 | `GET`    | `/users/{id}`              | Read own account or any account as ADMIN                                |
@@ -81,6 +81,9 @@ should not be committed as application source or treated as production backup.
 | `POST`   | `/auth/login`              | Login with JSON `email`/`password` or OAuth2 form (`username` is email) |
 | `GET`    | `/auth/me`                 | Read current identity and linked profile                                |
 | `GET`    | `/auth/validate`           | Internal token lookup (requires identity service header)                |
+| `POST`   | `/auth/forgot-password`    | Request a password reset email (always returns 202 — anti-enumeration)  |
+| `POST`   | `/auth/reset-password`     | Reset password using a token from the email link                        |
+| `POST`   | `/auth/change-password`    | Change the authenticated user's password (requires current password)    |
 
 All `/suppliers/*` routes require a valid bearer token. User registration is
 fail-closed: `REGISTRATION_SECRET` must be configured, and requests must include
@@ -141,15 +144,28 @@ query parameter. The API must allow that origin through `CORS_ORIGINS`.
 The safe `.env.example` lists all authentication settings, but its placeholder
 values are not production credentials. Generate unique, strong values for each
 deployment and provide them only through deployment environment variables (or
-a protected local `.env`, never committed): `JWT_SECRET_KEY` (at least 32
-characters), `ACCESS_TOKEN_EXPIRE_MINUTES`, the required `REGISTRATION_SECRET`,
-and optionally
-`BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD`. Initial admin bootstrap
-is idempotent and never overwrites or promotes an existing account. Configure
-both bootstrap values together; on API startup, the account is created as an
-ADMIN only when that email is not already registered. Sign-up always creates a
-USER. The API refuses to start when `JWT_SECRET_KEY` is missing or shorter
-than 32 characters. `User`
+a protected local `.env`, never committed):
+
+| Variable | Purpose |
+|---|---|
+| `JWT_SECRET_KEY` | JWT signing key (at least 32 characters) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime (default 30) |
+| `REGISTRATION_SECRET` | Required for user sign-up |
+| `IDENTITY_SERVICE_TOKEN` | Shared secret for the Incident API service connection |
+| `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` | One-time admin bootstrap (set both or neither) |
+| `PASSWORD_RESET_SECRET` | Signing key for password-reset tokens (at least 32 characters) |
+| `PASSWORD_RESET_EXPIRE_MINUTES` | Reset token lifetime (default 15) |
+| `PASSWORD_RESET_RATE_LIMIT_MAX` | Max reset requests per email per window (default 3) |
+| `PASSWORD_RESET_RATE_LIMIT_MINUTES` | Rate-limit window in minutes (default 5) |
+| `RESEND_API_KEY` | Resend email delivery API key (required for production; logs to console when unset) |
+| `EMAIL_FROM` / `EMAIL_FROM_NAME` | Sender address and display name for outgoing emails |
+| `FRONTEND_BASE_URL` | Frontend base URL used to build password-reset links in emails |
+
+Initial admin bootstrap is idempotent and never overwrites or promotes an
+existing account. Configure both bootstrap values together; on API startup,
+the account is created as an ADMIN only when that email is not already
+registered. Sign-up always creates a USER. The API refuses to start when
+`JWT_SECRET_KEY` is missing or shorter than 32 characters. `User`
 and `Profile` records are stored in the same TinyDB file as supplier data;
 passwords are bcrypt hashes only. Back up the durable file, restrict its file
 permissions, and run exactly one Supplier API process as the sole writer:
@@ -164,3 +180,16 @@ so cache data is lost on restart and requires a single incident worker. The
 existing dashboards/backoffice do not yet authenticate and protected API
 calls will fail until frontend token integration is delivered. This setup is
 not by itself evidence of HIPAA or UK GDPR compliance.
+
+### Password Reset Flow
+
+The password-reset feature uses the following endpoints:
+
+1. **`POST /auth/forgot-password`** — Accepts `{"email": "..."}` and always returns `202 Accepted` to prevent user enumeration. If the email exists and the rate limit is not exceeded, a single-use token is generated and sent via Resend email. If `RESEND_API_KEY` is unset, the email is logged to the console instead.
+2. **`POST /auth/reset-password`** — Accepts `{"token": "...", "new_password": "..."}`. Validates the token, checks per-IP rate limits (5 attempts per 15 minutes), and updates the password. Returns `422` for invalid/expired tokens and `429` for rate-limit violations.
+3. **`POST /auth/change-password`** — Authenticated endpoint. Accepts `{"current_password": "...", "new_password": "..."}`. Verifies the current password before updating. Rate-limited to 3 changes per 5 minutes per user.
+
+Password-reset tokens are single-use, hashed with SHA-256 before storage, and
+expire after `PASSWORD_RESET_EXPIRE_MINUTES`. Expired and used tokens are
+cleaned automatically. The `FRONTEND_BASE_URL` setting controls the base URL
+used in the reset email link (e.g. `https://app.healthcore.com/reset-password?token=...`).
