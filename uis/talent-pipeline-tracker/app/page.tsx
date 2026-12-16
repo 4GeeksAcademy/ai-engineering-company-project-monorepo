@@ -138,7 +138,14 @@ function ListPageContent() {
 
       {/* Content */}
       {loading && <LoadingPage />}
-      {error && <ErrorBanner message={error} />}
+      {error && (
+        <div className="flex items-center gap-4">
+          <ErrorBanner message={error} />
+          <button onClick={fetchCandidates} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+            Retry
+          </button>
+        </div>
+      )}
       {!loading && !error && candidates.length === 0 && (
         <EmptyBanner
           message={

@@ -127,7 +127,14 @@ export default function CandidateDetailPage() {
   };
 
   if (loading) return <LoadingPage />;
-  if (error) return <ErrorBanner message={error} />;
+  if (error) return (
+    <div className="flex items-center gap-4 p-4">
+      <ErrorBanner message={error} />
+      <button onClick={fetchData} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+        Retry
+      </button>
+    </div>
+  );
   if (!candidate) return <ErrorBanner message="Candidate not found" />;
 
   return (

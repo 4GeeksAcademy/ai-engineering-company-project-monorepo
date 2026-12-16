@@ -89,6 +89,7 @@ export default function IncidentsPage() {
   useEffect(() => {
     if (!getToken()) return;
     const loadSample = async () => {
+      setState("loading");
       try {
         const res = await authenticatedFetch(`${API_BASE}/api/incidents/sample`);
         if (res.ok) {

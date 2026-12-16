@@ -49,10 +49,16 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
     if (!res.ok) {
       let detail: string;
       try {
-        detail = await res.text();
+        const body = await res.json();
+        detail = body.detail || body.message || res.statusText;
       } catch {
-        detail = res.statusText;
+        detail = await res.text();
       }
+      // Sanitize: strip HTML, limit length, mask internal paths
+      detail = detail
+        .replace(/<[^>]*>/g, "")
+        .replace(/\/[^\s]*\//g, "[path]")
+        .substring(0, 500);
       throw new Error(detail || res.statusText);
     }
 

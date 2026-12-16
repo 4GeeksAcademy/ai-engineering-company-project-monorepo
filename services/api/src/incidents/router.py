@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import csv
 import io
+import logging
 import sys
 from pathlib import Path
 
@@ -38,6 +39,7 @@ from packages.shared.loader import load_records_from_file, load_records_from_tex
 
 from .schemas import AnalysisResponse, ErrorResponse, RecordRow, SatisfactionResponse
 
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Router
@@ -362,8 +364,9 @@ async def analyse_sample(admin: dict[str, str] = Depends(get_current_admin)) -> 
     file upload — it works with the pre-loaded sample data.
     """
     if not SAMPLE_CSV_PATH.exists():
+        logger.warning("Sample CSV not found at %s", SAMPLE_CSV_PATH)
         raise HTTPException(
             status_code=404,
-            detail=f"Sample CSV not found at {SAMPLE_CSV_PATH}",
+            detail="Sample CSV not found. Check server configuration.",
         )
     return _run_sample_analysis(admin["id"])
