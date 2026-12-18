@@ -137,6 +137,14 @@ class Settings:
     email_from_name: str = field(
         default_factory=lambda: os.getenv("EMAIL_FROM_NAME", "HealthCore"))
 
+    # ── Database (Supabase PostgreSQL via SQLModel) ─────────
+    database_url: str = field(
+        default_factory=lambda: os.getenv("DATABASE_URL", ""))
+    db_echo: bool = field(
+        default_factory=lambda: os.getenv("DB_ECHO", "false").strip().lower()
+        in ("1", "true", "yes", "on")
+    )
+
     # ── Frontend ────────────────────────────────────────────
     frontend_base_url: str = field(
         default_factory=lambda: os.getenv(

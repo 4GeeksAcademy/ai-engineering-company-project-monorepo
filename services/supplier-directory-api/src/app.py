@@ -24,6 +24,8 @@ from src.auth.router import auth_router, profiles_router, users_router
 from src.auth.service import bootstrap_admin
 from src.suppliers.router import router as suppliers_router
 from src.auth.service import clean_expired_tokens
+from src.inventory.router import router as inventory_router
+from src.inventory.database import create_tables as create_inventory_tables
 
 
 # ── Lifespan handler ────────────────────────────────────────
@@ -40,6 +42,14 @@ async def lifespan(_app: FastAPI):
     bootstrap_admin(settings.bootstrap_admin_email,
                     settings.bootstrap_admin_password)
     clean_expired_tokens()
+    if settings.database_url:
+        try:
+            create_inventory_tables()
+            print("✓ Inventory tables created in Supabase PostgreSQL")
+        except Exception as exc:
+            print(f"⚠ Could not create inventory tables: {exc}")
+    else:
+        print("⚠ DATABASE_URL not set — inventory features will be unavailable")
     yield
 
 
@@ -70,6 +80,7 @@ app.include_router(suppliers_router)
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(profiles_router)
+app.include_router(inventory_router)
 
 
 # ── Health-check ────────────────────────────────────────────

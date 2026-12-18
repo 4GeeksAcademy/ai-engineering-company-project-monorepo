@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { candidateList } = require("../uis/backoffice/tests/fixtures/candidate-list.ts");
+const { candidateList } = require("../uis/backoffice/tests/fixtures/candidate-list.cjs");
 
 const baseURL = process.env.BACKOFFICE_URL;
 test.skip(!baseURL, "Set BACKOFFICE_URL to the running backoffice.");

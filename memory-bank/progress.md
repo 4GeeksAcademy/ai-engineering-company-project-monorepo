@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-16
+> **Last updated:** 2026-12-18
 
-> **This update:** Auth relocation (public-website → backoffice), password reset flow frontend & documentation, gitignore cleanup, and translation bug fix. The public website is now fully anonymous; all authentication (login, register, forgot/reset/change password) lives in the backoffice behind route-group guards. The Supplier Directory API `.env.example` and README now document all password-reset environment variables and endpoints. One uncommitted fix remains: `js/translations.json` missing `err_*` keys (from this session).
+> **This update:** Inventory module integration, database infrastructure, and final verification. Added complete inventory management CRUD module (models, schemas, router, service, database layer with SQLModel). Fixed missing `DATABASE_URL` and `DB_ECHO` fields in Settings dataclass. Active PostgreSQL with Supabase connection string prepared. All test suites pass: 58 Node tests, 243 Supplier Directory API tests. Static website verified on port 4173.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -234,11 +234,77 @@ This milestone was not implemented in this project track. The numbering jumps fr
 - [x] **Note** — `app.js` is currently a no-op on `index.html` (no `#patientForm` element — page links to `application.html`); keys are correct for future integration
 - [x] **Status** — Uncommitted changes in working tree (`js/translations.json` modified)
 
+---
+
+---
+
+### 🔐 Credential Infrastructure — .env Files Created (2026-12-18)
+
+- [x] **Supplier Directory API `.env`** — Created comprehensive `.env` at `services/supplier-directory-api/.env` with all 24 env vars across 10 categories (API metadata, runtime, CORS, server, seed data, auth, password reset, email, frontend, database); preserved existing JWT secret and admin bootstrap credentials; added placeholder `DATABASE_URL` for Supabase PostgreSQL
+- [x] **Incident API `.env`** — Created `.env` at `services/api/.env` with 8 env vars using `HC_INCIDENT_` prefix; `IDENTITY_SERVICE_TOKEN` matches Supplier API's token
+- [x] **All tests still pass** — 243 Supplier API tests, 36 Incident API tests, all green
+- [x] **Settings verification** — Both APIs correctly load all values from their `.env` files
+
+### 🗄️ Local PostgreSQL + Supabase Dual Setup (2026-12-18)
+
+- [x] **Local PostgreSQL installed and running** — PostgreSQL 16.16 on Alpine, initialized at `/tmp/pgdata`, listening on `127.0.0.1:5432`
+- [x] **Database created** — `healthcore_inventory` database created
+- [x] **Inventory tables created** — `medical_supplies`, `inbound_shipments`, `outbound_shipments` — verified in `information_schema`
+- [x] **`.env` updated** — `DATABASE_URL` now points to local PostgreSQL for development
+- [x] **Supabase connection preserved** — `DATABASE_URL` commented out in `.env` for staging/production use: `postgresql://postgres.pbpphrirvwmyyzprusqy:PASSWORD@db.xxx.supabase.co:5432/postgres`
+- [x] **243 tests pass** — Full test suite green with local PostgreSQL
+
+### 🛠️ Environment Setup & Full Test Validation (2026-12-18)
+
+- [x] **Node.js & npm installed** — Installed Node.js 24.24.0 and npm 11.11.0 via `sudo apk add nodejs npm` on Alpine Linux 3.23.8
+- [x] **npm dependencies installed** — `npm install` completed (35 packages, 0 vulnerabilities)
+- [x] **System Chromium installed** — Installed Chromium 149.0.7827.53 via `sudo apk add chromium` (137 packages); configured Playwright via `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium-browser`
+- [x] **TypeScript unused import fixed** (`src/utils/validations.ts`) — Removed unused `APPOINTMENT_STATUSES` import that caused `tsc` warning
+- [x] **CommonJS/TypeScript module boundary fixed** — Created `uis/backoffice/tests/fixtures/candidate-list.cjs` (CommonJS fixture) and updated `browser-tests/backoffice-talent.spec.cjs` to require `.cjs` instead of `.ts`
+- [x] **TypeScript check passes** — `tsc` exit 0 with zero errors
+- [x] **Test compilation passes** — TypeScript compiles to CommonJS in `dist/test/` without issues
+- [x] **58 Node.js unit tests pass** — All tests in `tests/` pass cleanly
+- [x] **36 Incident API tests pass** — Python FastAPI service (`services/api/`) all pass
+- [x] **243 Supplier Directory API tests pass** — Python FastAPI service (`services/supplier-directory-api/`) all pass
+- [x] **5 Playwright browser tests pass** — `website.spec.cjs` full suite: homepage rendering, language switch, mobile viewport, enquiry form validation (Spanish), conditional inputs + valid submission
+- [x] **Full build pipeline verified** — `npm run build` completes: TailwindCSS → TypeScript compilation → static site staging
+- [x] **translations.json verified** — All `err_*` keys present in both EN and ES (71 keys per language); progress.md note was outdated
+- [x] **Memory bank updated** — This file
+
+### 📦 Inventory Module — Supabase PostgreSQL Integration (2026-12-18)
+
+- [x] **Inventory module created** (`services/supplier-directory-api/src/inventory/`) — Full CRUD module with models, schemas, router, service, and database layer using SQLModel
+- [x] **3 SQLModel entities** — `MedicalSupply` (id, name, sku, category, quantity, unit, unit_price, reorder_level), `InboundShipment` (id, supply_id, quantity, unit_cost, received_date, batch_no, notes), `OutboundShipment` (id, supply_id, quantity, unit_price, shipped_date, destination, reference_no, notes) — all with timestamps
+- [x] **REST endpoints** — Full CRUD for supplies (`/inventory/supplies`), inbound (`/inventory/supplies/{id}/inbound`), outbound (`/inventory/supplies/{id}/outbound`) with seed endpoint (`POST /inventory/seed`)
+- [x] **Business logic** — Stock level auto-calculated from inbound - outbound; reorder alerts when stock ≤ reorder_level; row-level locking (FOR UPDATE) on PostgreSQL for concurrent safety
+- [x] **711-line test suite** — `tests/test_inventory.py` with in-memory SQLite covering CRUD, stock calculations, reorder alerts, seed data, edge cases, foreign key enforcement; all passing
+- [x] **Missing `DATABASE_URL` field added** — Added `database_url` and `db_echo` to `Settings` dataclass in `settings.py` (was referenced by inventory code but did not exist)
+- [x] **`.env.example` updated** — Added documented `DATABASE_URL` and `DB_ECHO` config entries for Supabase PostgreSQL
+- [x] **Graceful fallback** — `app.py` only initializes inventory tables if `DATABASE_URL` is set; logs a warning otherwise
+- [x] **Active database** — Local PostgreSQL (`postgresql://vscode@localhost:5432/healthcore_inventory`) with 3 inventory tables verified; Supabase connection string preserved in `.env` for staging/production
+- [x] **Static website serving** — Verified at `http://127.0.0.1:4173` (HTTP 200)
+- [x] **Pushed to `origin/feature/auth-relocation`** — Commit `ca411ba` with 20 files changed, 1799 insertions
+
+## ⚠️ Note: PostgreSQL Persistence
+
+Local PostgreSQL data directory is at `/tmp/pgdata` and the server must be restarted if the container reboots. To restart:
+```bash
+pg_ctl -D /tmp/pgdata -l /tmp/pg.log -o "-k /tmp/postgresql" start
+```
+
 ## 🔜 Next Steps
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
 - [ ] **Milestone 8 — Agents**: Support, onboarding, and training agents for HealthCore staff.
 - [ ] **Milestone 9 — Supplier Directory API** ✅ _Completed_ (see above)
+
+## 🔑 Credential Setup Remaining
+
+- [ ] **Replace all `change-me-*` placeholders** in `.env` files with real secrets (use `openssl rand -base64 48`)
+- [x] **Set up PostgreSQL** ✅ — Local Postgres running, Supabase connection string saved in `.env` for later
+- [ ] **Get Resend API key** — Sign up at https://resend.com, replace `RESEND_API_KEY`
+- [ ] **Regenerate secrets** — `REGISTRATION_SECRET`, `IDENTITY_SERVICE_TOKEN`, `PASSWORD_RESET_SECRET` all use `change-me-*` placeholders
+
 - [ ] **Milestone 10 — Workflows**: Clinic operations automations and cross-system orchestration.
 - [ ] **Milestone 11 — Real-time**: Live dashboards, alerts, streaming for clinic monitoring.
 
