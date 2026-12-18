@@ -51,11 +51,11 @@ Estás construyendo **una sola empresa** a lo largo de muchos hitos y proyectos.
 
 ## Estado actual de la plantilla
 
-> 💡 Actualmente el repositorio ofrece solo una **estructura base de carpetas y documentación**. Todavía no incluye aplicaciones ejecutables ni scripts globales en la raíz.
+> 💡 El repositorio incluye el sitio público de HealthCore, utilidades TypeScript, aplicaciones internas y servicios API.
 >
-> - `CONTEXT.md` es un placeholder y debe sustituirse por el contexto de la empresa asignada.
-> - No existe todavía un `AGENTS.md` en la raíz.
-> - Existe metadata del paquete compartido en `packages/shared/package.json` (`@repo/shared-types`), pero aún no hay runner de workspace en raíz.
+> - `CONTEXT.md` contiene el contexto de HealthCore para el milestone actual.
+> - `AGENTS.md` en la raíz define el flujo de trabajo de agentes y las convenciones del repositorio.
+> - Las utilidades Python compartidas están en `packages/shared/`; no son un paquete npm. Los scripts de raíz compilan el sitio público y las utilidades TypeScript.
 
 ---
 

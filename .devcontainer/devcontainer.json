@@ -38,9 +38,10 @@
     }
   },
   "postCreateCommand": {
-  "js": "corepack enable && corepack prepare pnpm@latest --activate && if [ -f package.json ]; then pnpm install; fi",
-  "python": "python -m pip install --upgrade pip uv && if [ -f pyproject.toml ]; then uv sync && uv cache clean; fi"
+    "js": "corepack enable && corepack prepare pnpm@latest --activate && if [ -f package.json ]; then pnpm install; fi",
+    "python": "python -m pip install --upgrade pip uv && if [ -f pyproject.toml ]; then uv sync && uv cache clean; fi"
   },
-  "forwardPorts": [3000, 8000, 5678],
+  "postStartCommand": "if [ -S /var/run/docker.sock ]; then sudo chmod 666 /var/run/docker.sock; fi",
+  "forwardPorts": [3000, 8000, 8085, 5678],
   "remoteUser": "vscode"
 }
