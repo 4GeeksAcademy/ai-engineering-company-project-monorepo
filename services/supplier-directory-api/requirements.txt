@@ -8,6 +8,8 @@ python-jose[cryptography]>=3.3.0
 python-multipart>=0.0.6
 email-validator>=2.0.0
 passlib>=1.9.6
+sqlmodel>=0.0.14
+psycopg2-binary>=2.9.0
 
 # Testing
 pytest>=7.0.0

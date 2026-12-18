@@ -1,4 +1,18 @@
 const { defineConfig, devices } = require("@playwright/test");
+const { execSync } = require("child_process");
+
+// Use system Chromium on Alpine Linux (musl libc) which is incompatible
+// with the glibc-based Chromium downloads from Playwright's CDN.
+function resolveExecutablePath() {
+  if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE) {
+    return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+  }
+  try {
+    return execSync("which chromium-browser", { encoding: "utf8" }).trim();
+  } catch {
+    return undefined;
+  }
+}
 
 module.exports = defineConfig({
   testDir: "./browser-tests",
@@ -9,7 +23,7 @@ module.exports = defineConfig({
     trace: "retain-on-failure",
     ...devices["Desktop Chrome"],
     launchOptions: {
-      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+      executablePath: resolveExecutablePath()
     }
   },
   webServer: {

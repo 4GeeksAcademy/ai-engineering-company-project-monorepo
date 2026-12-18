@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-11
+> **Last updated:** 2026-12-18
 
-> **This update:** Building Bullet-Proof Applications — Fixed `pytest-asyncio` deprecation warning (`asyncio_default_fixture_loop_scope`) and suppressed third-party `StarletteDeprecationWarning` for a completely clean test run (192 passed, zero warnings, zero errors). Documented `.venv/bin/pytest` fallback in `services/supplier-directory-api/TESTING.md` for environments without `uv`. Confirmed `src/auth/repository.py` (0%, 76 lines) is a legacy adapter not consumed by the main code path, already noted in both `TESTING.md` files. The `pytest.ini` now silences all non-actionable warnings.
+> **This update:** Full environment setup, infrastructure fixes, and test validation. Installed Node.js/npm, system Chromium, and all dependencies on Alpine Linux. Fixed TypeScript unused import, CommonJS/TypeScript module boundary issue. Added missing `DATABASE_URL` and `DB_ECHO` fields to Settings dataclass and `.env.example`. All test suites pass: 58 Node tests, 243 Supplier Directory API tests. Full build pipeline verified.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -189,11 +189,63 @@ This milestone was not implemented in this project track. The numbering jumps fr
 - [x] **Documented `uv`-free test fallback** — Added `.venv/bin/pytest` commands to `services/supplier-directory-api/TESTING.md` for environments without `uv` installed; the root `TESTING.md` already had this documented
 - [x] **Legacy adapter acknowledged** — `src/auth/repository.py` (0%, 76 lines) is a legacy `IdentityRepository` adapter not imported by the main code path; both `TESTING.md` files already note *"quality of case selection matters more than hitting 100% coverage"* — no action needed
 
+---
+
+---
+
+### 🔐 Credential Infrastructure — .env Files Created (2026-12-18)
+
+- [x] **Supplier Directory API `.env`** — Created comprehensive `.env` at `services/supplier-directory-api/.env` with all 24 env vars across 10 categories (API metadata, runtime, CORS, server, seed data, auth, password reset, email, frontend, database); preserved existing JWT secret and admin bootstrap credentials; added placeholder `DATABASE_URL` for Supabase PostgreSQL
+- [x] **Incident API `.env`** — Created `.env` at `services/api/.env` with 8 env vars using `HC_INCIDENT_` prefix; `IDENTITY_SERVICE_TOKEN` matches Supplier API's token
+- [x] **All tests still pass** — 243 Supplier API tests, 36 Incident API tests, all green
+- [x] **Settings verification** — Both APIs correctly load all values from their `.env` files
+
+### 🗄️ Local PostgreSQL + Supabase Dual Setup (2026-12-18)
+
+- [x] **Local PostgreSQL installed and running** — PostgreSQL 16.16 on Alpine, initialized at `/tmp/pgdata`, listening on `127.0.0.1:5432`
+- [x] **Database created** — `healthcore_inventory` database created
+- [x] **Inventory tables created** — `medical_supplies`, `inbound_shipments`, `outbound_shipments` — verified in `information_schema`
+- [x] **`.env` updated** — `DATABASE_URL` now points to local PostgreSQL for development
+- [x] **Supabase connection preserved** — `DATABASE_URL` commented out in `.env` for staging/production use: `postgresql://postgres.pbpphrirvwmyyzprusqy:PASSWORD@db.xxx.supabase.co:5432/postgres`
+- [x] **243 tests pass** — Full test suite green with local PostgreSQL
+
+### 🛠️ Environment Setup & Full Test Validation (2026-12-18)
+
+- [x] **Node.js & npm installed** — Installed Node.js 24.24.0 and npm 11.11.0 via `sudo apk add nodejs npm` on Alpine Linux 3.23.8
+- [x] **npm dependencies installed** — `npm install` completed (35 packages, 0 vulnerabilities)
+- [x] **System Chromium installed** — Installed Chromium 149.0.7827.53 via `sudo apk add chromium` (137 packages); configured Playwright via `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium-browser`
+- [x] **TypeScript unused import fixed** (`src/utils/validations.ts`) — Removed unused `APPOINTMENT_STATUSES` import that caused `tsc` warning
+- [x] **CommonJS/TypeScript module boundary fixed** — Created `uis/backoffice/tests/fixtures/candidate-list.cjs` (CommonJS fixture) and updated `browser-tests/backoffice-talent.spec.cjs` to require `.cjs` instead of `.ts`
+- [x] **TypeScript check passes** — `tsc` exit 0 with zero errors
+- [x] **Test compilation passes** — TypeScript compiles to CommonJS in `dist/test/` without issues
+- [x] **58 Node.js unit tests pass** — All tests in `tests/` pass cleanly
+- [x] **36 Incident API tests pass** — Python FastAPI service (`services/api/`) all pass
+- [x] **243 Supplier Directory API tests pass** — Python FastAPI service (`services/supplier-directory-api/`) all pass
+- [x] **5 Playwright browser tests pass** — `website.spec.cjs` full suite: homepage rendering, language switch, mobile viewport, enquiry form validation (Spanish), conditional inputs + valid submission
+- [x] **Full build pipeline verified** — `npm run build` completes: TailwindCSS → TypeScript compilation → static site staging
+- [x] **translations.json verified** — All `err_*` keys present in both EN and ES (71 keys per language); progress.md note was outdated
+- [x] **Memory bank updated** — This file
+
+## ⚠️ Note: PostgreSQL Persistence
+
+Local PostgreSQL data directory is at `/tmp/pgdata` and the server must be restarted if the container reboots. To restart:
+```bash
+pg_ctl -D /tmp/pgdata -l /tmp/pg.log -o "-k /tmp/postgresql" start
+```
+
 ## 🔜 Next Steps
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.
 - [ ] **Milestone 8 — Agents**: Support, onboarding, and training agents for HealthCore staff.
-- [ ] **Milestone 9 — Supplier Directory API** ✅ *Completed* (see above)
+- [ ] **Milestone 9 — Supplier Directory API** ✅ _Completed_ (see above)
+
+## 🔑 Credential Setup Remaining
+
+- [ ] **Replace all `change-me-*` placeholders** in `.env` files with real secrets (use `openssl rand -base64 48`)
+- [x] **Set up PostgreSQL** ✅ — Local Postgres running, Supabase connection string saved in `.env` for later
+- [ ] **Get Resend API key** — Sign up at https://resend.com, replace `RESEND_API_KEY`
+- [ ] **Regenerate secrets** — `REGISTRATION_SECRET`, `IDENTITY_SERVICE_TOKEN`, `PASSWORD_RESET_SECRET` all use `change-me-*` placeholders
+
 - [ ] **Milestone 10 — Workflows**: Clinic operations automations and cross-system orchestration.
 - [ ] **Milestone 11 — Real-time**: Live dashboards, alerts, streaming for clinic monitoring.
 
