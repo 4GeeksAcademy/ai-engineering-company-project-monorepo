@@ -1,4 +1,20 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
-  "/page": "app/page.js"
+  "/page": "app/page.js",
+  "/(protected)/account/change-password/page": "app/(protected)/account/change-password/page.js",
+  "/(protected)/backoffice/page": "app/(protected)/backoffice/page.js",
+  "/(protected)/account/profile/page": "app/(protected)/account/profile/page.js",
+  "/(protected)/dashboard/page": "app/(protected)/dashboard/page.js",
+  "/(protected)/incidents/page": "app/(protected)/incidents/page.js",
+  "/(protected)/suppliers/page": "app/(protected)/suppliers/page.js",
+  "/(protected)/talent-pipeline-tracker/candidates/[id]/page": "app/(protected)/talent-pipeline-tracker/candidates/[id]/page.js",
+  "/(public)/forgot-password/page": "app/(public)/forgot-password/page.js",
+  "/(public)/login/page": "app/(public)/login/page.js",
+  "/(protected)/talent-pipeline-tracker/page": "app/(protected)/talent-pipeline-tracker/page.js",
+  "/(public)/register/page": "app/(public)/register/page.js",
+  "/(public)/reset-password/page": "app/(public)/reset-password/page.js",
+  "/(protected)/inventory/orders/inbound/page": "app/(protected)/inventory/orders/inbound/page.js",
+  "/(protected)/inventory/orders/outbound/page": "app/(protected)/inventory/orders/outbound/page.js",
+  "/(protected)/inventory/orders/page": "app/(protected)/inventory/orders/page.js",
+  "/(protected)/inventory/products/page": "app/(protected)/inventory/products/page.js"
 }

@@ -7,6 +7,7 @@ const sections = [
   { href: "/backoffice", label: "Home" },
   { href: "/incidents", label: "Incident Analyzer" },
   { href: "/suppliers", label: "Supplier Directory" },
+  { href: "/inventory/products", label: "Inventory" },
   { href: "/talent-pipeline-tracker", label: "Talent Pipeline" },
 ];
 

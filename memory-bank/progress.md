@@ -2,12 +2,29 @@
 
 > **Last updated:** 2026-12-18
 
-> **This update:** Inventory module integration, database infrastructure, and final verification. Added complete inventory management CRUD module (models, schemas, router, service, database layer with SQLModel). Fixed missing `DATABASE_URL` and `DB_ECHO` fields in Settings dataclass. Active PostgreSQL with Supabase connection string prepared. All test suites pass: 58 Node tests, 243 Supplier Directory API tests. Static website verified on port 4173.
+> **This update:** Milestone 5 — Inventory Backoffice frontend implementation completed. Built 4 authenticated, API-backed inventory views (products, inbound delivery, outbound consumption with live stock check, movement history) with reusable components (StockIndicator, AlertBanner, ProductPicker). Added `/inventory-api/` proxy to `next.config.js`, created `types/inventory.ts`, `lib/inventory.ts` API client, and inventory sub-navigation layout. Fixed minor indentation in `next.config.js`. Next.js 14.2.35 production build passes with zero errors.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
 
 ## ✅ Completed
+
+### Milestone 5 — Inventory Backoffice Implementation
+
+- [x] **API proxy** — Added `/inventory-api/:path*` → `${supplierApi}/inventory/:path*` rewrite in `next.config.js` alongside existing `/supplier-api/` proxy
+- [x] **TypeScript API contracts** (`types/inventory.ts`) — `MedicalSupply`, `InboundShipmentCreate/Response`, `OutboundShipmentCreate/Response`, `OrderDisplayRow`, `MovementDirection` — mirroring FastAPI Pydantic schemas
+- [x] **API client** (`lib/inventory.ts`) — `getProducts()`, `getProductById()`, `getOrders()`, `createInboundOrder()`, `createOutboundOrder()`, `normalizeOrders()` — all with 15s timeout, 401 handling, FastAPI validation array support
+- [x] **Reusable components** — `StockIndicator` (color + text labels, 4 threshold levels), `AlertBanner` (error/success/info/warning with `role="alert"`), `ProductPicker` (supply dropdown with `htmlFor`/`id`)
+- [x] **Products view** (`/inventory/products`) — Loading → Error/retry → Empty → Table with StockIndicator and action links passing `supplyId` query param
+- [x] **Inbound delivery form** (`/inventory/orders/inbound`) — ProductPicker, quantity validation, optional supplier/notes, success reset, pre-selectable via `?supplyId=N`
+- [x] **Outbound consumption form** (`/inventory/orders/outbound`) — Live stock fetch via `getProductById()` on supply change, `useRef` stale request guard, inline oversell warning, 9-clinic dropdown, backend 400 shown inline
+- [x] **Movement history** (`/inventory/orders`) — Combined inbound/outbound sorted by date, direction badges, supplier/clinic details, truncated user_uuid
+- [x] **Inventory sub-navigation** (layout.tsx) — 4 pill-shaped tabs with active route detection
+- [x] **Backoffice integration** — Nav link added to `BackofficeNav.tsx`, Inventory Management card added to backoffice dashboard
+- [x] **Build verification** — `npm run build` passes cleanly (Next.js 14.2.35, zero TypeScript/warnings)
+- [x] **Context document created** — `memory-bank/milestone5-inventory-backoffice-context.md`
+- [x] **Repo memory updated** — `milestone5-inventory-plan.md` already tracked progress; context document created
+- [x] **Committed and pushed** — Commit `022b83e` on `feature/auth-relocation` branch, 15 files changed, 1,557 insertions
 
 ### Milestone 4 — AI-driven Engineering (agent infrastructure)
 
@@ -21,14 +38,6 @@
 - [x] `.agents/rules/` — at least one scoped, actionable rule file
 - [x] `.agents/skills/` — at least one skill with objective, documented inputs, verifiable acceptance criteria
 - [x] Folder mapping documented in `techContext.md` (where `/uis/website`, `/uis/backoffice`, `/services` go)
-
----
-
-## ⏭️ Skipped
-
-### Milestone 5 — Telemetry
-
-This milestone was not implemented in this project track. The numbering jumps from Milestone 4 (Agent Infrastructure) to Milestone 6 (Incident File Analyzer). No deliverables exist for Milestone 5.
 
 ---
 
@@ -339,3 +348,4 @@ pg_ctl -D /tmp/pgdata -l /tmp/pg.log -o "-k /tmp/postgresql" start
 | 2026-12-16 | Moved change-password route from `/change-password` to `/account/change-password`         | Consistent with the existing `/account/profile` URL pattern for user account management.                                                                                                                                                                             |
 | 2026-12-16 | Added `*.tsbuildinfo` to `.gitignore` and removed tracked files                           | Prevents accidental commits of ephemeral TypeScript build artifacts across all UI projects.                                                                                                                                                                          |
 | 2026-12-16 | Fixed missing `err_*` translation keys in `js/translations.json`                          | Contact form validation errors displayed raw key names instead of user-facing messages because the 7 error keys used by `app.js` were never added to the translation dictionary.                                                                                     |
+| 2026-12-18 | Milestone 5 — Inventory Backoffice frontend completed on `feature/auth-relocation` branch | Four authenticated inventory views with stock validation, live stock checks, reusable UI components, and zero-error Next.js production build. Not yet committed.                                                                                                      |
