@@ -25,6 +25,7 @@
 - [x] **Context document created** — `memory-bank/milestone5-inventory-backoffice-context.md`
 - [x] **Repo memory updated** — `milestone5-inventory-plan.md` already tracked progress; context document created
 - [x] **Committed and pushed** — Commit `022b83e` on `feature/auth-relocation` branch, 15 files changed, 1,557 insertions
+- [x] **PR #10 merged into `main`** — Merge commit `e7c0fed`, feature branch deleted
 
 ### Milestone 4 — AI-driven Engineering (agent infrastructure)
 
