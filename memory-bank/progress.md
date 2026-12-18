@@ -24,7 +24,7 @@
 - [x] **Build verification** — `npm run build` passes cleanly (Next.js 14.2.35, zero TypeScript/warnings)
 - [x] **Context document created** — `memory-bank/milestone5-inventory-backoffice-context.md`
 - [x] **Repo memory updated** — `milestone5-inventory-plan.md` already tracked progress; context document created
-- [ ] **Not committed** — Working tree changes are uncommitted on `feature/auth-relocation` branch
+- [x] **Committed and pushed** — Commit `022b83e` on `feature/auth-relocation` branch, 15 files changed, 1,557 insertions
 
 ### Milestone 4 — AI-driven Engineering (agent infrastructure)
 
