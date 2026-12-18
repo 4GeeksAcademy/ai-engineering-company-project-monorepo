@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-18
 
-> **This update:** Full environment setup, infrastructure fixes, and test validation. Installed Node.js/npm, system Chromium, and all dependencies on Alpine Linux. Fixed TypeScript unused import, CommonJS/TypeScript module boundary issue. Added missing `DATABASE_URL` and `DB_ECHO` fields to Settings dataclass and `.env.example`. All test suites pass: 58 Node tests, 243 Supplier Directory API tests. Full build pipeline verified.
+> **This update:** Inventory module integration, database infrastructure, and final verification. Added complete inventory management CRUD module (models, schemas, router, service, database layer with SQLModel). Fixed missing `DATABASE_URL` and `DB_ECHO` fields in Settings dataclass. Active PostgreSQL with Supabase connection string prepared. All test suites pass: 58 Node tests, 243 Supplier Directory API tests. Static website verified on port 4173.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -225,6 +225,20 @@ This milestone was not implemented in this project track. The numbering jumps fr
 - [x] **Full build pipeline verified** — `npm run build` completes: TailwindCSS → TypeScript compilation → static site staging
 - [x] **translations.json verified** — All `err_*` keys present in both EN and ES (71 keys per language); progress.md note was outdated
 - [x] **Memory bank updated** — This file
+
+### 📦 Inventory Module — Supabase PostgreSQL Integration (2026-12-18)
+
+- [x] **Inventory module created** (`services/supplier-directory-api/src/inventory/`) — Full CRUD module with models, schemas, router, service, and database layer using SQLModel
+- [x] **3 SQLModel entities** — `MedicalSupply` (id, name, sku, category, quantity, unit, unit_price, reorder_level), `InboundShipment` (id, supply_id, quantity, unit_cost, received_date, batch_no, notes), `OutboundShipment` (id, supply_id, quantity, unit_price, shipped_date, destination, reference_no, notes) — all with timestamps
+- [x] **REST endpoints** — Full CRUD for supplies (`/inventory/supplies`), inbound (`/inventory/supplies/{id}/inbound`), outbound (`/inventory/supplies/{id}/outbound`) with seed endpoint (`POST /inventory/seed`)
+- [x] **Business logic** — Stock level auto-calculated from inbound - outbound; reorder alerts when stock ≤ reorder_level; row-level locking (FOR UPDATE) on PostgreSQL for concurrent safety
+- [x] **711-line test suite** — `tests/test_inventory.py` with in-memory SQLite covering CRUD, stock calculations, reorder alerts, seed data, edge cases, foreign key enforcement; all passing
+- [x] **Missing `DATABASE_URL` field added** — Added `database_url` and `db_echo` to `Settings` dataclass in `settings.py` (was referenced by inventory code but did not exist)
+- [x] **`.env.example` updated** — Added documented `DATABASE_URL` and `DB_ECHO` config entries for Supabase PostgreSQL
+- [x] **Graceful fallback** — `app.py` only initializes inventory tables if `DATABASE_URL` is set; logs a warning otherwise
+- [x] **Active database** — Local PostgreSQL (`postgresql://vscode@localhost:5432/healthcore_inventory`) with 3 inventory tables verified; Supabase connection string preserved in `.env` for staging/production
+- [x] **Static website serving** — Verified at `http://127.0.0.1:4173` (HTTP 200)
+- [x] **Pushed to `origin/feature/auth-relocation`** — Commit `ca411ba` with 20 files changed, 1799 insertions
 
 ## ⚠️ Note: PostgreSQL Persistence
 
