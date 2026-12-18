@@ -4,6 +4,7 @@ const nextConfig = {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || '',
     NEXT_PUBLIC_INCIDENT_API_URL: process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_INCIDENT_API_URL || '',
     NEXT_PUBLIC_TALENT_TRACKER_API_URL: process.env.NEXT_PUBLIC_TALENT_TRACKER_API_URL || '',
+    NEXT_PUBLIC_INVENTORY_API_URL: process.env.NEXT_PUBLIC_INVENTORY_API_URL || '',
   },
 
   async rewrites() {
@@ -32,6 +33,12 @@ const nextConfig = {
         destination: `${talentApi}/:path*`,
       });
     }
+
+    // Inventory API proxy: /inventory-api/* → Supplier API inventory endpoints
+    rules.push({
+      source: '/inventory-api/:path*',
+      destination: `${supplierApi}/inventory/:path*`,
+    });
 
     // Auth proxy for Supplier API (used by incidents login)
     rules.push({

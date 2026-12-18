@@ -21,7 +21,7 @@ export default function BackofficeLandingPage() {
       </section>
 
       {/* Tool cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Incident Analyzer */}
         <a
           href="/incidents"
@@ -51,6 +51,22 @@ export default function BackofficeLandingPage() {
           </p>
           <div className="mt-3 text-xs text-[var(--color-text-muted)]">
             Requires: Supplier API (port 8002)
+          </div>
+        </a>
+
+        {/* Inventory Management */}
+        <a
+          href="/inventory/products"
+          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 shadow-sm transition hover:border-[var(--color-primary)] hover:opacity-85 no-underline block"
+        >
+          <div className="text-4xl mb-2">📦</div>
+          <h3 className="text-lg font-semibold mb-1">Inventory Management</h3>
+          <p className="text-sm text-[var(--color-text-muted)]">
+            Track medical supplies, receive deliveries, record consumption,
+            and view movement history across all HealthCore clinics.
+          </p>
+          <div className="mt-3 text-xs text-[var(--color-text-muted)]">
+            Requires: Supplier API (port 8002) for auth and inventory data
           </div>
         </a>
 
